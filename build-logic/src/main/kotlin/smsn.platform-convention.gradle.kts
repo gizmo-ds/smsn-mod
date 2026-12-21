@@ -1,0 +1,187 @@
+import dev.kikugie.semver.data.SemanticVersion
+import org.gradle.api.artifacts.ExternalModuleDependency
+
+plugins {
+    id("java-library")
+    id("maven-publish")
+    id("me.modmuss50.mod-publish-plugin")
+}
+
+val (xVersion, loader) = name.split('-', limit = 2)
+val modVersionString = "mod.version"()
+val modVersion = SemanticVersion.parse(modVersionString)
+val isSnapshot = modVersionString.uppercase().endsWith("-SNAPSHOT")
+
+group = "mod.group"()
+version = "${modVersionString.removeSuffix("-SNAPSHOT")}-${sc(project).current.version}"
+base.archivesName = "${"mod.id"()}-$loader"
+
+dependencies {
+    sc(project).properties.rawOrNull("deps", "integrations")?.asList()?.map(Any::toString)?.forEach { coordinate ->
+        val config = if (isNeoForge) "compileOnly" else "modCompileOnly"
+        val dep = (dependencies.create(coordinate) as ExternalModuleDependency).apply { isTransitive = false }
+        dependencies.add(config, dep)
+    }
+}
+
+tasks {
+    withType<Jar> {
+        inputs.property("mod_id", "mod.id"())
+
+        listOf("LICENSE", "NOTICE", "LICENSE.txt", "NOTICE.txt").forEach { p ->
+            from(rootProject.file(p)) {
+                rename { "${"mod.id"()}-$it" }
+            }
+            from(rootProject.file(kotlin.io.path.Path(".custom", p))) {
+                rename { "${"mod.id"()}-$it" }
+            }
+        }
+    }
+
+    processResources {
+        rootProject.file(".custom/assets/logo.png").let {
+            if (it.exists()) from(it) { rename { "${"mod.id"()}_logo.png" } }
+            else from(rootProject.file("assets/logo.png")) { rename { "${"mod.id"()}_logo.png" } }
+        }
+
+        fun MutableMap<String, String>.register(key: String, value: String) {
+            inputs.property(key, value)
+            set(key, value)
+        }
+
+        val props = buildMap {
+            register("mod_id", "mod.id"())
+            register("mod_name", "mod.name"())
+            register("mod_version", modVersionString.removeSuffix("-SNAPSHOT"))
+            register("mod_license", "mod.license"())
+            register("minecraft_compat", "mod.mc_compat"())
+            register("java_version", requiredJava.majorVersion)
+            sc(project).properties.getOrNull("deps.cloth_config_min")?.let { register("cloth_config_min", it) }
+            sc(project).properties.getOrNull("deps.neoforge_min")?.let { register("neoforge_min", it) }
+            sc(project).properties.getOrNull("deps.modmenu")?.let { register("modmenu", it) }
+            if (isFabric) register("fabric_api", "deps.fabric_api"())
+        }
+
+        filesMatching(listOf("fabric.mod.json", "pack.mcmeta", "META-INF/mods.toml", "META-INF/neoforge.mods.toml")) {
+            expand(props) { escapeBackslash = true }
+        }
+
+        filesMatching("*.mixins.json") {
+            expand("java" to "JAVA_${requiredJava.majorVersion}")
+        }
+    }
+
+    // https://github.com/projectlombok/lombok/issues/3852#issuecomment-3408877430
+    if ((requiredJava.toClassVersion() - 44) >= 24) {
+        withType<JavaCompile>().configureEach {
+            options.forkOptions.jvmArgs?.add("--sun-misc-unsafe-memory-access=allow")
+        }
+    }
+
+    withType<JavaCompile> {
+        options.encoding = "UTF-8"
+        options.release.set(requiredJava.majorVersion.toInt())
+    }
+
+    val collectedLibs = rootProject.layout.buildDirectory.dir("libs/${"mod.version"()}")
+
+    register<Copy>("buildAndCollect") {
+        group = "build"
+        description = "Builds mod jars and copies results to `build/libs/{mod version}/`"
+
+        inputs.property("version", "mod.version"())
+        into(collectedLibs)
+    }
+
+    named<Delete>("clean") {
+        delete(collectedLibs)
+    }
+}
+
+publishing {
+    publications {
+        create<MavenPublication>("mavenJava") {
+            artifactId = "${"mod.id"()}-$loader"
+            groupId = "mod.group"()
+            version = listOf(
+                modVersion.components.joinToString("."),
+                xVersion, modVersion.preRelease
+            ).filter { it.isNotBlank() }.joinToString("-")
+
+            from(components["java"])
+        }
+    }
+}
+
+val curseProjectId = sc(project).properties.getOrNull("mod.curseProjectId")?.takeIf(String::isNotBlank)
+val modrinthProjectId = sc(project).properties.getOrNull("mod.modrinthProjectId")?.takeIf(String::isNotBlank)
+
+publishMods {
+    dryRun.set(providers.gradleProperty("publishMods.dryRun").map { value ->
+        when (value) {
+            "true" -> true
+            "false" -> false
+            else -> error("publishMods.dryRun must be 'true' or 'false', got: '$value'")
+        }
+    }.orElse(true))
+
+    type.set(if (isSnapshot) ALPHA else STABLE)
+    modLoaders.add(loader)
+    displayName.set("$modVersionString $loader $xVersion")
+    changelog.set(providers.provider {
+        if (isSnapshot) {
+            buildString {
+                appendLine("> This is a snapshot build and may be unstable.")
+                rootProject.changelogSection("Unreleased")?.let {
+                    appendLine()
+                    append(it)
+                }
+            }
+        } else {
+            rootProject.changelogSection(modVersionString) ?: ""
+        }
+    })
+
+    if (curseProjectId != null) {
+        curseforge {
+            projectId.set(curseProjectId)
+            accessToken.set(providers.environmentVariable("CURSEFORGE_TOKEN").orElse(providers.gradleProperty("CURSEFORGE_TOKEN")))
+
+            compatibleVersions.forEach { minecraftVersions.add(it) }
+            changelogType.set("markdown")
+        }
+    }
+
+    if (modrinthProjectId != null) {
+        modrinth {
+            projectId.set(modrinthProjectId)
+            accessToken.set(providers.environmentVariable("MODRINTH_TOKEN").orElse(providers.gradleProperty("MODRINTH_TOKEN")))
+
+            compatibleVersions.forEach {
+                minecraftVersions.add(if (it.endsWith("-snapshot")) sc(project).current.version else it)
+            }
+        }
+    }
+}
+
+afterEvaluate {
+    tasks.named<Copy>("buildAndCollect") {
+        from(modJar)
+    }
+    publishMods {
+        file.set(modJar)
+    }
+}
+
+java {
+    withSourcesJar()
+    targetCompatibility = requiredJava
+    sourceCompatibility = requiredJava
+
+    toolchain {
+        vendor = JvmVendorSpec.ADOPTIUM
+        languageVersion = JavaLanguageVersion.of(requiredJava.majorVersion)
+    }
+}
+
+operator fun String.invoke(): String = project.ext[this] as? String ?: error("No property \"$this\"")

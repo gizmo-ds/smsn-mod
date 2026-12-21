@@ -1,0 +1,31 @@
+{
+  "schemaVersion": 1,
+  "id": "generated-at-build-time",
+  "version": "0.0.0-generated-at-build-time",
+  "name": "generated at build time",
+  "description": "generated at build time",
+  "authors": [
+    "generated at build time"
+  ],
+  "license": "generated at build time",
+  "environment": "*",
+  "entrypoints": {
+    "main": [
+      "dev.aika.smsn.SMSNFabric"
+    ],
+    "modmenu": [
+      "dev.aika.smsn.compat.ClothConfigCompat"
+    ]
+  },
+  "mixins": [
+    "smsn.mixins.json"
+  ],
+  "depends": {
+    "fabricloader": ">=0.15.11",
+    "minecraft": "${minecraft_compat}",
+    "java": ">=${java_version}"
+  },
+  "suggests": {
+    "cloth-config2": ">=${cloth_config_min}"
+  }
+}

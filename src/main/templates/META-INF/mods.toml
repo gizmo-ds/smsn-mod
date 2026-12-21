@@ -1,0 +1,32 @@
+license = "generated at build time"
+
+modLoader = "javafml"
+loaderVersion = "[47,)"
+
+[[mods]]
+modId = "generated-at-build-time"
+displayName = "generated at build time"
+version = "0.0.0-generated-at-build-time"
+authors = "generated at build time"
+description = "generated at build time"
+
+[[dependencies.generated-at-build-time]]
+modId = "forge"
+mandatory = true
+versionRange = "[47,)"
+ordering = "NONE"
+side = "BOTH"
+
+[[dependencies.generated-at-build-time]]
+modId = "minecraft"
+mandatory = true
+versionRange = "${minecraft_compat}"
+ordering = "NONE"
+side = "BOTH"
+
+[[dependencies.generated-at-build-time]]
+modId = "cloth_config"
+mandatory = false
+versionRange = "[${cloth_config_min},)"
+ordering = "NONE"
+side = "CLIENT"

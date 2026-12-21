@@ -1,0 +1,14 @@
+{
+  "required": true,
+  "package": "dev.aika.smsn.mixin",
+  "plugin": "dev.aika.smsn.mixin.ModMixinPlugin",
+  "compatibilityLevel": "${java}",
+  "minVersion": "0.8",
+  "client": [
+    "client.ScreenMixin"
+  ],
+  "mixins": [],
+  "injectors": {
+    "defaultRequire": 1
+  }
+}
