@@ -46,6 +46,53 @@ fun RepositoryHandler.strictMaven(url: String, alias: String, vararg groups: Str
 }
 
 /**
+ * Generates IntelliJ IDEA Gradle run configurations in `.idea/runConfigurations/` matching Loom's
+ * `preferGradleTask = true` format, working around ModDevGradle#353 for Stonecutter subprojects.
+ */
+fun Project.generateIdeaGradleRunConfigs(vararg runs: Pair<String, String>) {
+    val ideaDir = rootProject.file(".idea")
+    if (!ideaDir.isDirectory) return
+
+    val runConfigsDir = ideaDir.resolve("runConfigurations").apply { mkdirs() }
+    val sanitized = project.name.replace(Regex("[^A-Za-z0-9]"), "_")
+
+    for ((displayName, taskName) in runs) {
+        val filePrefix = displayName.replace(' ', '_')
+        val file = runConfigsDir.resolve("${filePrefix}___${sanitized}__${project.name}.xml")
+        val content = """
+            <component name="ProjectRunConfigurationManager">
+              <configuration default="false" name="$displayName (${project.path})" type="GradleRunConfiguration" factoryName="Gradle">
+                <ExternalSystemSettings>
+                  <option name="executionName" />
+                  <option name="externalProjectPath" value="${'$'}PROJECT_DIR${'$'}" />
+                  <option name="externalSystemIdString" value="GRADLE" />
+                  <option name="scriptParameters" value="" />
+                  <option name="taskDescriptions">
+                    <list />
+                  </option>
+                  <option name="taskNames">
+                    <list>
+                      <option value="${project.path}:$taskName" />
+                    </list>
+                  </option>
+                  <option name="vmOptions" />
+                </ExternalSystemSettings>
+                <ExternalSystemDebugServerProcess>false</ExternalSystemDebugServerProcess>
+                <ExternalSystemReattachDebugProcess>true</ExternalSystemReattachDebugProcess>
+                <DebugAllEnabled>false</DebugAllEnabled>
+                <RunAsTest>false</RunAsTest>
+                <method v="2" />
+              </configuration>
+            </component>
+        """.trimIndent() + "\n"
+
+        if (!file.exists() || file.readText() != content) {
+            file.writeText(content)
+        }
+    }
+}
+
+/**
  * Extracts the body of the `CHANGELOG.md` section that belongs to the given mod version.
  */
 fun Project.changelogSection(version: String): String? {

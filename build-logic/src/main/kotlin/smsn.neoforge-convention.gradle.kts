@@ -96,6 +96,11 @@ tasks {
     }
 }
 
+generateIdeaGradleRunConfigs(
+    "Minecraft Client" to "runClient",
+    "Minecraft Server" to "runServer",
+)
+
 inline fun <reified T> Map<String, *>.getPath(vararg path: String): T? {
     var current: Any? = this
     for (key in path) current = (current as? Map<*, *>)?.get(key) ?: return null

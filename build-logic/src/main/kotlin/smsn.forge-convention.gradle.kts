@@ -79,4 +79,9 @@ tasks {
     }
 }
 
+generateIdeaGradleRunConfigs(
+    "Minecraft Client" to "runClient",
+    "Minecraft Server" to "runServer",
+)
+
 operator fun String.invoke(): String = project.ext[this] as? String ?: error("No property \"$this\"")
