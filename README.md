@@ -1,4 +1,19 @@
-# Save My Shaky Network (1.20.1)
+# Save My Shaky Network
+
+## Building with Stonecutter
+
+Run Gradle with JDK 25 (or use the Gradle toolchain, which provisions JDKs 17, 21, and 25 automatically). Version and loader dependencies live in `stonecutter.properties.yaml`; do not add per-version `gradle.properties` files. Run `./gradlew buildAndCollect` to build and collect all jars into `build/libs/<mod-version>/`, or `./gradlew :1.20.1-forge:build` for a single jar.
+
+| Minecraft | Loaders | Java |
+| --- | --- | --- |
+| 1.20.1 | Fabric, Forge | 17 |
+| 1.21.1 | Fabric, NeoForge | 21 |
+| 1.21.11 | Fabric, NeoForge (experimental, limited integrations) | 21 |
+| 26.1.2, 26.2 | Fabric, NeoForge (experimental, limited integrations) | 25 |
+
+The feature list below describes 1.20.1. See [1.20.1](docs/mods-1.20.1.csv) and [1.21.1](docs/mods-1.21.1.csv) for the per-version lists.
+
+The experimental builds share integrations for FancyToasts, Inventory Profiles Next, Iris, Kiwi, M.R.U (before 1.0.30), Supplementaries, XaeroLib, Xaero's Minimap and World Map. NeoForge also targets Placebo and Titanium. Not every mod is available for every game version and loader.
 
 [![AFDIAN](https://img.shields.io/badge/%E7%88%B1%E5%8F%91%E7%94%B5-Gizmo-%23946ce6)](https://afdian.com/a/gizmo)
 [![CurseForge Downloads](https://img.shields.io/curseforge/dt/1129397?logo=curseforge&label=CurseForge)](https://www.curseforge.com/minecraft/mc-mods/smsn)
