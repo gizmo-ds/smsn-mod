@@ -34,18 +34,10 @@ public final class MissingClothConfigScreen extends WarningScreen {
     }
 
     private Button.OnPress openLink(String link) {
-        try {
-            return (Button.OnPress) ConfirmLinkScreen.class
-                    .getMethod("confirmLink", Screen.class, String.class, boolean.class)
-                    .invoke(null, this, link, true);
-        } catch (ReflectiveOperationException modern) {
-            try {
-                return (Button.OnPress) ConfirmLinkScreen.class
-                        .getMethod("confirmLink", String.class, Screen.class, boolean.class)
-                        .invoke(null, link, this, true);
-            } catch (ReflectiveOperationException legacy) {
-                throw new IllegalStateException("Minecraft has no supported link confirmation method", legacy);
-            }
-        }
+        //? if =1.20.1 {
+        /*return ConfirmLinkScreen.confirmLink(link, this, true);
+        *///?} else {
+        return ConfirmLinkScreen.confirmLink(this, link, true);
+        //?}
     }
 }

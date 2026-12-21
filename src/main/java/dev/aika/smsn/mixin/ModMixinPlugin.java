@@ -52,6 +52,7 @@ public class ModMixinPlugin implements IMixinConfigPlugin {
         final boolean isClient = ModPlatform.isClient();
         final List<String> mixins = new ArrayList<>();
         for (ModMixinInfo info : SMSN.MixinManager.getMixinInfos()) {
+            if (!info.isModLoaded()) continue;
             for (String mixinClass : info.mixinClasses()) {
                 if (info.isClientOnly(mixinClass) && !isClient) continue;
                 if (mixinClass.startsWith(mixinPrefix)) {

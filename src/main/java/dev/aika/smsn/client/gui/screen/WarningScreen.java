@@ -9,8 +9,6 @@ import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.network.chat.CommonComponents;
 import net.minecraft.network.chat.Component;
 
-import java.lang.reflect.Method;
-
 public abstract class WarningScreen extends Screen {
     protected final Screen parent;
     protected final Component message;
@@ -27,8 +25,6 @@ public abstract class WarningScreen extends Screen {
     protected void init() {
         super.init();
 
-        this.addRenderableOnly((graphics, mouseX, mouseY, partialTick) -> drawBackground(this, graphics));
-
         var body = new MultiLineTextWidget(this.message, this.font).setMaxWidth(300).setCentered(true);
         this.messageHeight = body.getHeight();
         int messageY = this.height / 2 - this.messageHeight / 2;
@@ -42,21 +38,17 @@ public abstract class WarningScreen extends Screen {
         this.addButtons(height / 2 + this.messageHeight / 2 + 15);
     }
 
-    private static void drawBackground(Screen screen, Object graphics) {
-        for (String name : new String[]{"extractBlurredBackground", "renderBackground"}) {
-            try {
-                for (Method method : Screen.class.getDeclaredMethods()) {
-                    if (method.getName().equals(name) && method.getParameterCount() == 1) {
-                        method.setAccessible(true);
-                        method.invoke(screen, graphics);
-                        return;
-                    }
-                }
-            } catch (ReflectiveOperationException e) {
-                throw new IllegalStateException("Unable to render warning background", e);
-            }
-        }
-        throw new IllegalStateException("Minecraft has no supported warning background method");
+    //? if =1.20.1 {
+    /*@Override
+    public void render(net.minecraft.client.gui.GuiGraphics graphics, int mouseX, int mouseY, float partialTick) {
+        this.renderBackground(graphics);
+        super.render(graphics, mouseX, mouseY, partialTick);
+    }
+    *///?}
+
+    @Override
+    public void onClose() {
+        show(this.parent);
     }
 
     public static void show(Screen screen) {
