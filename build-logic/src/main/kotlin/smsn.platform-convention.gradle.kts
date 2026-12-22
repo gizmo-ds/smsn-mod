@@ -29,7 +29,55 @@ sourceSets.main {
     resources.srcDir(generateRules.flatMap { it.resourceDirectory })
 }
 
+// Keep the offline verifier and its dependencies out of the mod and the game's runtime classpath.
+val ruleTools = sourceSets.create("ruleTools")
+val rulesDir = providers.gradleProperty("rulesDir").orNull
+val toolIndex = if (rulesDir == null) generateRules else tasks.register<GenerateRules>("generateToolRules") {
+    val directory = rootProject.file(rulesDir)
+    rules.from(rootProject.fileTree(directory) { include("*.json") })
+    javaDirectory.set(layout.buildDirectory.dir("generated/smsn/toolRules/java"))
+    resourceDirectory.set(layout.buildDirectory.dir("generated/smsn/toolRules/resources"))
+}
+
+fun registerRuleTool(name: String, verify: Boolean) = tasks.register<JavaExec>(name) {
+    val index = toolIndex.flatMap { it.resourceDirectory.file("smsn/patches.json") }
+    inputs.file(index)
+    classpath = ruleTools.runtimeClasspath
+    mainClass.set("dev.aika.smsn.patch.RuleTool")
+    val side = providers.gradleProperty("side").orElse("CLIENT")
+    doFirst {
+        args(project.name, index.get().asFile.absolutePath)
+        if (verify) {
+            val mod = project.modInput()
+            args(mod.file.absolutePath, mod.id, mod.version.orEmpty(), side.get().uppercase())
+        }
+    }
+}
+
+registerRuleTool("validateRuleIndex", false)
+registerRuleTool("verifyRuleIndex", true)
+
 dependencies {
+    add(ruleTools.implementationConfigurationName, sourceSets.main.get().output)
+    add(ruleTools.implementationConfigurationName, "org.ow2.asm:asm-util:9.9.1")
+    add(ruleTools.implementationConfigurationName, "com.google.code.gson:gson:2.10.1")
+    val versions = if (isFabric) {
+        "net.fabricmc:fabric-loader:${"deps.fabric_loader"()}"
+    } else {
+        "org.apache.maven:maven-artifact:3.9.9"
+    }
+    add(ruleTools.runtimeOnlyConfigurationName, versions) { isTransitive = false }
+    add(ruleTools.runtimeOnlyConfigurationName, "org.slf4j:slf4j-api:2.0.17")
+
+    testImplementation("org.junit.jupiter:junit-jupiter:5.13.4")
+    if (!isFabric) {
+        // ModDevGradle supplies game libraries only to the main source set.
+        testImplementation("org.ow2.asm:asm-analysis:9.9.1")
+        testImplementation("com.google.code.gson:gson:2.10.1")
+        testRuntimeOnly("org.slf4j:slf4j-api:2.0.17")
+    }
+    testRuntimeOnly("org.junit.platform:junit-platform-launcher:1.13.4")
+
     sc(project).properties.rawOrNull("deps", "integrations")?.asList()?.map(Any::toString)?.forEach { coordinate ->
         val config = if (isNeoForge) "compileOnly" else "modCompileOnly"
         val dep = (dependencies.create(coordinate) as ExternalModuleDependency).apply { isTransitive = false }
@@ -38,6 +86,7 @@ dependencies {
 }
 
 tasks {
+    test { useJUnitPlatform() }
     withType<Jar> {
         inputs.property("mod_id", "mod.id"())
 
@@ -75,7 +124,9 @@ tasks {
             if (isFabric) register("fabric_api", "deps.fabric_api"())
         }
 
-        filesMatching(listOf("fabric.mod.json", "pack.mcmeta", "META-INF/mods.toml", "META-INF/neoforge.mods.toml")) {
+        filesMatching(
+            listOf("fabric.mod.json", "pack.mcmeta", "META-INF/mods.toml", "META-INF/neoforge.mods.toml")
+        ) {
             expand(props) { escapeBackslash = true }
         }
 
@@ -158,7 +209,10 @@ publishMods {
     if (curseProjectId != null) {
         curseforge {
             projectId.set(curseProjectId)
-            accessToken.set(providers.environmentVariable("CURSEFORGE_TOKEN").orElse(providers.gradleProperty("CURSEFORGE_TOKEN")))
+            accessToken.set(
+                providers.environmentVariable("CURSEFORGE_TOKEN")
+                    .orElse(providers.gradleProperty("CURSEFORGE_TOKEN"))
+            )
 
             compatibleVersions.forEach { minecraftVersions.add(it) }
             changelogType.set("markdown")
@@ -168,7 +222,10 @@ publishMods {
     if (modrinthProjectId != null) {
         modrinth {
             projectId.set(modrinthProjectId)
-            accessToken.set(providers.environmentVariable("MODRINTH_TOKEN").orElse(providers.gradleProperty("MODRINTH_TOKEN")))
+            accessToken.set(
+                providers.environmentVariable("MODRINTH_TOKEN")
+                    .orElse(providers.gradleProperty("MODRINTH_TOKEN"))
+            )
 
             compatibleVersions.forEach {
                 minecraftVersions.add(if (it.endsWith("-snapshot")) sc(project).current.version else it)

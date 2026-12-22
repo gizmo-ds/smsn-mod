@@ -17,6 +17,7 @@ dependencies {
     implementation("tools.jackson.core:jackson-core:3.2.4")
     implementation("tools.jackson.core:jackson-databind:3.2.4")
     implementation("io.hotmoka:toml4j:0.7.3")
+    implementation("org.ow2.asm:asm-tree:9.9.1")
 
     fun implementationPlugin(dep: String, version: String) = implementation("$dep:$dep.gradle.plugin:$version")
     implementationPlugin("dev.kikugie.stonecutter", rootProperties.getProperty("stonecutter"))

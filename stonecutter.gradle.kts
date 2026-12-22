@@ -1,5 +1,6 @@
 plugins {
     id("dev.kikugie.stonecutter")
+    id("smsn.rule-tools")
     id("net.neoforged.moddev") version libs.versions.neoforged.moddev.get() apply false
     id("net.neoforged.moddev.legacyforge") version libs.versions.neoforged.moddev.get() apply false
 }

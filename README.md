@@ -22,6 +22,34 @@ The experimental builds share integrations for FancyToasts, Inventory Profiles N
 Block common mods from connecting to the internet without affecting the mods' functionality, preventing slow loading or
 game crashes caused by network issues.
 
+## Working with patch rules
+
+Run from the repository root. The input JAR is read as data, never added to the game or tool classpath.
+
+```sh
+./gradlew inspectMod -PmodJar=/path/to/Placebo.jar
+./gradlew validateRules
+./gradlew verifyRules -Pplatform=1.20.1-forge -PmodJar=/path/to/Placebo.jar
+```
+
+- `inspectMod` writes `report.txt` and, if candidates exist, `<modId>.json` under `build/reports/smsn/inspectMod/<modId>/`. Network calls, URL literals and thread starts are hints. Use `-PtargetClass=dev.shadowsoffire.placebo.patreon.WingsManager -Pmethod=init` to select methods explicitly. Drafts return at `HEAD` unconditionally: review initialization, side, conditions and return values before copying to `src/main/rules`.
+- `validateRules` checks the schema, merged variants, config fields, predicates, version ranges and declared return types across all builds. Use `-Pplatform=1.20.1-forge` to limit the check to one Stonecutter project.
+- `verifyRules` defaults to the active Stonecutter project and `-Pside=CLIENT` (or use `SERVER`). It applies eligible patches together in memory, then checks the serialized classes and data flow with ASM. A missing required patch, ambiguity, unsafe rewrite, invalid bytecode or no matches at all fails the task. This does not check external class linkage or run Minecraft.
+
+For both checks, `-PrulesDir=build/reports/smsn/inspectMod/placebo` selects a separate directory of rule files without changing the packaged rules. For JARs without unambiguous metadata, pass `-PmodId=placebo` and, if needed, `-PmodVersion=8.6.0`.
+
+Use separate patch IDs for operations that can both run. Use `variants` under one ID for alternative implementations, as in [FancyToasts](src/main/rules/fancytoasts.json). If only the class name changes, list `targets` instead. Matching is per class: two matching methods or variants in the same class are ambiguous, but two different classes can both be patched.
+
+All builds package the same rules. `-Pplatform` selects the verifier's runtime, not a subset of patches. Use `match.desc`, `match.contains` and `match.absent` rather than `minecraft`, `minMinecraft` or `loaders`. Use `classMatch.fields` and `classMatch.methods` to require additional declared members by `name`, optionally `desc` and `static`. All listed members must be present. See [Aquamirae](src/main/rules/aquamirae.json) for synchronous and asynchronous cache paths.
+
+- Set `optional: true` on a patch only when the feature itself can be absent. A missing class or method name is allowed; an existing method with an incompatible signature or failed structural check is not.
+- Use `modAliases` on a rule for alternate IDs of the same mod. Only one ID registers the patch, and `disabledPatches` uses the canonical `modId`.
+- `side: "CLIENT"` excludes dedicated servers. Reserve `versionRange` for mod behavior that cannot be distinguished structurally. Use one interval such as `[1.0,2.0)` or `(,2.0)` with the loader's version ordering.
+
+A rule can share `target` or `targets`, `classMatch`, `match`, `when`, `at` and `action` in `defaults`. Patches override these defaults, then variants override the patch. Only `match` merges by key; other fields replace the inherited value, including `target` replacing `targets` and vice versa. See [Placebo](src/main/rules/placebo.json) for a shared method selector with different injection points.
+
+For methods that cache their result, set `storeField` on `RETURN_VALUE` to assign and return the same reference, as in [Exposure](src/main/rules/exposure.json). This requires `HEAD` on an instance method. The target class must declare a non-static, non-final field whose descriptor exactly matches the method's reference return type. Use `verifyRules` with the target JAR to check the field.
+
 ## Why This Mod Exists?
 
 Because in certain regions with strict network censorship, accessing specific websites is impossible. For example, in
