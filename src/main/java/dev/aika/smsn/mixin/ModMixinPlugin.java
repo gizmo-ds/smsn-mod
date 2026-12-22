@@ -1,7 +1,7 @@
 package dev.aika.smsn.mixin;
 
 import dev.aika.smsn.SMSN;
-import dev.aika.smsn.api.ModPlatform;
+import dev.aika.smsn.patch.PatchRegistry;
 import org.objectweb.asm.tree.ClassNode;
 import org.slf4j.Logger;
 import org.slf4j.Marker;
@@ -19,11 +19,12 @@ public class ModMixinPlugin implements IMixinConfigPlugin {
     private static final String SCREEN_MIXIN = "dev.aika.smsn.mixin.client.ScreenMixin";
 
     private String mixinPrefix;
+    private PatchRegistry patches;
 
     @Override
     public void onLoad(String mixinPackage) {
         this.mixinPrefix = mixinPackage + ".";
-        SMSN.preInit();
+        patches = SMSN.preInit();
     }
 
     @Override
@@ -33,10 +34,10 @@ public class ModMixinPlugin implements IMixinConfigPlugin {
 
     @Override
     public boolean shouldApplyMixin(String targetClassName, String mixinClassName) {
-        if (SCREEN_MIXIN.equals(mixinClassName)) return true;
+        if (SCREEN_MIXIN.equals(mixinClassName) || patches.stubs().contains(mixinClassName)) return true;
 
         final List<ModMixinInfo> infos = SMSN.MixinManager.getByMixinClass(mixinClassName);
-        if (infos != null && !infos.isEmpty())
+        if (!infos.isEmpty())
             return infos.stream().anyMatch(info -> info.shouldApply(mixinClassName));
 
         log.warn(marker, "Unknown mixin class: {}", mixinClassName);
@@ -49,13 +50,15 @@ public class ModMixinPlugin implements IMixinConfigPlugin {
 
     @Override
     public List<String> getMixins() {
-        final boolean isClient = ModPlatform.isClient();
+        // Mixin skips shouldApplyMixin for classes returned by the companion plugin.
         final List<String> mixins = new ArrayList<>();
+        for (String stub : patches.stubs()) {
+            mixins.add(stub.substring(mixinPrefix.length()));
+        }
         for (ModMixinInfo info : SMSN.MixinManager.getMixinInfos()) {
             if (!info.isModLoaded()) continue;
             for (String mixinClass : info.mixinClasses()) {
-                if (info.isClientOnly(mixinClass) && !isClient) continue;
-                if (mixinClass.startsWith(mixinPrefix)) {
+                if (mixinClass.startsWith(mixinPrefix) && info.shouldApply(mixinClass)) {
                     mixins.add(mixinClass.substring(mixinPrefix.length()));
                 }
             }
@@ -65,6 +68,7 @@ public class ModMixinPlugin implements IMixinConfigPlugin {
 
     @Override
     public void preApply(String targetClassName, ClassNode targetClass, String mixinClassName, IMixinInfo mixinInfo) {
+        patches.apply(mixinClassName, targetClass);
     }
 
     @Override

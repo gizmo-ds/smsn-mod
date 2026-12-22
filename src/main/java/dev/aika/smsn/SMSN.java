@@ -3,6 +3,7 @@ package dev.aika.smsn;
 import dev.aika.smsn.config.SMSNConfig;
 import dev.aika.smsn.mixin.MixinPlatform;
 import dev.aika.smsn.mixin.ModMixinManager;
+import dev.aika.smsn.patch.PatchRegistry;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -17,8 +18,10 @@ public final class SMSN {
     public static void init() {
     }
 
-    public static void preInit() {
+    public static PatchRegistry preInit() {
         CONFIG = SMSNConfig.load();
+        PatchRegistry patches = PatchRegistry.load();
         MixinPlatform.register();
+        return patches;
     }
 }

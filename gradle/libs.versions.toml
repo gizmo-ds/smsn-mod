@@ -5,11 +5,8 @@ neoforged-moddev = "2.0.148"
 lombok = "1.18.48"
 jetbrains-annotations = "26.0.2"
 mixin = "0.8.5"
-mixinextras = "0.4.1"
 
 [libraries]
 lombok = { module = "org.projectlombok:lombok", version.ref = "lombok" }
 jetbrains-annotations = { module = "org.jetbrains:annotations", version.ref = "jetbrains-annotations" }
 mixin-processor = { module = "org.spongepowered:mixin", version.ref = "mixin" }
-mixinextras-forge = { module = "io.github.llamalad7:mixinextras-forge", version.ref = "mixinextras" }
-mixinextras-common = { module = "io.github.llamalad7:mixinextras-common", version.ref = "mixinextras" }

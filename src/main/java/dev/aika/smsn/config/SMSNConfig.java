@@ -1,7 +1,7 @@
 package dev.aika.smsn.config;
 
+import com.google.gson.annotations.SerializedName;
 import dev.aika.smsn.annotation.*;
-import dev.aika.smsn.api.LoaderType;
 import lombok.Getter;
 import lombok.SneakyThrows;
 
@@ -11,11 +11,7 @@ import java.util.*;
 @Getter
 @SuppressWarnings("unused")
 public class SMSNConfig extends ModConfig {
-    //NOTE: Not adding the @LoaderSpecific annotation means the field applies to all Mod Loaders.
-    //NOTE: Not adding the @Category annotation means using the "general" category.
-
-    //? if =1.20.1
-    //@LoaderSpecific(LoaderType.FABRIC)
+    // Fields without @Category appear in the general category.
     public boolean irisUpdateCheck = false;
     public boolean ipnUpdateCheckAndUserTracking = false;
     public boolean mruApi = false;
@@ -23,104 +19,71 @@ public class SMSNConfig extends ModConfig {
     public boolean xaeroMapPatreonCheck = false;
     public boolean kiwiTier = false;
     public boolean supplementariesCreditsCheck = false;
-    @LoaderSpecific({LoaderType.FORGE, LoaderType.NEOFORGE})
     public boolean placeboTrails = false;
-    @LoaderSpecific({LoaderType.FORGE, LoaderType.NEOFORGE})
     public boolean placeboWings = false;
-    @LoaderSpecific({LoaderType.FORGE, LoaderType.NEOFORGE})
     public boolean titaniumReward = false;
-
-    //? if <=1.21.1 {
-    /*public boolean aetherMoaSkinsFeature = true;
-    @LoaderSpecific({LoaderType.FORGE, LoaderType.NEOFORGE})
+    public boolean aetherMoaSkinsFeature = true;
     public boolean immersiveEngineeringSpecialRevolvers = true;
-    @LoaderSpecific({LoaderType.FORGE, LoaderType.NEOFORGE})
     public boolean quarkContributorCheck = false;
-    @LoaderSpecific({LoaderType.FORGE, LoaderType.NEOFORGE})
-    public boolean alexModsContributorCheck = false;
-    @LoaderSpecific({LoaderType.FORGE, LoaderType.NEOFORGE})
     public boolean petrolparkBadgeCheck = false;
-    @LoaderSpecific({LoaderType.FORGE, LoaderType.NEOFORGE})
     public boolean bagusLibSupportersCheck = false;
     public boolean exposureGoldenCameraSkin = false;
     public boolean ribbitsSupporterHat = false;
-    @LoaderSpecific({LoaderType.FORGE, LoaderType.NEOFORGE})
     public boolean projecteUUIDCheck = false;
-    @LoaderSpecific({LoaderType.FORGE, LoaderType.NEOFORGE})
     public boolean hexereiSupporter = false;
-    @LoaderSpecific({LoaderType.FORGE, LoaderType.NEOFORGE})
     public boolean voidscapeDonator = false;
-    public boolean tenshilibPatreon = false;
-    @LoaderSpecific({LoaderType.FORGE, LoaderType.NEOFORGE})
     public boolean arsnouveauRewards = false;
     public boolean immersiveportalsModInfoChecking = false;
     public boolean unionLibCosmeticsFeature = true;
     public boolean unionLibSupporterCheck = false;
-    @LoaderSpecific({LoaderType.FORGE, LoaderType.NEOFORGE})
     public boolean ironsLibPatreon = false;
     public boolean XxRexRaptorxXModsSupporterCheck = false;
-    *///?}
-
-    //? if =1.20.1 {
-    /*public boolean botaniaContributorCheck = false;
+    public boolean botaniaContributorCheck = false;
     public boolean adAstraStation = false;
     public boolean createTramAdditionsTTS = true;
     public boolean majruszModsVersionCheck = false;
-    public boolean createSnrDevCape = false;
-    @LoaderSpecific(LoaderType.FORGE)
     public boolean obscureModsCheck = false;
-    @LoaderSpecific(LoaderType.FORGE)
-    public boolean enigmaticLegacyUpdateCheck = false;
-    @LoaderSpecific(LoaderType.FORGE)
     public boolean enigmaticLegacyFetchDevotedBelievers = false;
-    @LoaderSpecific(LoaderType.FORGE)
-    public boolean illagerRevolutionPatreon = false;
-    @LoaderSpecific(LoaderType.FORGE)
     public boolean mpgUpdateChecker = false;
-    *///?}
-
-    //? if =1.21.1 {
-    /*@LoaderSpecific(LoaderType.NEOFORGE)
     public boolean actuallyAdditionsSpecialPeopleStuff = false;
-    @LoaderSpecific(LoaderType.NEOFORGE)
     public boolean aquamiraeKeepsakeCheck = false;
+
+    // Settings used exclusively by traditional mixins.
+    //? if <=1.21.1 {
+    /*public boolean tenshilibPatreon = false;
+    *///?}
+    //? if <=1.21.1 && !fabric {
+    /*public boolean alexModsContributorCheck = false;
+    *///?}
+    //? if =1.20.1 {
+    /*public boolean createSnrDevCape = false;
+    *///?}
+    //? if forge {
+    /*public boolean enigmaticLegacyUpdateCheck = false;
+    public boolean illagerRevolutionPatreon = false;
     *///?}
 
     @Category("qol")
-    @Components.Switch(checked = "enable", unchecked = "disabled")
+    @Components.Switch(checked = "enabled", unchecked = "disabled")
     public boolean versionCheckWarn = true;
-
-    //? if <=1.21.1 {
-    /*@Category("qol")
+    @Category("qol")
     @RequiresRestart
-    @LoaderSpecific({LoaderType.FORGE, LoaderType.NEOFORGE})
     public QuarkCelebration quarkCelebration = QuarkCelebration.HideLGBTQIA;
     @Category("qol")
-    @LoaderSpecific({LoaderType.FORGE, LoaderType.NEOFORGE})
     public boolean citadelAprilFoolsContent = false;
     @Category("qol")
-    @LoaderSpecific({LoaderType.FORGE, LoaderType.NEOFORGE})
     public boolean immersiveCavesDiscordMessage = false;
     @Category("qol")
     public boolean ribbitsNoMorePrideMonth = false;
-    *///?}
-
-    //? if =1.20.1 {
-    /*@Category("qol")
-    @LoaderSpecific(LoaderType.FORGE)
-    public boolean vazkiiModsSpamLogs = false;
-    *///?}
-
-    //? if =1.21.1 {
-    /*@Category("qol")
-    @LoaderSpecific(LoaderType.NEOFORGE)
+    @Category("qol")
+    @SerializedName(value = "zetaSpamLogs", alternate = "vazkiiModsSpamLogs")
     public boolean zetaSpamLogs = false;
     @Category("qol")
     public boolean stopModRepostsMessages = true;
-    *///?}
 
-    @MixinList(value = @Category("mixins"), prefix = "dev.aika.smsn.mixin.")
-    public Set<String> disabledMixins = new HashSet<>();
+    @Category("patches")
+    @PatchList(prefix = "dev.aika.smsn.mixin.")
+    public Set<String> disabledPatches = new HashSet<>();
 
     @SneakyThrows
     public static SMSNConfig load() {
@@ -129,7 +92,17 @@ public class SMSNConfig extends ModConfig {
         if (CONFIG_FILE.exists()) {
             final var config = SMSNConfig.load(SMSNConfig.class);
             if (config != null) {
-                config.normalizeDisabledMixins();
+                if (config.disabledPatches == null) config.disabledPatches = new HashSet<>();
+                config.migratePatch("nitrogen:user_request", "nitrogen_internals:user_request");
+                config.migratePatch("immersive_portals_core:mod_info", "imm_ptl_core:mod_info");
+                config.migratePatch(
+                        "dev.aika.smsn.mixin.aquamirae.KeepsakeManagerMixin_726",
+                        "aquamirae:keepsake_source");
+                config.migratePatch("fancytoasts:read_online_credits", "fancytoasts:read_credits");
+                config.migratePatch("dev.aika.smsn.mixin.fancytoasts.CreditsManagerMixin", "fancytoasts:read_credits");
+                config.migratePatch(
+                        "dev.aika.smsn.mixin.fancytoasts.CreditsManagerMixin_147",
+                        "fancytoasts:read_credits");
                 return config;
             }
         }
@@ -138,20 +111,11 @@ public class SMSNConfig extends ModConfig {
         return defaultConfig;
     }
 
-    private void normalizeDisabledMixins() {
-        if (disabledMixins == null) {
-            disabledMixins = new HashSet<>();
-            return;
-        }
-        final Set<String> normalized = new HashSet<>(disabledMixins.size());
-        for (String name : disabledMixins) {
-            normalized.add(name.replaceFirst("^dev\\.aika\\.smsn\\.(fabric|forge|neoforge)\\.mixin\\.", "dev.aika.smsn.mixin."));
-        }
-        disabledMixins = normalized;
+    private void migratePatch(String oldId, String newId) {
+        if (disabledPatches.remove(oldId)) disabledPatches.add(newId);
     }
 
-    //? if <=1.21.1 {
-    /*public enum QuarkCelebration {
+    public enum QuarkCelebration implements java.util.function.Predicate<String> {
         ShowAll(),
         HideAll("all"),
         HideLGBTQIA(
@@ -165,10 +129,10 @@ public class SMSNConfig extends ModConfig {
             CELEBRATIONS.addAll(Arrays.asList(celebrations));
         }
 
-        public boolean isHide(String name) {
+        @Override
+        public boolean test(String name) {
             if (CELEBRATIONS.size() == 1 && CELEBRATIONS.get(0).equals("all")) return true;
             return CELEBRATIONS.contains(name);
         }
     }
-    *///?}
 }

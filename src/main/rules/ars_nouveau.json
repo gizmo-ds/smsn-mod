@@ -1,0 +1,28 @@
+{
+  "schemaVersion": 1,
+  "modId": "ars_nouveau",
+  "patches": [
+    {
+      "id": "rewards",
+      "target": "com.hollingsworth.arsnouveau.setup.reward.Rewards",
+      "match": {
+        "method": "init",
+        "desc": "()V",
+        "static": true,
+        "contains": [
+          {
+            "type": "INVOKE",
+            "owner": "com/hollingsworth/arsnouveau/setup/reward/Rewards",
+            "name": "readUrl",
+            "desc": "(Ljava/net/URL;)Ljava/lang/String;"
+          }
+        ]
+      },
+      "when": {
+        "config": "arsnouveauRewards",
+        "equals": false
+      },
+      "action": "RETURN_VOID"
+    }
+  ]
+}

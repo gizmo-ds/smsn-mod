@@ -1,0 +1,23 @@
+{
+  "schemaVersion": 1,
+  "modId": "manaita_plus_general",
+  "patches": [
+    {
+      "id": "latest_version",
+      "target": "github.com.gengyoubo.MPG.MPG$MPGUpdateChecker",
+      "match": {
+        "method": "loadLatestVersion",
+        "desc": "()Ljava/lang/String;",
+        "static": true
+      },
+      "when": {
+        "config": "mpgUpdateChecker",
+        "equals": false
+      },
+      "action": {
+        "type": "RETURN_VALUE",
+        "value": null
+      }
+    }
+  ]
+}

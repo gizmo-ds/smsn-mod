@@ -16,6 +16,19 @@ group = "mod.group"()
 version = "${modVersionString.removeSuffix("-SNAPSHOT")}-${sc(project).current.version}"
 base.archivesName = "${"mod.id"()}-$loader"
 
+val generateRules = tasks.register<GenerateRules>("generateRules") {
+    group = "build"
+    description = "Generates the SMSN patch index and target mixins"
+    rules.from(rootProject.fileTree("src/main/rules") { include("*.json") })
+    javaDirectory.set(layout.buildDirectory.dir("generated/smsn/rules/java"))
+    resourceDirectory.set(layout.buildDirectory.dir("generated/smsn/rules/resources"))
+}
+
+sourceSets.main {
+    java.srcDir(generateRules.flatMap { it.javaDirectory })
+    resources.srcDir(generateRules.flatMap { it.resourceDirectory })
+}
+
 dependencies {
     sc(project).properties.rawOrNull("deps", "integrations")?.asList()?.map(Any::toString)?.forEach { coordinate ->
         val config = if (isNeoForge) "compileOnly" else "modCompileOnly"

@@ -1,0 +1,20 @@
+{
+  "schemaVersion": 1,
+  "modId": "majruszlibrary",
+  "patches": [
+    {
+      "id": "version_check",
+      "target": "com.majruszlibrary.modhelper.VersionChecker",
+      "match": {
+        "method": "register",
+        "desc": "()V",
+        "static": false
+      },
+      "when": {
+        "config": "majruszModsVersionCheck",
+        "equals": false
+      },
+      "action": "RETURN_VOID"
+    }
+  ]
+}

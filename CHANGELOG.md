@@ -14,12 +14,23 @@ the heading links to the 1.20.1 changes; see also the [1.21.1 history](https://g
 ### Added
 
 - Experimental Fabric and NeoForge builds for Minecraft 1.21.11, 26.1.2, and 26.2.
-  These builds support a smaller set of mod integrations than the 1.20.1 and 1.21.1 builds.
 
 ### Changed
 
 - All Minecraft versions and loaders now build from one source tree using Stonecutter.
   Run `./gradlew buildAndCollect` to collect the jars for all targets.
+- All builds share the same patch rules. Compatibility depends on the installed mod's classes and methods rather than a Minecraft version or loader list. Some integrations still require loader-specific Mixins.
+- Configuration screens show options for installed mods. Quark and Zeta share one logging switch.
+- FancyToasts uses local credits instead of requesting online credits when the screen opens. Aquamirae can use its local cache when online checks are disabled.
+- Inventory Profiles Next no longer starts its update and tracking timers when disabled. This also blocks manual checks.
+- The Patches tab now lets you disable individual patches by `modId:patch_id`.
+  Disabled entries are stored in `disabledPatches`. Old `disabledMixins` entries are ignored.
+
+### Fixed
+
+- Disabled integrations and mod version limits are now respected when loading dynamic Mixins.
+- The Nitrogen patch now detects `nitrogen_internals`. FancyToasts uses one credits toggle across versions.
+  Existing disabled patch entries carry over to the new IDs.
 
 ## [1.4.5] - 2026-09-12
 

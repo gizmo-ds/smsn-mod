@@ -1,0 +1,56 @@
+{
+  "schemaVersion": 1,
+  "modId": "quark",
+  "patches": [
+    {
+      "id": "contributor_list",
+      "target": "org.violetmoon.quark.base.handler.ContributorRewardHandler$ThreadContributorListLoader",
+      "match": {
+        "method": "run",
+        "desc": "()V",
+        "static": false
+      },
+      "when": {
+        "config": "quarkContributorCheck",
+        "equals": false
+      },
+      "action": "RETURN_VOID"
+    },
+    {
+      "id": "celebration",
+      "target": "org.violetmoon.quark.base.client.config.QButton",
+      "side": "CLIENT",
+      "match": {
+        "method": "celebrate",
+        "desc": "(Ljava/lang/String;IILjava/time/Month;I)V",
+        "static": true
+      },
+      "when": {
+        "config": "quarkCelebration",
+        "testArgument": 0
+      },
+      "action": "RETURN_VOID"
+    },
+    {
+      "id": "model_layer_log",
+      "target": "org.violetmoon.quark.base.client.handler.ModelHandler",
+      "side": "CLIENT",
+      "match": {
+        "method": "registerLayer",
+        "desc": "(Lorg/violetmoon/zeta/client/event/load/ZRegisterLayerDefinitions;)V",
+        "static": true
+      },
+      "at": {
+        "type": "INVOKE",
+        "owner": "org/apache/logging/log4j/Logger",
+        "name": "info",
+        "desc": "(Ljava/lang/String;)V"
+      },
+      "when": {
+        "config": "zetaSpamLogs",
+        "equals": false
+      },
+      "action": "SKIP_INVOKE"
+    }
+  ]
+}

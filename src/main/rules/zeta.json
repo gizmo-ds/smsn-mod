@@ -1,0 +1,26 @@
+{
+  "schemaVersion": 1,
+  "modId": "zeta",
+  "patches": [
+    {
+      "id": "module_setup_log",
+      "target": "org.violetmoon.zeta.module.ZetaModuleManager",
+      "match": {
+        "method": "constructAndSetup",
+        "desc": "(Lorg/violetmoon/zeta/module/TentativeModule;)Lorg/violetmoon/zeta/module/ZetaModule;",
+        "static": false
+      },
+      "at": {
+        "type": "INVOKE",
+        "owner": "org/apache/logging/log4j/Logger",
+        "name": "info",
+        "desc": "(Ljava/lang/String;Ljava/lang/Object;)V"
+      },
+      "when": {
+        "config": "zetaSpamLogs",
+        "equals": false
+      },
+      "action": "SKIP_INVOKE"
+    }
+  ]
+}

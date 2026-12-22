@@ -1,0 +1,20 @@
+{
+  "schemaVersion": 1,
+  "modId": "projecte",
+  "patches": [
+    {
+      "id": "uuid_check",
+      "target": "moze_intel.projecte.network.ThreadCheckUUID",
+      "match": {
+        "method": "run",
+        "desc": "()V",
+        "static": false
+      },
+      "when": {
+        "config": "projecteUUIDCheck",
+        "equals": false
+      },
+      "action": "RETURN_VOID"
+    }
+  ]
+}

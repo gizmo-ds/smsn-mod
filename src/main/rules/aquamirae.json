@@ -1,0 +1,60 @@
+{
+  "schemaVersion": 1,
+  "modId": "aquamirae",
+  "patches": [
+    {
+      "id": "keepsake_source",
+      "target": "dev.obscuria.aquamirae.common.patreon.KeepsakeManager",
+      "match": {
+        "static": true
+      },
+      "when": {
+        "config": "aquamiraeKeepsakeCheck",
+        "equals": false
+      },
+      "variants": [
+        {
+          "classMatch": {
+            "methods": [
+              {
+                "name": "loadFromCache",
+                "desc": "()Lcom/google/gson/JsonElement;",
+                "static": true
+              }
+            ]
+          },
+          "match": {
+            "method": "fetchFromSourceWithTimeout",
+            "desc": "()Lcom/google/gson/JsonElement;"
+          },
+          "action": {
+            "type": "RETURN_VALUE",
+            "value": null
+          }
+        },
+        {
+          "classMatch": {
+            "methods": [
+              {
+                "name": "loadFromCacheRepositoryAsync",
+                "desc": "()Ljava/util/concurrent/CompletableFuture;",
+                "static": true
+              }
+            ]
+          },
+          "match": {
+            "method": "fetchFromSourceAsync",
+            "desc": "()Ljava/util/concurrent/CompletableFuture;"
+          },
+          "action": {
+            "type": "RETURN_VALUE",
+            "value": {
+              "preset": "COMPLETED_FUTURE",
+              "value": null
+            }
+          }
+        }
+      ]
+    }
+  ]
+}

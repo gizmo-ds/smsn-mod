@@ -1,0 +1,44 @@
+{
+  "schemaVersion": 1,
+  "modId": "exposure",
+  "defaults": {
+    "match": {
+      "method": "query",
+      "static": false
+    },
+    "when": {
+      "config": "exposureGoldenCameraSkin",
+      "equals": false
+    }
+  },
+  "patches": [
+    {
+      "id": "gilded",
+      "target": "io.github.mortuusars.exposure.util.supporter.Gilded",
+      "match": {
+        "desc": "()Ljava/util/List;"
+      },
+      "action": {
+        "type": "RETURN_VALUE",
+        "value": {
+          "preset": "EMPTY_LIST"
+        },
+        "storeField": "gildedSupporters"
+      }
+    },
+    {
+      "id": "patreon",
+      "target": "io.github.mortuusars.exposure.util.supporter.Patreon",
+      "match": {
+        "desc": "()Ljava/util/Map;"
+      },
+      "action": {
+        "type": "RETURN_VALUE",
+        "value": {
+          "preset": "EMPTY_MAP"
+        },
+        "storeField": "patrons"
+      }
+    }
+  ]
+}

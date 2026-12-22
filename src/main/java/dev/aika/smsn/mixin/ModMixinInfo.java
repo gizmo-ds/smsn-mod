@@ -8,10 +8,7 @@ import lombok.experimental.Accessors;
 import org.intellij.lang.annotations.Language;
 import org.jetbrains.annotations.NotNull;
 
-import java.util.Collections;
-import java.util.HashSet;
 import java.util.List;
-import java.util.Set;
 
 @Accessors(fluent = true)
 public class ModMixinInfo implements Comparable<ModMixinInfo> {
@@ -26,7 +23,6 @@ public class ModMixinInfo implements Comparable<ModMixinInfo> {
     @Getter
     @Setter
     private String versionRange;
-    private final Set<String> clientOnlyMixins = new HashSet<>();
 
     public ModMixinInfo(String modId, List<String> mixinClasses, String versionRange) {
         this.modId = modId;
@@ -44,20 +40,6 @@ public class ModMixinInfo implements Comparable<ModMixinInfo> {
         this(modId, List.of(mixinClasses));
     }
 
-    public ModMixinInfo clientOnly() {
-        this.clientOnlyMixins.addAll(this.mixinClasses);
-        return this;
-    }
-
-    public ModMixinInfo clientOnly(@Language(value = "JAVA", suffix = ".class") String... mixinClasses) {
-        Collections.addAll(this.clientOnlyMixins, mixinClasses);
-        return this;
-    }
-
-    public boolean isClientOnly(String mixinClassName) {
-        return this.clientOnlyMixins.contains(mixinClassName);
-    }
-
     @Override
     public int compareTo(@NotNull ModMixinInfo o) {
         if (modId.hashCode() < o.modId.hashCode())
@@ -69,7 +51,7 @@ public class ModMixinInfo implements Comparable<ModMixinInfo> {
 
     public boolean shouldApply(String mixinClassName) {
         if (!isModLoaded) return false;
-        if (SMSN.CONFIG.disabledMixins.contains(mixinClassName)) return false;
+        if (SMSN.CONFIG.disabledPatches.contains(mixinClassName)) return false;
         if (version == null) return false;
         if (versionRange != null) return ModPlatform.containsVersion(version, versionRange);
         return true;

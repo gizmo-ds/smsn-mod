@@ -1,0 +1,66 @@
+{
+  "schemaVersion": 1,
+  "modId": "fancytoasts",
+  "side": "CLIENT",
+  "patches": [
+    {
+      "id": "read_credits",
+      "target": "net.bivrik.fancytoasts.core.manager.CreditsManager",
+      "match": {
+        "static": false
+      },
+      "action": {
+        "type": "RETURN_VALUE",
+        "value": null
+      },
+      "variants": [
+        {
+          "classMatch": {
+            "methods": [
+              {
+                "name": "getFallback",
+                "desc": "()Lnet/bivrik/fancytoasts/core/manager/CreditsManager$CreditsData;",
+                "static": false
+              }
+            ]
+          },
+          "match": {
+            "method": "readCredits",
+            "desc": "()Lnet/bivrik/fancytoasts/core/manager/CreditsManager$CreditsData;"
+          }
+        },
+        {
+          "classMatch": {
+            "methods": [
+              {
+                "name": "getHardcodedFallback",
+                "desc": "()Lnet/bivrik/fancytoasts/core/manager/CreditsManager$CreditsData;",
+                "static": false
+              }
+            ]
+          },
+          "match": {
+            "method": "readOnlineCredits",
+            "desc": "(Ljava/lang/String;Ljava/lang/String;)Lnet/bivrik/fancytoasts/core/manager/CreditsManager$CreditsData;"
+          }
+        },
+        {
+          "target": "net.bivrik.fancytoasts.client.credits.CreditsManager",
+          "classMatch": {
+            "methods": [
+              {
+                "name": "getHardcodedFallback",
+                "desc": "()Lnet/bivrik/fancytoasts/client/credits/CreditsManager$CreditsData;",
+                "static": false
+              }
+            ]
+          },
+          "match": {
+            "method": "readOnlineCredits",
+            "desc": "(Ljava/lang/String;Ljava/lang/String;)Lnet/bivrik/fancytoasts/client/credits/CreditsManager$CreditsData;"
+          }
+        }
+      ]
+    }
+  ]
+}

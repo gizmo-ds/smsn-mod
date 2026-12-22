@@ -1,0 +1,23 @@
+{
+  "schemaVersion": 1,
+  "modId": "citadel",
+  "patches": [
+    {
+      "id": "april_fools",
+      "target": "com.github.alexthe666.citadel.CitadelConstants",
+      "match": {
+        "method": "isAprilFools",
+        "desc": "()Z",
+        "static": true
+      },
+      "when": {
+        "config": "citadelAprilFoolsContent",
+        "equals": false
+      },
+      "action": {
+        "type": "RETURN_VALUE",
+        "value": false
+      }
+    }
+  ]
+}

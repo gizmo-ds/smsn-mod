@@ -20,18 +20,6 @@ allprojects {
         strictMaven("https://maven.parchmentmc.org", "ParchmentMC", "org.parchmentmc.data")
         strictMaven("https://maven.terraformersmc.com/", "Terraformers", "com.terraformersmc")
         strictMaven("https://maven.shedaniel.me/", "Cloth Config", "me.shedaniel.cloth")
-        strictMaven("https://jitpack.io", "JitPack", "com.github.iPortalTeam.ImmersivePortalsMod")
-        strictMaven("https://packages.aether-mod.net/Nitrogen", "Aether Nitrogen", "com.aetherteam.nitrogen")
-        strictMaven("https://maven.teamabnormals.com", "Team Abnormals", "com.teamabnormals")
-        strictMaven("https://maven.shadowsoffire.dev/releases", "Shadows of Fire", "dev.shadowsoffire")
-        strictMaven(
-            "https://maven.blamejared.com",
-            "BlameJared",
-            "vazkii.botania",
-            "org.violetmoon.quark",
-            "org.violetmoon.zeta",
-            "blusunrize.immersiveengineering",
-        )
     }
 }
 

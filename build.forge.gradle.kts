@@ -15,8 +15,6 @@ dependencies {
     }
 
     annotationProcessor("${libs.mixin.processor.get()}:processor")
-    implementation(libs.mixinextras.forge)
-    compileOnly(libs.mixinextras.common)
 }
 
 publishMods {

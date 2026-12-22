@@ -2,12 +2,9 @@ package dev.aika.smsn.compat;
 
 import dev.aika.smsn.SMSN;
 import dev.aika.smsn.annotation.Category;
-import dev.aika.smsn.annotation.Ignored;
-import dev.aika.smsn.annotation.LoaderSpecific;
-import dev.aika.smsn.annotation.MixinList;
-import dev.aika.smsn.api.LoaderType;
+import dev.aika.smsn.annotation.PatchList;
 import dev.aika.smsn.client.gui.ComponentBuilder;
-import dev.aika.smsn.client.gui.ConfigMixinList;
+import dev.aika.smsn.client.gui.ConfigPatchList;
 import dev.aika.smsn.config.ModConfig;
 import dev.aika.smsn.mixin.ModMixinManager;
 import dev.aika.smsn.utils.ComponentUtils;
@@ -26,8 +23,6 @@ import org.slf4j.MarkerFactory;
 
 import java.lang.reflect.Field;
 import java.lang.reflect.Modifier;
-import java.util.ArrayList;
-import java.util.List;
 import java.util.Objects;
 
 public class ClothConfigScreen {
@@ -52,7 +47,6 @@ public class ClothConfigScreen {
         @Setter
         private ModMixinManager mixinManager;
 
-        private final List<Runnable> saveRunnables = new ArrayList<>();
         private final ConfigBuilder builder = ConfigBuilder.create();
         private ComponentBuilder componentBuilder;
 
@@ -62,13 +56,15 @@ public class ClothConfigScreen {
         @SneakyThrows
         public Screen build() {
             builder.setParentScreen(parent)
-                    .setSavingRunnable(() -> saveRunnables.forEach(Runnable::run))
+                    .setSavingRunnable(config::save)
                     .setTitle(Component.translatable("config." + modId + ".@title"));
 
-            saveRunnables.add(config::save);
-
-            componentBuilder = new ComponentBuilder(builder.entryBuilder(), config).setModId(modId)
-                    .setDefaultConfigObject(Objects.requireNonNullElseGet(defaultConfigClass, () -> config.getClass()).getDeclaredConstructor().newInstance());
+            componentBuilder = new ComponentBuilder(builder.entryBuilder(), config)
+                    .setModId(modId)
+                    .setDefaultConfigObject(
+                            Objects.requireNonNullElseGet(defaultConfigClass, () -> config.getClass())
+                                    .getDeclaredConstructor()
+                                    .newInstance());
 
             final Field[] fields = config.getClass().getDeclaredFields();
             for (Field field : fields) addEntry(field);
@@ -79,22 +75,23 @@ public class ClothConfigScreen {
 
         @SuppressWarnings("unchecked")
         private void addEntry(Field field) {
-            if (isIgnored(field)) return;
+            final int modifiers = field.getModifiers();
+            if (Modifier.isFinal(modifiers) || Modifier.isTransient(modifiers)) return;
+            if (mixinManager != null && !mixinManager.isConfigVisible(field.getName())) return;
 
             final String categoryKey = getCategoryKey(field);
-            final ConfigCategory configCategory = getConfigCategory(categoryKey);
 
-            if (field.getAnnotation(MixinList.class) != null) {
+            if (field.getAnnotation(PatchList.class) != null) {
                 if (mixinManager == null) {
                     log.warn(marker, "ModMixinManager not set");
                     return;
                 }
-                final var mixinList = new ConfigMixinList(modId, mixinManager, componentBuilder, field, configCategory);
-                saveRunnables.add(mixinList::save);
-                mixinList.create();
+                ConfigPatchList.create(
+                        mixinManager, componentBuilder, field, categoryKey, () -> getConfigCategory(categoryKey));
                 return;
             }
 
+            final ConfigCategory configCategory = getConfigCategory(categoryKey);
             final Class<?> fieldType = field.getType();
             if (fieldType.equals(Boolean.class) || fieldType.equals(boolean.class)) {
                 configCategory.addEntry(componentBuilder.switchBuilder(field, categoryKey).build());
@@ -116,25 +113,8 @@ public class ClothConfigScreen {
             }
         }
 
-        private boolean isIgnored(Field field) {
-            if (Modifier.isFinal(field.getModifiers())) return true;
-            if (field.getAnnotation(Ignored.class) != null) return true;
-
-            final LoaderSpecific loaderAnnotation = field.getAnnotation(LoaderSpecific.class);
-            if (loaderAnnotation != null)
-                return !List.of(loaderAnnotation.value()).contains(LoaderType.getCurrentLoader());
-            else return false;
-        }
-
         private String getCategoryKey(Field field) {
-            final Category categoryAnnotation;
-
-            final MixinList mixinList = field.getDeclaredAnnotation(MixinList.class);
-            if (mixinList != null) {
-                categoryAnnotation = mixinList.value();
-            } else {
-                categoryAnnotation = field.getAnnotation(Category.class);
-            }
+            final Category categoryAnnotation = field.getAnnotation(Category.class);
             return categoryAnnotation != null ? categoryAnnotation.value() : "general";
         }
 

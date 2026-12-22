@@ -1,0 +1,44 @@
+{
+  "schemaVersion": 1,
+  "modId": "kiwi",
+  "defaults": {
+    "match": {
+      "static": false
+    },
+    "when": {
+      "config": "kiwiTier",
+      "equals": false
+    }
+  },
+  "patches": [
+    {
+      "id": "player_tiers",
+      "target": "snownee.kiwi.contributor.impl.KiwiTierProvider",
+      "match": {
+        "method": "getPlayerTiers",
+        "desc": "(Ljava/lang/String;)Ljava/util/Set;"
+      },
+      "action": {
+        "type": "RETURN_VALUE",
+        "value": {
+          "preset": "EMPTY_SET"
+        }
+      }
+    },
+    {
+      "id": "refresh",
+      "target": "snownee.kiwi.contributor.impl.JsonTierProvider",
+      "match": {
+        "method": "refresh",
+        "desc": "()Ljava/util/concurrent/CompletableFuture;"
+      },
+      "action": {
+        "type": "RETURN_VALUE",
+        "value": {
+          "preset": "COMPLETED_FUTURE",
+          "value": null
+        }
+      }
+    }
+  ]
+}

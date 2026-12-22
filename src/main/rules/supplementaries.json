@@ -1,0 +1,20 @@
+{
+  "schemaVersion": 1,
+  "modId": "supplementaries",
+  "patches": [
+    {
+      "id": "fetch_credits",
+      "target": "net.mehvahdjukaar.supplementaries.common.utils.Credits",
+      "match": {
+        "method": "fetchFromServer",
+        "desc": "()V",
+        "static": true
+      },
+      "when": {
+        "config": "supplementariesCreditsCheck",
+        "equals": false
+      },
+      "action": "RETURN_VOID"
+    }
+  ]
+}

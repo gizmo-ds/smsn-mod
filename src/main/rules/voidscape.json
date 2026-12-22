@@ -1,0 +1,19 @@
+{
+  "schemaVersion": 1,
+  "modId": "voidscape",
+  "patches": [
+    {
+      "id": "donator",
+      "target": "tamaized.voidscape.network.DonatorHandler",
+      "match": {
+        "method": "start",
+        "desc": "()V"
+      },
+      "when": {
+        "config": "voidscapeDonator",
+        "equals": false
+      },
+      "action": "RETURN_VOID"
+    }
+  ]
+}

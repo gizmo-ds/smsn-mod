@@ -1,0 +1,20 @@
+{
+  "schemaVersion": 1,
+  "modId": "immersiveengineering",
+  "patches": [
+    {
+      "id": "special_revolvers",
+      "target": "blusunrize.immersiveengineering.ImmersiveEngineering$ThreadContributorSpecialsDownloader",
+      "match": {
+        "method": "run",
+        "desc": "()V",
+        "static": false
+      },
+      "when": {
+        "config": "immersiveEngineeringSpecialRevolvers",
+        "equals": false
+      },
+      "action": "RETURN_VOID"
+    }
+  ]
+}

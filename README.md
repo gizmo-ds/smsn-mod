@@ -109,8 +109,7 @@ For Fabric with ModMenu: Set `"update_checker": false` in `config/modmenu.json` 
 - [UnionLib](https://www.curseforge.com/minecraft/mc-mods/unionlib "1.20.1-12.0.18-Forge") Disables cosmetics feature
   and blocks supporter requests;
 - [Illager Revolution](https://www.curseforge.com/minecraft/mc-mods/illager-revolution "1.2") Blocks patreon requests;
-- [FancyToasts](https://www.curseforge.com/minecraft/mc-mods/fancy-toasts "1.5.348") Only send request when
-  CreditsScreen is open;
+- [FancyToasts](https://www.curseforge.com/minecraft/mc-mods/fancy-toasts) Blocks online credits requests and keeps local fallback credits;
 
 **Fabric**
 
@@ -140,8 +139,7 @@ For Fabric with ModMenu: Set `"update_checker": false` in `config/modmenu.json` 
 - [Create: Steam 'n' Rails](https://www.curseforge.com/minecraft/mc-mods/create-steam-n-rails "1.5.1") `机械动力：汽鸣铁道` Blocks DevCaps requests;
 - [UnionLib](https://www.curseforge.com/minecraft/mc-mods/unionlib "1.20.1-12.0.18-Fabric") Disables cosmetics feature
   and blocks supporter requests;
-- [FancyToasts](https://www.curseforge.com/minecraft/mc-mods/fancy-toasts "1.5.348") Only send request when
-  CreditsScreen is open;
+- [FancyToasts](https://www.curseforge.com/minecraft/mc-mods/fancy-toasts) Blocks online credits requests and keeps local fallback credits;
 
 ## F.A.Q
 

@@ -1,0 +1,20 @@
+{
+  "schemaVersion": 1,
+  "modId": "xaerolib",
+  "patches": [
+    {
+      "id": "patreon_check",
+      "target": "xaero.lib.patreon.Patreon",
+      "match": {
+        "method": "checkPatreon",
+        "desc": "()V",
+        "static": true
+      },
+      "when": {
+        "config": "xaeroMapPatreonCheck",
+        "equals": false
+      },
+      "action": "RETURN_VOID"
+    }
+  ]
+}

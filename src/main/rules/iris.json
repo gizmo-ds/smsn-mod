@@ -1,0 +1,46 @@
+{
+  "schemaVersion": 1,
+  "modId": "iris",
+  "side": "CLIENT",
+  "defaults": {
+    "match": {
+      "static": false
+    },
+    "when": {
+      "config": "irisUpdateCheck",
+      "equals": false
+    },
+    "action": "RETURN_VOID"
+  },
+  "patches": [
+    {
+      "id": "check_for_updates",
+      "match": {
+        "method": "checkForUpdates"
+      },
+      "variants": [
+        {
+          "target": "net.coderbot.iris.UpdateChecker",
+          "match": {
+            "desc": "(Lnet/coderbot/iris/config/IrisConfig;)V"
+          }
+        },
+        {
+          "target": "net.irisshaders.iris.UpdateChecker",
+          "match": {
+            "desc": "(Lnet/irisshaders/iris/config/IrisConfig;)V"
+          }
+        }
+      ]
+    },
+    {
+      "id": "check_beta_updates",
+      "optional": true,
+      "target": "net.irisshaders.iris.UpdateChecker",
+      "match": {
+        "method": "checkBetaUpdates",
+        "desc": "()V"
+      }
+    }
+  ]
+}
