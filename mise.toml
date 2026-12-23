@@ -1,0 +1,13 @@
+[tools]
+java = "lts"
+prettier = "latest"
+
+[tasks.format-rules]
+description = "Format YAML patch rules"
+run = 'prettier --write "src/main/rules/*.yaml"'
+
+[tasks.inspect-mod]
+alias = "inspectMod"
+description = "Inspect a mod JAR and draft patch rules"
+usage = 'arg "<jar>" help="Path to the mod JAR"'
+run = './gradlew inspectMod -PmodJar="$usage_jar"'

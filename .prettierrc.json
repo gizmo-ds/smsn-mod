@@ -1,0 +1,14 @@
+{
+  "overrides": [
+    {
+      "files": "src/main/rules/*.yaml",
+      "options": {
+        "printWidth": 120,
+        "tabWidth": 2,
+        "useTabs": false,
+        "singleQuote": false,
+        "bracketSpacing": true
+      }
+    }
+  ]
+}
