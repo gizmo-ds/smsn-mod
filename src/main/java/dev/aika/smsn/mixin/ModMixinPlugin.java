@@ -29,7 +29,7 @@ public final class ModMixinPlugin implements IMixinConfigPlugin {
 
     @Override
     public boolean shouldApplyMixin(String targetClassName, String mixinClassName) {
-        return SCREEN_MIXIN.equals(mixinClassName) || patches.mixinClasses().contains(mixinClassName);
+        return SCREEN_MIXIN.equals(mixinClassName);
     }
 
     @Override
