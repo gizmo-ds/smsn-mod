@@ -47,3 +47,23 @@ tasks.register("verifyRules") {
     description = "Apply rules in memory to -PmodJar and verify the resulting bytecode on -Pplatform (default: active)"
     dependsOn(platformTask(selectedPlatform.orElse(activePlatform).get(), "verifyRuleIndex"))
 }
+
+// All targets produce the same index. Use the active target without building the game.
+val catalogPlatform = activePlatform.get()
+fun catalogIndex() = project(":$catalogPlatform").tasks.named<GenerateRules>("generateRules")
+    .get().resourceDirectory.file(RULE_INDEX).get().asFile
+
+fun registerModDocs(name: String, validate: Boolean) = tasks.register(name) {
+    group = if (validate) "verification" else "smsn"
+    description = if (validate) "Validate mod metadata and generated lists" else "Generate bilingual supported mod lists"
+    dependsOn(platformTask(catalogPlatform, "generateRules"))
+    if (validate) mustRunAfter("generateModDocs")
+    doLast {
+        val catalog = ModCatalog(rootDir, catalogIndex())
+        modDocs(rootDir, catalog, validate)
+        logger.lifecycle("${catalog.patches.size} mods, ${catalog.patches.values.sumOf { it.size }} patches")
+    }
+}
+
+registerModDocs("generateModDocs", false)
+registerModDocs("validateModDocs", true)

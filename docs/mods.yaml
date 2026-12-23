@@ -1,0 +1,325 @@
+actuallyadditions:
+  links:
+    CurseForge: https://www.curseforge.com/minecraft/mc-mods/actually-additions
+  description:
+    en_us: Skips downloading the special player list.
+    zh_cn: 跳过特殊玩家名单的下载。
+
+ad_astra:
+  links:
+    CurseForge: https://www.curseforge.com/minecraft/mc-mods/ad-astra
+  description:
+    en_us: Skips downloading the radio station list.
+    zh_cn: 跳过广播电台列表的下载。
+
+additionalstructures:
+  links:
+    CurseForge (Fabric): https://www.curseforge.com/minecraft/mc-mods/additional-structures-fabric
+    CurseForge (NeoForge): https://www.curseforge.com/minecraft/mc-mods/additional-structures
+    Modrinth: https://modrinth.com/mod/additional-structures
+  description:
+    en_us: Disables supporter checks and rewards and hides Stop Mod Reposts notices at login.
+    zh_cn: 禁用赞助者检查和奖励，并隐藏登录时的 Stop Mod Reposts 提示。
+
+alexscaves:
+  links:
+    CurseForge (Forge): https://www.curseforge.com/minecraft/mc-mods/alexs-caves
+    CurseForge (NeoForge): https://www.curseforge.com/minecraft/mc-mods/alexs-caves-unofficial-port
+  description:
+    en_us: Uses bundled contributor data instead of downloading it.
+    zh_cn: 使用模组自带的贡献者数据，不再联网下载。
+
+allthecompatibility:
+  links:
+    CurseForge: https://www.curseforge.com/minecraft/mc-mods/all-the-compatibility
+    Modrinth: https://modrinth.com/mod/all-the-compatibility
+  description:
+    en_us: Disables supporter checks and rewards and hides Stop Mod Reposts notices at login.
+    zh_cn: 禁用赞助者检查和奖励，并隐藏登录时的 Stop Mod Reposts 提示。
+
+aquamirae:
+  links:
+    Modrinth: https://modrinth.com/mod/aquamirae
+  description:
+    en_us: Skips online requests for Patreon keepsake data.
+    zh_cn: 跳过 Patreon 纪念品数据的在线请求。
+
+ars_nouveau:
+  links:
+    CurseForge: https://www.curseforge.com/minecraft/mc-mods/ars-nouveau
+  description:
+    en_us: Skips downloading reward data.
+    zh_cn: 跳过奖励数据的下载。
+
+bagus_lib:
+  links:
+    CurseForge: https://www.curseforge.com/minecraft/mc-mods/bagus-lib
+  description:
+    en_us: Skips downloading the supporter list.
+    zh_cn: 跳过赞助者名单的下载。
+
+blueprint:
+  links:
+    CurseForge: https://www.curseforge.com/minecraft/mc-mods/blueprint
+  description:
+    en_us: Skips fetching player reward data.
+    zh_cn: 跳过玩家奖励数据的在线获取。
+
+botania:
+  links:
+    CurseForge (Fabric): https://www.curseforge.com/minecraft/mc-mods/botania-fabric
+    CurseForge (Forge): https://www.curseforge.com/minecraft/mc-mods/botania
+  description:
+    en_us: Skips downloading the contributor list.
+    zh_cn: 跳过贡献者名单的下载。
+
+citadel:
+  links:
+    CurseForge: https://www.curseforge.com/minecraft/mc-mods/citadel
+  description:
+    en_us: Skips online contributor checks and disables April Fools’ effects.
+    zh_cn: 跳过贡献者在线检查，并禁用愚人节效果。
+
+enigmaticlegacy:
+  links:
+    CurseForge: https://www.curseforge.com/minecraft/mc-mods/enigmatic-legacy
+  description:
+    en_us: Skips update checks and downloading the Devoted Believers list.
+    zh_cn: 跳过更新检查和虔诚信徒名单的下载。
+
+exposure:
+  links:
+    CurseForge: https://www.curseforge.com/minecraft/mc-mods/exposure
+  description:
+    en_us: Skips supporter checks for the golden camera skin.
+    zh_cn: 跳过金色相机皮肤的赞助者检查。
+
+fancytoasts:
+  links:
+    CurseForge: https://www.curseforge.com/minecraft/mc-mods/fancy-toasts
+  description:
+    en_us: Shows built-in credits instead of downloading them.
+    zh_cn: 使用模组自带的致谢名单，不再联网下载。
+
+hexerei:
+  links:
+    CurseForge: https://www.curseforge.com/minecraft/mc-mods/hexerei
+  description:
+    en_us: Disables online checks for supporter benefits.
+    zh_cn: 禁用赞助者福利的在线检查。
+
+illagerrevolutionmod:
+  links:
+    CurseForge: https://www.curseforge.com/minecraft/mc-mods/illager-revolution
+  description:
+    en_us: Skips Patreon checks for special skins.
+    zh_cn: 跳过特殊皮肤的 Patreon 赞助者检查。
+
+imm_ptl_core:
+  links:
+    CurseForge (Fabric): https://www.curseforge.com/minecraft/mc-mods/immersive-portals-mod
+    CurseForge (Forge): https://www.curseforge.com/minecraft/mc-mods/immersive-portals-for-forge
+    GitHub: https://github.com/qouteall/ImmersivePortalsMod
+  description:
+    en_us: Skips fetching mod information online.
+    zh_cn: 跳过模组信息的在线查询。
+
+immersivecaves:
+  links:
+    CurseForge: https://www.curseforge.com/minecraft/mc-mods/immersive-caves
+  description:
+    en_us: Hides the Discord invitation when joining a world.
+    zh_cn: 隐藏进入世界时的 Discord 邀请。
+
+immersiveengineering:
+  links:
+    CurseForge: https://www.curseforge.com/minecraft/mc-mods/immersive-engineering
+  description:
+    en_us: Skips downloading special revolver data for contributors.
+    zh_cn: 跳过贡献者专属左轮手枪数据的下载。
+
+inventoryprofilesnext:
+  links:
+    CurseForge: https://www.curseforge.com/minecraft/mc-mods/inventory-profiles-next
+  description:
+    en_us: Disables scheduled update checks and session keep-alive requests.
+    zh_cn: 禁用定时更新检查和会话保活请求。
+
+iris:
+  links:
+    CurseForge: https://www.curseforge.com/minecraft/mc-mods/irisshaders
+  description:
+    en_us: Disables update checks for stable and beta releases.
+    zh_cn: 禁用稳定版和测试版的更新检查。
+
+irons_lib:
+  links:
+    CurseForge: https://www.curseforge.com/minecraft/mc-mods/irons-lib
+  description:
+    en_us: Skips downloading Patreon supporter data.
+    zh_cn: 跳过 Patreon 赞助者数据的下载。
+
+kiwi:
+  links:
+    CurseForge (Fabric): https://www.curseforge.com/minecraft/mc-mods/kiwi-fabric
+    CurseForge (NeoForge): https://www.curseforge.com/minecraft/mc-mods/kiwi
+    Modrinth: https://modrinth.com/mod/kiwi
+  description:
+    en_us: Stops online lookups and refreshes of contributor reward tiers.
+    zh_cn: 停止在线查询和刷新贡献者奖励等级。
+
+kubejs:
+  links:
+    CurseForge: https://www.curseforge.com/minecraft/mc-mods/kubejs
+    Modrinth: https://modrinth.com/mod/kubejs
+  description:
+    en_us: Skips the automatic update check at startup.
+    zh_cn: 跳过启动时的自动更新检查。
+
+majruszlibrary:
+  links:
+    CurseForge: https://www.curseforge.com/minecraft/mc-mods/majrusz-library
+  description:
+    en_us: Disables update checks for Majrusz’s mods.
+    zh_cn: 禁用 Majrusz 系列模组的更新检查。
+
+manaita_plus_general:
+  links:
+    CurseForge: https://www.curseforge.com/minecraft/mc-mods/manaita-plus-general
+  description:
+    en_us: Disables update checks.
+    zh_cn: 禁用更新检查。
+
+mru:
+  links:
+    CurseForge: https://www.curseforge.com/minecraft/mc-mods/mru
+  description:
+    en_us: Skips fetching the Ko-fi supporter list.
+    zh_cn: 跳过 Ko-fi 赞助者名单的下载。
+
+nitrogen_internals:
+  links:
+    GitHub: https://github.com/The-Aether-Team/Nitrogen
+  description:
+    en_us: Skips online player data requests for Aether moa skins.
+    zh_cn: 跳过天境恐鸟皮肤的玩家数据在线查询。
+
+obscure_api:
+  links:
+    CurseForge: https://www.curseforge.com/minecraft/mc-mods/obscure-api
+  description:
+    en_us: Disables online loading of the Obscuria mod collection and Runestone checks.
+    zh_cn: 禁用 Obscuria 模组合集的在线加载和符文石检查。
+
+petrolpark:
+  links:
+    CurseForge: https://www.curseforge.com/minecraft/mc-mods/petrolpark-library
+  description:
+    en_us: Skips online badge checks, including early bird badges.
+    zh_cn: 跳过徽章的在线检查，包括早鸟徽章。
+
+placebo:
+  links:
+    CurseForge: https://www.curseforge.com/minecraft/mc-mods/placebo
+  description:
+    en_us: Skips downloading Patreon trail and wing data.
+    zh_cn: 跳过 Patreon 赞助者拖尾和翅膀数据的下载。
+
+projecte:
+  links:
+    CurseForge: https://www.curseforge.com/minecraft/mc-mods/projecte
+  description:
+    en_us: Skips online player UUID checks.
+    zh_cn: 跳过玩家 UUID 的在线检查。
+
+quark:
+  links:
+    CurseForge: https://www.curseforge.com/minecraft/mc-mods/quark
+  description:
+    en_us: Skips contributor checks, hides selected celebrations on the settings button and suppresses model layer registration logs.
+    zh_cn: 跳过贡献者检查，隐藏设置按钮上选定的节日效果，并关闭模型层注册日志。
+
+railways:
+  links:
+    CurseForge: https://www.curseforge.com/minecraft/mc-mods/create-steam-n-rails
+  description:
+    en_us: Stops online refreshes of the developer cape list.
+    zh_cn: 停止在线刷新开发者披风名单。
+
+ribbits:
+  links:
+    CurseForge: https://www.curseforge.com/minecraft/mc-mods/ribbits
+  description:
+    en_us: Skips supporter hat checks and disables Pride Month effects.
+    zh_cn: 跳过赞助者帽子检查，并禁用骄傲月效果。
+
+supplementaries:
+  links:
+    CurseForge: https://www.curseforge.com/minecraft/mc-mods/supplementaries
+  description:
+    en_us: Skips downloading supporter credits.
+    zh_cn: 跳过赞助者致谢名单的下载。
+
+tenshilib:
+  links:
+    CurseForge: https://www.curseforge.com/minecraft/mc-mods/tenshilib
+    GitHub: https://github.com/Flemmli97/TenshiLib
+  description:
+    en_us: Skips downloading Patreon supporter data.
+    zh_cn: 跳过 Patreon 赞助者数据的下载。
+
+titanium:
+  links:
+    CurseForge: https://www.curseforge.com/minecraft/mc-mods/titanium
+  description:
+    en_us: Skips fetching the list of players eligible for rewards.
+    zh_cn: 跳过奖励资格名单的下载。
+
+tram_additions:
+  links:
+    GitHub: https://github.com/neebooo/Create-Tram-Additions
+  description:
+    en_us: Blocks the connection and text submissions to the online text-to-speech service.
+    zh_cn: 阻止连接在线语音合成服务及向其发送文本。
+
+unionlib:
+  links:
+    CurseForge: https://www.curseforge.com/minecraft/mc-mods/unionlib
+  description:
+    en_us: Disables online supporter checks and cosmetic downloads and syncing.
+    zh_cn: 禁用赞助者在线检查以及装饰品的下载和同步。
+
+voidscape:
+  links:
+    CurseForge: https://www.curseforge.com/minecraft/mc-mods/voidscape
+  description:
+    en_us: Skips online donor checks.
+    zh_cn: 跳过捐赠者在线检查。
+
+xaerolib:
+  links:
+    Modrinth: https://modrinth.com/mod/xaerolib
+  description:
+    en_us: Skips Patreon supporter checks.
+    zh_cn: 跳过 Patreon 赞助者检查。
+
+xaerominimap:
+  links:
+    CurseForge: https://www.curseforge.com/minecraft/mc-mods/xaeros-minimap
+  description:
+    en_us: Disables update checks and Patreon supporter checks.
+    zh_cn: 禁用更新检查和 Patreon 赞助者检查。
+
+xaeroworldmap:
+  links:
+    CurseForge: https://www.curseforge.com/minecraft/mc-mods/xaeros-world-map
+  description:
+    en_us: Disables update checks and Patreon supporter checks.
+    zh_cn: 禁用更新检查和 Patreon 赞助者检查。
+
+zeta:
+  links:
+    CurseForge: https://www.curseforge.com/minecraft/mc-mods/zeta
+  description:
+    en_us: Suppresses module setup logs.
+    zh_cn: 关闭模块初始化日志。
