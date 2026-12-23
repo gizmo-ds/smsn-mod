@@ -1,31 +1,24 @@
 package dev.aika.smsn.client.gui.screen;
 
 import dev.aika.smsn.SMSNPlatform;
-import dev.aika.smsn.api.LoaderType;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.network.chat.CommonComponents;
 import net.minecraft.network.chat.Component;
 
 public final class VersionCheckWarningScreen extends WarningScreen {
-    private static final LoaderType loader = LoaderType.getCurrentLoader();
-
     public VersionCheckWarningScreen(Screen parent) {
         super(
                 parent,
                 Component.translatable("gui.smsn.version_check_warning.title"),
-                getMessage()
+                //? if fabric {
+                Component.translatable("gui.smsn.version_check_warning.modmenu_warn")
+                //?} elif forge {
+                /*Component.translatable("gui.smsn.version_check_warning.forge_warn")
+                *///?} else {
+                /*Component.translatable("gui.smsn.version_check_warning.neoforge_warn")
+                *///?}
         );
-    }
-
-    private static Component getMessage() {
-        if (loader == LoaderType.FABRIC) {
-            return Component.translatable("gui.smsn.version_check_warning.modmenu_warn");
-        } else if (loader == LoaderType.FORGE) {
-            return Component.translatable("gui.smsn.version_check_warning.forge_warn");
-        } else if (loader == LoaderType.NEOFORGE) {
-            return Component.translatable("gui.smsn.version_check_warning.neoforge_warn");
-        } else return Component.empty();
     }
 
     @Override
