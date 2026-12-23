@@ -1,207 +1,197 @@
 # Changelog
 
-All notable changes to Save My Shaky Network are documented here.
+**English** | [简体中文](CHANGELOG.zh-CN.md)
 
-The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
-Version numbers do not guarantee [Semantic Versioning](https://semver.org/spec/v2.0.0.html) compatibility.
-
-This history combines the Minecraft 1.20.1 (Fabric and Forge) and 1.21.1 (Fabric and NeoForge) releases
-from 1.2.7 onward. Dates are from the release build commits. For versions released on both branches,
-the heading links to the 1.20.1 changes; see also the [1.21.1 history](https://github.com/gizmo-ds/smsn-mod/commits/1.21.1/).
+Format based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) (version numbers do not guarantee [SemVer](https://semver.org/spec/v2.0.0.html)).  
+Combines 1.20.1 (Fabric/Forge) and 1.21.1 (Fabric/NeoForge) releases from 1.2.7 onward. Dual-branch version links point to 1.20.1 (see also [1.21.1 commits](https://github.com/gizmo-ds/smsn-mod/commits/1.21.1/)).
 
 ## [Unreleased]
 
 ### Added
 
-- Experimental Fabric and NeoForge builds for Minecraft 1.21.11, 26.1.2, and 26.2.
+- Experimental builds for Minecraft 1.21.11, 26.1.2, and 26.2 (Fabric/NeoForge).
+- KubeJS startup update checks are blocked by default.
+- Expand **Unloaded Mods** to configure mods before installing them.
+- **Advanced · Patches** distinguishes patches applied in the current session from those enabled for the next launch.
+- **Advanced · Patches** marks handwritten Mixins with a gold `[Mixin]` label.
+- YAML patch rules with [JSON Schema](src/main/rules/schema.json) and Gradle tasks (`inspectMod`, `validateRules`, `verifyRules`).
 
 ### Changed
 
-- All Minecraft versions and loaders now build from one source tree using Stonecutter.
-  Run `./gradlew buildAndCollect` to collect the jars for all targets.
-- All builds share the same patch rules. Compatibility depends on the installed mod's classes and methods rather than a Minecraft version or loader list. Some integrations still require loader-specific Mixins.
-- Configuration screens show options for installed mods. Quark and Zeta share one logging switch.
-- FancyToasts uses local credits instead of requesting online credits when the screen opens. Aquamirae can use its local cache when online checks are disabled.
-- Inventory Profiles Next no longer starts its update and tracking timers when disabled. This also blocks manual checks.
-- The Patches tab now lets you disable individual patches by `modId:patch_id`.
-  Disabled entries are stored in `disabledPatches`. Old `disabledMixins` entries are ignored.
+- Renamed **General** to **Network Requests** and **QoL** to **Quality of Life**.
+- **Breaking:** **Advanced · Patches** replaces **Mixins** and uses `disabledPatches` instead of `disabledMixins`; re-disable any previously disabled Mixins and restart.
+- Migrated builds to Stonecutter, unifying Minecraft 1.18.2, 1.19.2, 1.20.1, 1.21.1, and 1.21.6–1.21.8 across loaders in one codebase.
+- Fabric: Tightened MC constraints (1.20.1 → `1.20.1` only; 1.21.1 → `1.21`–`1.21.1`).
+- Settings screen requires Cloth Config >= 6.3.81 (1.18.2) and >= 8.1.77 (1.19.2).
+- FancyToasts: Always use local credits without network requests.
+- Aquamirae: Fall back to cached keepsake data when online checks are disabled.
+- Fabric: Inventory Profiles Next skips update/tracking timers and blocks manual update checks when disabled.
 
 ### Fixed
 
-- Disabled integrations and mod version limits are now respected when loading dynamic Mixins.
-- The Nitrogen patch now detects `nitrogen_internals`. FancyToasts uses one credits toggle across versions.
-  Existing disabled patch entries carry over to the new IDs.
+- Nitrogen patch not applying when registered as `nitrogen_internals`.
 
 ## [1.4.5] - 2026-09-12
 
 ### Fixed
 
-- NeoForge: Fixed a crash when checking keepsakes in [Aquamirae](https://www.curseforge.com/minecraft/mc-mods/aquamirae)
-  versions newer than 7.2.6 ([#20](https://github.com/gizmo-ds/smsn-mod/issues/20)).
+- NeoForge: Crash checking keepsakes in [Aquamirae](https://www.curseforge.com/minecraft/mc-mods/aquamirae) > 7.2.6 ([#20](https://github.com/gizmo-ds/smsn-mod/issues/20)).
 
 ## [1.4.4] - 2026-09-12
 
 ### Added
 
-- NeoForge: Added an option to disable [Aquamirae](https://www.curseforge.com/minecraft/mc-mods/aquamirae) keepsake checks.
+- NeoForge: Option to disable [Aquamirae](https://www.curseforge.com/minecraft/mc-mods/aquamirae) keepsake checks.
 
 ## [1.4.3] - 2026-07-09
 
 ### Added
 
-- Forge and NeoForge: Added an option to block [Iron's Lib](https://www.curseforge.com/minecraft/mc-mods/irons-lib) Patreon checks.
+- Forge/NeoForge: Block [Iron's Lib](https://www.curseforge.com/minecraft/mc-mods/irons-lib) Patreon checks.
 
 ## [1.4.2] - 2026-06-11
 
 ### Added
 
-- Forge: Added an option to block [ManaitaPlusGeneral](https://www.curseforge.com/minecraft/mc-mods/manaita-plus-general) update checks.
+- Forge: Block [ManaitaPlusGeneral](https://www.curseforge.com/minecraft/mc-mods/manaita-plus-general) update checks.
 
 ## [1.4.1] - 2026-04-30
 
 ### Added
 
-- `MixinConfigPlugin` can now check a mod's version before applying a mixin.
+- Mod version checks in `MixinConfigPlugin`.
 
 ### Fixed
 
-- Fixed a crash caused by a mixin conflict with Fancy Toasts 1.4.7 ([#16](https://github.com/gizmo-ds/smsn-mod/issues/16)).
+- Mixin conflict crash with Fancy Toasts 1.4.7 ([#16](https://github.com/gizmo-ds/smsn-mod/issues/16)).
 
 ## [1.4.0] - 2026-04-12
 
 ### Added
 
-- Fabric, Forge, and NeoForge: [Fancy Toasts | Better Advancements](https://www.curseforge.com/minecraft/mc-mods/fancy-toasts)
-  now requests credits only when the credits screen opens.
-- NeoForge: [Alex's Caves (Unofficial Port)](https://www.curseforge.com/minecraft/mc-mods/alexs-caves-unofficial-port)
-  can now use local assets instead of downloading them.
-- NeoForge: Added support for blocking [Voidscape](https://www.curseforge.com/minecraft/mc-mods/voidscape) donor requests.
+- Fabric/Forge/NeoForge: [Fancy Toasts](https://www.curseforge.com/minecraft/mc-mods/fancy-toasts) requests credits only when opening the credits screen.
+- NeoForge: Local assets fallback for [Alex's Caves (Unofficial Port)](https://www.curseforge.com/minecraft/mc-mods/alexs-caves-unofficial-port).
+- NeoForge: Block [Voidscape](https://www.curseforge.com/minecraft/mc-mods/voidscape) donor requests.
 
 ## [1.3.9] - 2026-03-03
 
 ### Added
 
-- NeoForge: [Citadel](https://www.curseforge.com/minecraft/mc-mods/citadel) can now use local assets instead of downloading them.
+- NeoForge: Local assets fallback for [Citadel](https://www.curseforge.com/minecraft/mc-mods/citadel).
 
 ## [1.3.8] - 2026-02-24
 
 ### Added
 
-- Forge: Added support for blocking [Illager Revolution](https://www.curseforge.com/minecraft/mc-mods/illager-revolution) Patreon requests.
+- Forge: Block [Illager Revolution](https://www.curseforge.com/minecraft/mc-mods/illager-revolution) Patreon requests.
 
 ## [1.3.7] - 2026-02-14
 
 ### Added
 
-- Fabric, Forge, and NeoForge: Added support for disabling [UnionLib](https://www.curseforge.com/minecraft/mc-mods/unionlib)
-  cosmetics and blocking supporter requests.
-- Forge and NeoForge: Added support for blocking [All The Compatibility](https://modrinth.com/mod/all-the-compatibility)
-  supporter requests ([#15](https://github.com/gizmo-ds/smsn-mod/issues/15)).
-- Fabric on Minecraft 1.21.1: Added support for [Additional Structures](https://modrinth.com/mod/additional-structures).
-- Fabric and NeoForge on Minecraft 1.21.1: Added an option to hide StopModReposts messages.
+- Fabric/Forge/NeoForge: Disable [UnionLib](https://www.curseforge.com/minecraft/mc-mods/unionlib) cosmetics and block supporter requests.
+- Forge/NeoForge: Block [All The Compatibility](https://modrinth.com/mod/all-the-compatibility) supporter requests ([#15](https://github.com/gizmo-ds/smsn-mod/issues/15)).
+- 1.21.1 (Fabric): Support for [Additional Structures](https://modrinth.com/mod/additional-structures).
+- 1.21.1 (Fabric/NeoForge): Option to hide StopModReposts messages.
 
 ## [1.3.6] - 2025-12-31
 
 ### Added
 
-- Fabric and Forge on Minecraft 1.20.1: Added support for blocking developer cape requests from
-  [Create: Steam 'n' Rails](https://www.curseforge.com/minecraft/mc-mods/create-steam-n-rails).
-- Forge and NeoForge: Added a warning screen when the FML version checker is enabled.
-- Fabric: Added a warning screen when the Mod Menu update checker is enabled.
+- 1.20.1 (Fabric/Forge): Block [Create: Steam 'n' Rails](https://www.curseforge.com/minecraft/mc-mods/create-steam-n-rails) developer cape requests.
+- Forge/NeoForge: Warning screen when FML version checker is enabled.
+- Fabric: Warning screen when Mod Menu update checker is enabled.
 
 ## [1.3.5] - 2025-12-06
 
 ### Added
 
-- Forge and NeoForge: Added an option to suppress repetitive [Zeta](https://www.curseforge.com/minecraft/mc-mods/zeta) log messages.
-- Fabric, Forge, and NeoForge: Added an option to disable Pride Month effects in [Ribbits](https://www.curseforge.com/minecraft/mc-mods/ribbits).
+- Forge/NeoForge: Option to suppress repetitive [Zeta](https://www.curseforge.com/minecraft/mc-mods/zeta) log messages.
+- Fabric/Forge/NeoForge: Option to disable [Ribbits](https://www.curseforge.com/minecraft/mc-mods/ribbits) Pride Month effects.
 
 ## [1.3.4] - 2025-11-18
 
 ### Added
 
-- Fabric, Forge, and NeoForge: Added support for blocking [Kiwi Library](https://modrinth.com/mod/kiwi) reward requests.
-- Fabric and Forge on Minecraft 1.20.1: Added support for blocking [Majrusz Library](https://www.curseforge.com/minecraft/mc-mods/majrusz-library) version checks.
+- Fabric/Forge/NeoForge: Block [Kiwi Library](https://modrinth.com/mod/kiwi) reward requests.
+- 1.20.1 (Fabric/Forge): Block [Majrusz Library](https://www.curseforge.com/minecraft/mc-mods/majrusz-library) version checks.
 
 ## [1.3.3] - 2025-11-08
 
 ### Added
 
-- NeoForge: Added support for blocking [Quark](https://www.curseforge.com/minecraft/mc-mods/quark) contributor list requests.
-- Fabric and NeoForge on Minecraft 1.21.1: Added missing translations for mod names.
+- NeoForge: Block [Quark](https://www.curseforge.com/minecraft/mc-mods/quark) contributor list requests.
+- 1.21.1 (Fabric/NeoForge): Missing mod name translations.
 
 ## [1.3.2] - 2025-10-29
 
 ### Added
 
-- Forge and NeoForge: Added support for blocking [Ars Nouveau](https://www.curseforge.com/minecraft/mc-mods/ars-nouveau) reward requests.
-- Added support for blocking Immersive Portals mod information requests on
-  [Fabric](https://www.curseforge.com/minecraft/mc-mods/immersive-portals-mod) and
-  [Forge and NeoForge](https://www.curseforge.com/minecraft/mc-mods/immersive-portals-for-forge).
-- Fabric and NeoForge on Minecraft 1.21.1: Added a Mixins category to the configuration screen.
+- Forge/NeoForge: Block [Ars Nouveau](https://www.curseforge.com/minecraft/mc-mods/ars-nouveau) reward requests.
+- Block Immersive Portals mod info requests ([Fabric](https://www.curseforge.com/minecraft/mc-mods/immersive-portals-mod), [Forge/NeoForge](https://www.curseforge.com/minecraft/mc-mods/immersive-portals-for-forge)).
+- 1.21.1 (Fabric/NeoForge): Mixins category in the config screen.
 
 ### Changed
 
-- Fabric and NeoForge on Minecraft 1.21.1: Refactored the configuration API.
+- 1.21.1 (Fabric/NeoForge): Refactored config API.
 
 ## [1.3.1] - 2025-09-25
 
 ### Fixed
 
-- Fabric and Forge: Corrected the Create Tram Additions text-to-speech setting from `createTramAdditionsTTL`
-  to `createTramAdditionsTTS` in the configuration and its labels.
+- Fabric/Forge: Renamed Create Tram Additions option from `createTramAdditionsTTL` to `createTramAdditionsTTS`.
 
 ## [1.3.0] - 2025-09-25
 
 ### Added
 
-- Fabric and Forge: Added an option to disable individual mixins.
-- Fabric and Forge: Added support for blocking [Create Tram Additions](https://github.com/neebooo/Create-Tram-Additions) text-to-speech requests.
+- Fabric/Forge: Option to disable individual mixins.
+- Fabric/Forge: Block [Create Tram Additions](https://github.com/neebooo/Create-Tram-Additions) TTS requests.
 
 ### Removed
 
-- Forge: Dropped support for [Blue Archives Craft](https://www.mcmod.cn/class/20585.html) because the mod had no public download.
+- Forge: [Blue Archives Craft](https://www.mcmod.cn/class/20585.html) support (no public download).
 
 ## [1.2.10] - 2025-09-02
 
 ### Added
 
-- Fabric, Forge, and NeoForge: Added support for blocking [TenshiLib](https://github.com/Flemmli97/TenshiLib) Patreon requests.
-- Forge and NeoForge: Added support for blocking [Additional Structures](https://modrinth.com/mod/additional-structures) supporter requests.
+- Fabric/Forge/NeoForge: Block [TenshiLib](https://github.com/Flemmli97/TenshiLib) Patreon requests.
+- Forge/NeoForge: Block [Additional Structures](https://modrinth.com/mod/additional-structures) supporter requests.
 
 ## [1.2.9] - 2025-08-31
 
 ### Added
 
-- Forge and NeoForge: Added support for blocking [Hexerei](https://www.curseforge.com/minecraft/mc-mods/hexerei) supporter requests.
-- Forge: Added support for blocking [Voidscape](https://www.curseforge.com/minecraft/mc-mods/voidscape) donor requests.
+- Forge/NeoForge: Block [Hexerei](https://www.curseforge.com/minecraft/mc-mods/hexerei) supporter requests.
+- Forge: Block [Voidscape](https://www.curseforge.com/minecraft/mc-mods/voidscape) donor requests.
 
 ## [1.2.8-hotfix1] - 2025-08-23
 
 ### Fixed
 
-- Forge: Restored the missing English and Simplified Chinese labels for the Blue Archives Craft update check.
+- Forge: Missing English and Simplified Chinese labels for Blue Archives Craft update check.
 
 ## [1.2.8] - 2025-08-23
 
 ### Added
 
-- Fabric and Forge on Minecraft 1.20.1: Added a Ukrainian translation ([#11](https://github.com/gizmo-ds/smsn-mod/pull/11)).
-- Forge: Added support for blocking [Blue Archives Craft](https://www.mcmod.cn/class/20585.html) update checks.
-- Forge: Added an option to reduce the frequency of Quark celebrations.
+- 1.20.1 (Fabric/Forge): Ukrainian translation ([#11](https://github.com/gizmo-ds/smsn-mod/pull/11)).
+- Forge: Block [Blue Archives Craft](https://www.mcmod.cn/class/20585.html) update checks.
+- Forge: Option to reduce Quark celebrations frequency.
 
 ## [1.2.7] - 2025-08-10
 
 ### Added
 
-- Forge and NeoForge: Added support for blocking [ProjectE](https://www.curseforge.com/minecraft/mc-mods/projecte) UUID checks.
-- Forge: Added support for blocking [Botania](https://www.curseforge.com/minecraft/mc-mods/botania) contributor list requests.
-- Fabric on Minecraft 1.20.1: Added support for blocking [Nitrogen](https://github.com/The-Aether-Team/Nitrogen) supporter requests.
+- Forge/NeoForge: Block [ProjectE](https://www.curseforge.com/minecraft/mc-mods/projecte) UUID checks.
+- Forge: Block [Botania](https://www.curseforge.com/minecraft/mc-mods/botania) contributor list requests.
+- 1.20.1 (Fabric): Block [Nitrogen](https://github.com/The-Aether-Team/Nitrogen) supporter requests.
 
 ### Changed
 
-- Refactored the configuration API on Fabric, Forge, and NeoForge.
-- Fabric and NeoForge on Minecraft 1.21.1: Updated the screen shown when Cloth Config is missing.
+- Refactored config API (Fabric/Forge/NeoForge).
+- 1.21.1 (Fabric/NeoForge): Updated missing Cloth Config screen.
 
 [Unreleased]: https://github.com/gizmo-ds/smsn-mod/compare/918aaeed3b6038d2b753e6de3dc77675100c5952...HEAD
 [1.4.5]: https://github.com/gizmo-ds/smsn-mod/compare/dd22b3c0bd08f4fa08a8c85d99e22e4e9a5dcb5f...e831547f0c330bb1ee00fff87e5baacb968bae2b
