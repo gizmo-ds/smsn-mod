@@ -75,8 +75,6 @@ public class SMSNConfig extends ModConfig {
     @Category("qol")
     public boolean stopModRepostsMessages = true;
 
-    @Category("patches")
-    @PatchList(prefix = "dev.aika.smsn.mixin.")
     public Set<String> disabledPatches = new HashSet<>();
 
     @SneakyThrows

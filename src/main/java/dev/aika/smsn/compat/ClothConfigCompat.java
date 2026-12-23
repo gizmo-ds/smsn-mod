@@ -1,7 +1,7 @@
 package dev.aika.smsn.compat;
 
-import dev.aika.smsn.SMSN;
 import dev.aika.smsn.api.ModPlatform;
+import dev.aika.smsn.client.gui.ConfigScreen;
 import dev.aika.smsn.client.gui.screen.MissingClothConfigScreen;
 import net.minecraft.client.gui.screens.Screen;
 //? if fabric {
@@ -24,10 +24,7 @@ public final class ClothConfigCompat implements ModMenuApi {
         if (!ModPlatform.isModLoaded("cloth-config") && !ModPlatform.isModLoaded("cloth-config2")) {
             return new MissingClothConfigScreen(parent);
         }
-        return ClothConfigScreen.builder()
-                .setParent(parent).setModId(SMSN.MOD_ID)
-                .setConfig(SMSN.CONFIG).setMixinManager(SMSN.MixinManager)
-                .build();
+        return ConfigScreen.create(parent);
     }
 }
 //?} elif forge {
@@ -37,10 +34,7 @@ public final class ClothConfigCompat implements ModMenuApi {
 
     public static Screen setup(Minecraft ignoredMinecraft, Screen parent) {
         if (!ModPlatform.isModLoaded("cloth_config")) return new MissingClothConfigScreen(parent);
-        return ClothConfigScreen.builder()
-                .setParent(parent).setModId(SMSN.MOD_ID)
-                .setConfig(SMSN.CONFIG).setMixinManager(SMSN.MixinManager)
-                .build();
+        return ConfigScreen.create(parent);
     }
 }
 *///?} else {
@@ -50,10 +44,7 @@ public final class ClothConfigCompat implements ModMenuApi {
 
     public static Screen setup(ModContainer ignoredModContainer, Screen parent) {
         if (!ModPlatform.isModLoaded("cloth_config")) return new MissingClothConfigScreen(parent);
-        return ClothConfigScreen.builder()
-                .setParent(parent).setModId(SMSN.MOD_ID)
-                .setConfig(SMSN.CONFIG).setMixinManager(SMSN.MixinManager)
-                .build();
+        return ConfigScreen.create(parent);
     }
 }
 *///?}
