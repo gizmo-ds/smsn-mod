@@ -15,6 +15,10 @@ import java.util.*;
 import java.util.concurrent.ConcurrentHashMap;
 
 public final class PatchRegistry {
+    public static final String COSMETICS_TARGET = "com.stereowalker.unionlib.supporter.Cosmetics";
+    public static final String TRAM_ADDITIONS_TARGET = "hu.qliqs.TramAdditions";
+    public static final String ILLAGER_REVOLUTION_TARGET = "net.BKTeam.illagerrevolutionmod.IllagerRevolutionMod";
+
     // The settings screen includes disabled patches and mods that are not installed.
     private final Map<String, List<String>> entries = new TreeMap<>();
     private final Map<String, Set<String>> modsByConfig = new HashMap<>();
@@ -25,7 +29,7 @@ public final class PatchRegistry {
     private final Map<String, PatchStatus> inactive = new HashMap<>();
     private final Map<String, Map<String, String>> targetsById = new HashMap<>();
 
-    private PatchRegistry() {
+    PatchRegistry() {
     }
 
     public static PatchRegistry load(Set<String> disabled) {
@@ -87,24 +91,32 @@ public final class PatchRegistry {
 
     private void registerMixins(Set<String> disabled) {
         //? if >=1.20.1 <=1.21.1 {
-        /*registerMixin(disabled, "unionlib", "unionlib.CosmeticCacheMixin", "unionLibCosmeticsFeature");
+        /*registerMixin(disabled, "unionlib", "unionlib.CosmeticCacheMixin", COSMETICS_TARGET,
+                "unionLibCosmeticsFeature");
         *///?}
         //? if 1.20.1 {
-        /*registerMixin(disabled, "tram_additions", "create_tram_additions.TramAdditionsMixin", "createTramAdditionsTTS");
+        /*registerMixin(disabled, "tram_additions", "create_tram_additions.TramAdditionsMixin", TRAM_ADDITIONS_TARGET,
+                "createTramAdditionsTTS");
         *///?}
         //? if 1.20.1 && forge {
-        /*registerMixin(disabled, "illagerrevolutionmod", "illagerrevolution.IllagerRevolutionModMixin", "illagerRevolutionPatreon");
+        /*registerMixin(disabled, "illagerrevolutionmod", "illagerrevolution.IllagerRevolutionModMixin",
+                ILLAGER_REVOLUTION_TARGET, "illagerRevolutionPatreon");
         *///?}
     }
 
     @SuppressWarnings("unused")
-    private void registerMixin(Set<String> disabled, String modId, String name, String fieldName) {
+    private void registerMixin(Set<String> disabled, String modId, String name, String target, String fieldName) {
         String className = "dev.aika.smsn.mixin." + name;
         addEntry(modId, className);
         addConfigMod(fieldName, modId);
         if (!ModPlatform.isModLoaded(modId)) inactive.put(className, PatchStatus.NOT_LOADED);
         else if (disabled.contains(className)) inactive.put(className, PatchStatus.DISABLED);
-        else activeMixins.put(className, List.of());
+        else activateMixin(className, target);
+    }
+
+    void activateMixin(String className, String target) {
+        activeMixins.put(className, List.of());
+        targetsById.put(className, Map.of(className, target));
     }
 
     private void addConfigMod(String fieldName, String modId) {
@@ -151,21 +163,26 @@ public final class PatchRegistry {
         var filtered = inactive.get(id);
         if (filtered != null) return filtered;
         var targets = targetsById.get(id);
-        if (targets == null) return results.containsKey(id) ? PatchStatus.APPLIED : PatchStatus.PENDING;
+        if (targets == null) return PatchStatus.PENDING;
+        return statusForTargets(id, targets, results);
+    }
 
-        // An old class name may be absent while another candidate is still waiting to load.
+    static PatchStatus statusForTargets(String id, Map<String, String> targets,
+                                        Map<String, Map<String, PatchStatus>> results) {
+        // APPLIED > SKIPPED > PENDING > UNMATCHED > MISSING_TARGET.
         // Probe resource visibility only; opening the menu must not trigger a transformation.
         PatchStatus status = PatchStatus.MISSING_TARGET;
         for (var candidate : targets.entrySet()) {
             var outcomes = results.get(candidate.getKey());
             if (outcomes == null) {
+                if (status == PatchStatus.SKIPPED || status == PatchStatus.PENDING) continue;
                 String path = candidate.getValue().replace('.', '/') + ".class";
                 if (PatchRegistry.class.getClassLoader().getResource(path) != null) status = PatchStatus.PENDING;
                 continue;
             }
             var outcome = outcomes.get(id);
             if (outcome == PatchStatus.APPLIED) return outcome;
-            if (status != PatchStatus.PENDING && status != PatchStatus.SKIPPED) status = outcome;
+            if (outcome == PatchStatus.SKIPPED || status == PatchStatus.MISSING_TARGET) status = outcome;
         }
         return status;
     }

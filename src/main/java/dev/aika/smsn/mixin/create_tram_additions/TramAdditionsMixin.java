@@ -2,6 +2,7 @@ package dev.aika.smsn.mixin.create_tram_additions;
 
 //? if 1.20.1 {
 /*import dev.aika.smsn.SMSN;
+import dev.aika.smsn.patch.PatchRegistry;
 import hu.qliqs.state.JsonMapStorage;
 import net.minecraft.server.MinecraftServer;
 import org.spongepowered.asm.mixin.Mixin;
@@ -12,7 +13,7 @@ import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 @Pseudo
-@Mixin(targets = "hu.qliqs.TramAdditions", remap = false)
+@Mixin(targets = PatchRegistry.TRAM_ADDITIONS_TARGET, remap = false)
 public abstract class TramAdditionsMixin {
     @Shadow
     public static JsonMapStorage jsonMapStorage;

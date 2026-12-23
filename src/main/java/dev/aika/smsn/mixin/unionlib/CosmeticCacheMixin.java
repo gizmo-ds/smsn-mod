@@ -4,6 +4,7 @@ package dev.aika.smsn.mixin.unionlib;
 /*import com.google.common.collect.ImmutableMap;
 import com.stereowalker.unionlib.supporter.Cosmetic;
 import dev.aika.smsn.SMSN;
+import dev.aika.smsn.patch.PatchRegistry;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Pseudo;
 import org.spongepowered.asm.mixin.Shadow;
@@ -15,7 +16,7 @@ import java.io.File;
 import java.util.Map;
 
 @Pseudo
-@Mixin(targets = "com.stereowalker.unionlib.supporter.Cosmetics", remap = false)
+@Mixin(targets = PatchRegistry.COSMETICS_TARGET, remap = false)
 public abstract class CosmeticCacheMixin {
     @Shadow
     private static Map<String, Cosmetic> ALL_COSMETICS;
