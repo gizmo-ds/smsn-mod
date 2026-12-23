@@ -46,6 +46,7 @@
   "config.smsn.general.immersiveportalsModInfoChecking": "Запит інформації про мод Immersive Portals",
   "config.smsn.general.majruszModsVersionCheck": "Перевірка версій модів Majrusz",
   "config.smsn.general.kiwiTier": "Нагороди для учасників розробки Kiwi",
+  "config.smsn.general.kubeJSUpdateCheck": "Перевірка оновлень KubeJS",
   "config.smsn.general.createSnrDevCape": "Плащ розробника Steam 'n' Rails",
   "config.smsn.general.unionLibCosmeticsFeature": "Косметичні предмети UnionLib",
   "config.smsn.general.unionLibSupporterCheck": "Перевірка підтримки UnionLib",

@@ -18,6 +18,7 @@ public class SMSNConfig extends ModConfig {
     public boolean xaeroMapVersionCheck = /*? if =1.20.1 {*//*false*//*?} else {*/true/*?}*/;
     public boolean xaeroMapPatreonCheck = false;
     public boolean kiwiTier = false;
+    public boolean kubeJSUpdateCheck = false;
     public boolean supplementariesCreditsCheck = false;
     public boolean placeboTrails = false;
     public boolean placeboWings = false;

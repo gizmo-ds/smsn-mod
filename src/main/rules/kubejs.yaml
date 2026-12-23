@@ -1,0 +1,36 @@
+schemaVersion: 1
+modId: kubejs
+sources:
+  jar1:
+    version: "2001.6.5-build.26"
+    artifact: kubejs-forge-2001.6.5-build.26.jar
+    sha256: 1769312192fbf9d72f45054ba61130523bfb471b5f480a4bff8c210ec09400bb
+  jar2:
+    version: "2101.7.2-build.368"
+    artifact: kubejs-neoforge-2101.7.2-build.368.jar
+    sha256: 28867299e7a9f02cfd74e34745fdbbb073fe4887fddbc98fd6c1ed2e87b01482
+  jar3:
+    version: "26.1.2-8.0.9"
+    artifact: kubejs-neoforge-26.1.2-8.0.9.jar
+    sha256: f208362cb1057c9ab994685dcb103f92cc320c83f96425e19cb96a097d85e959
+
+patches:
+  - id: update_check
+    # Only the update task, not the enclosing script lifecycle callback.
+    match:
+      desc: "()V"
+      static: true
+      contains:
+        - type: INVOKE
+          owner: java/net/http/HttpClient
+          name: send
+          desc: "(Ljava/net/http/HttpRequest;Ljava/net/http/HttpResponse$BodyHandler;)Ljava/net/http/HttpResponse;"
+    when: { config: kubeJSUpdateCheck, equals: false }
+    action: RETURN_VOID
+    variants:
+      - source: jar1
+        target: dev.latvian.mods.kubejs.KubeJS
+        match: { method: lambda$loadComplete$3 }
+      - source: [jar2, jar3]
+        target: dev.latvian.mods.kubejs.KubeJSModEventHandler
+        match: { method: lambda$loadComplete0$0 }
