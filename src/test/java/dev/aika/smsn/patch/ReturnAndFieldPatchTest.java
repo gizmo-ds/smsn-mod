@@ -2,6 +2,8 @@ package dev.aika.smsn.patch;
 
 import com.google.gson.JsonParser;
 import org.junit.jupiter.api.Test;
+import org.objectweb.asm.Opcodes;
+import org.objectweb.asm.tree.*;
 
 import java.io.BufferedReader;
 import java.io.IOException;
@@ -182,14 +184,50 @@ class ReturnAndFieldPatchTest {
         }
     }
 
-    @Test
-    void resourceReaderUsesPathAfterWideArgumentAndKeepsOriginalCatch() throws Exception {
-        var patch = variants("resource", """
+    private static Patch resourcePatch() {
+        return variants("resource", """
                 {"match":{"method":"bundled","desc":"(JLjava/lang/String;)Ljava/io/BufferedReader;"},
                  "at":{"type":"INVOKE","owner":"java/lang/String","name":"trim",
                        "desc":"()Ljava/lang/String;","catch":"java/lang/Exception"},
                  "action":{"type":"RETURN_VALUE","value":{"preset":"RESOURCE_READER","pathArgument":1}}}
                 """);
+    }
+
+    @Test
+    void resourceReaderRejectsSwitchesBeforeReplayingThem() throws IOException {
+        var patch = resourcePatch();
+        for (boolean table : new boolean[]{true, false}) {
+            for (boolean hasKey : new boolean[]{true, false}) {
+                var target = readTarget(0);
+                var code = patch.select(target).method().instructions;
+                var next = new LabelNode();
+                code.insert(next);
+                code.insert(table ? new TableSwitchInsnNode(0, 0, next, next)
+                        : new LookupSwitchInsnNode(next, new int[]{0}, new LabelNode[]{next}));
+                if (hasKey) code.insert(new InsnNode(Opcodes.ICONST_0));
+                assertEquals(PatchStatus.SKIPPED, PatchEngine.apply(target, List.of(patch)).get(patch.id()));
+            }
+        }
+    }
+
+    @Test
+    void resourceReaderRejectsTruncatedLocalsAndStackUnderflow() throws IOException {
+        var patch = resourcePatch();
+        var truncated = readTarget(0);
+        patch.select(truncated).method().maxLocals = 2; // The long occupies both slots.
+        assertEquals(PatchStatus.SKIPPED, PatchEngine.apply(truncated, List.of(patch)).get(patch.id()));
+
+        var underflow = readTarget(0);
+        patch.select(underflow).method().instructions.insert(new InsnNode(Opcodes.POP));
+        assertEquals(PatchStatus.SKIPPED, PatchEngine.apply(underflow, List.of(patch)).get(patch.id()));
+        var error = assertThrows(IllegalArgumentException.class,
+                () -> PatchEngine.applyChecked(underflow, List.of(patch), (p, m) -> assertNotNull(m)));
+        assertTrue(error.getMessage().contains("Invalid RESOURCE_READER prefix"));
+    }
+
+    @Test
+    void resourceReaderUsesPathAfterWideArgumentAndKeepsOriginalCatch() throws Exception {
+        var patch = resourcePatch();
         for (int flags : FRAME_FLAGS) {
             Class<?> type = transform(flags, patch).getClass();
             var read = type.getMethod("bundled", long.class, String.class);

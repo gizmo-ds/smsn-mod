@@ -43,17 +43,25 @@ final class ResourceReader {
         Type[] args = Type.getArgumentTypes(method.desc);
         int slot = (method.access & ACC_STATIC) == 0 ? 1 : 0;
         for (int i = 0; i < index; i++) slot += args[i].getSize();
+        if (slot >= method.maxLocals) {
+            throw new IllegalArgumentException("RESOURCE_READER path argument exceeds maxLocals");
+        }
 
         // Replay only a straight-line prefix. The continuation needs exact locals and operand types,
         // not the erased references used by the ordinary discard-and-return exit block.
         var state = new AnalyzerAdapter(owner, method.access, method.name, method.desc, null);
         for (var insn = method.instructions.getFirst(); insn != call; insn = insn.getNext()) {
-            if (insn instanceof FrameNode || insn instanceof JumpInsnNode || state.stack == null) {
+            if (insn instanceof FrameNode || insn instanceof JumpInsnNode || insn instanceof TableSwitchInsnNode
+                    || insn instanceof LookupSwitchInsnNode || state.stack == null) {
                 throw new IllegalArgumentException("RESOURCE_READER requires a straight-line invocation prefix");
             }
-            insn.accept(state);
+            try {
+                insn.accept(state);
+            } catch (IndexOutOfBoundsException e) {
+                throw new IllegalArgumentException("Invalid RESOURCE_READER prefix at opcode " + insn.getOpcode(), e);
+            }
         }
-        if (state.stack == null || !"java/lang/String".equals(state.locals.get(slot))) {
+        if (state.stack == null || slot >= state.locals.size() || !"java/lang/String".equals(state.locals.get(slot))) {
             throw new IllegalArgumentException("RESOURCE_READER path argument no longer available");
         }
         Object[] locals = frameTypes(state.locals);
