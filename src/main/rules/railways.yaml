@@ -1,0 +1,33 @@
+schemaVersion: 1
+modId: railways
+sources:
+  fabric:
+    version: "1.5.1+fabric-mc1.20.1"
+    artifact: create-steam-n-rails-1.5.1-fabric-mc1.20.1.jar
+    sha256: c8f91eae89f49e9d2ed7137dfd2e42474153db6b02944b910c487dd6c7551eaf
+  forge:
+    version: "1.5.1+forge-mc1.20.1"
+    artifact: create-steam-n-rails-1.5.1-forge-mc1.20.1.jar
+    sha256: 46469cd44413d779c8ce69686c684ea1f6e2621882ffe7fb1cac8b843ba19bf1
+
+patches:
+  - id: dev_cape
+    source: [fabric, forge]
+    target: com.railwayteam.railways.util.DevCapeUtils
+    classMatch:
+      fields:
+        - { name: initialized, desc: Z, static: false }
+    match:
+      method: refresh
+      desc: "()V"
+      static: false
+      contains:
+        - type: INVOKE
+          owner: java/util/concurrent/CompletableFuture
+          name: runAsync
+          desc: "(Ljava/lang/Runnable;)Ljava/util/concurrent/CompletableFuture;"
+    when: { config: createSnrDevCape, equals: false }
+    action:
+      type: RETURN_VOID
+      setFields:
+        - { name: initialized, value: true }

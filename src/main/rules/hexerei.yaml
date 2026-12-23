@@ -1,0 +1,23 @@
+schemaVersion: 1
+modId: hexerei
+sources:
+  forge:
+    version: "1.20.1-0.4.2"
+    artifact: hexerei-hR4PQb6h.jar
+    sha256: 71be098e9246b5f59ba4119cc0b5befefda56eeced8ef3cf86fcaa64d5db9b31
+
+defaults:
+  target: net.joefoxe.hexerei.util.HexereiSupporterBenefits
+  match: { static: true }
+  when: { config: hexereiSupporter, equals: false }
+
+patches:
+  - id: supporter_benefits
+    match: { method: init, desc: "()V" }
+    action: RETURN_VOID
+
+  - id: supporter_url
+    match: { method: readUrl, desc: "(Ljava/net/URL;)Ljava/lang/String;" }
+    action:
+      type: RETURN_VALUE
+      value: ""

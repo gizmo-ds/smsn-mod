@@ -12,10 +12,17 @@ import java.util.List;
 /** A fully resolved implementation from the shared rule index. */
 record Variant(String method, String desc, String returns, Boolean isStatic,
                List<InvokePoint> contains, List<InvokePoint> absent, InvokePoint invoke,
-               PatchCondition condition, Action action, JsonElement value, String storeField, ClassMatch classMatch) {
+               PatchCondition condition, Action action, JsonElement value, String storeField, ClassMatch classMatch,
+               FieldWrites writes) {
     enum Action { RETURN_VOID, RETURN_VALUE, SKIP_INVOKE }
 
     Variant {
+        if (writes != null && (action != Action.RETURN_VOID || invoke != null)) {
+            throw new IllegalArgumentException("setFields requires RETURN_VOID at HEAD");
+        }
+        if (ResourceReader.matches(value)) {
+            ResourceReader.validate(value.getAsJsonObject(), desc, invoke);
+        }
         if (storeField != null) {
             if (action != Action.RETURN_VALUE || invoke != null || Boolean.TRUE.equals(isStatic)) {
                 throw new IllegalArgumentException("storeField requires RETURN_VALUE at HEAD of an instance method");
@@ -45,12 +52,14 @@ record Variant(String method, String desc, String returns, Boolean isStatic,
         if (invoke != null && condition.argument() != null) {
             throw new IllegalArgumentException("testArgument requires HEAD");
         }
+        FieldWrites writes = options != null && (options.has("setFields") || options.has("ifNull"))
+                ? FieldWrites.parse(options) : null;
         return new Variant(match.get("method").getAsString(),
                 match.has("desc") ? match.get("desc").getAsString() : null,
                 match.has("returns") ? match.get("returns").getAsString() : null,
                 match.has("static") ? match.get("static").getAsBoolean() : null,
                 features(match, "contains"), features(match, "absent"), invoke, condition, type, value, storeField,
-                ClassMatch.parse(json.getAsJsonObject("classMatch")));
+                ClassMatch.parse(json.getAsJsonObject("classMatch")), writes);
     }
 
     private static List<InvokePoint> features(JsonObject match, String key) {

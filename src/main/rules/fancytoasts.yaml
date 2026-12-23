@@ -1,0 +1,53 @@
+schemaVersion: 1
+modId: fancytoasts
+side: CLIENT
+sources:
+  forge:
+    version: "1.4.5.1"
+    artifact: fancy-toasts-H1RE3Phw.jar
+    sha256: 8cf001caee62024040b0d6a29426980a542d20b6653f4d781cc397c9e9790234
+  neoforge_1_4_7:
+    version: "1.4.7"
+    artifact: fancy-toasts-ErhgSKSc.jar
+    sha256: a352f25089c0c2402040068a8d07ab465a522520e5a6150bbbaabbe530ace551
+  neoforge_1_5_1:
+    version: "1.5.1"
+    artifact: fancytoasts-1.5.1-neoforge-1.21.1.jar
+    sha256: 25c3feca75dd36c296aecb624dae85189d156cf9ffc34862c80c6892b3824dff
+
+patches:
+  - id: read_credits
+    target: net.bivrik.fancytoasts.core.manager.CreditsManager
+    match: { static: false }
+    action:
+      type: RETURN_VALUE
+      value: null
+    variants:
+      - source: forge
+        classMatch:
+          methods:
+            - name: getFallback
+              desc: "()Lnet/bivrik/fancytoasts/core/manager/CreditsManager$CreditsData;"
+              static: false
+        match:
+          method: readCredits
+          desc: "()Lnet/bivrik/fancytoasts/core/manager/CreditsManager$CreditsData;"
+      - source: neoforge_1_4_7
+        classMatch:
+          methods:
+            - name: getHardcodedFallback
+              desc: "()Lnet/bivrik/fancytoasts/core/manager/CreditsManager$CreditsData;"
+              static: false
+        match:
+          method: readOnlineCredits
+          desc: "(Ljava/lang/String;Ljava/lang/String;)Lnet/bivrik/fancytoasts/core/manager/CreditsManager$CreditsData;"
+      - source: neoforge_1_5_1
+        target: net.bivrik.fancytoasts.client.credits.CreditsManager
+        classMatch:
+          methods:
+            - name: getHardcodedFallback
+              desc: "()Lnet/bivrik/fancytoasts/client/credits/CreditsManager$CreditsData;"
+              static: false
+        match:
+          method: readOnlineCredits
+          desc: "(Ljava/lang/String;Ljava/lang/String;)Lnet/bivrik/fancytoasts/client/credits/CreditsManager$CreditsData;"

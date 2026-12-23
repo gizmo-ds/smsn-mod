@@ -1,0 +1,14 @@
+schemaVersion: 1
+modId: botania
+sources:
+  forge:
+    version: "1.20.1-446-FORGE"
+    artifact: Botania-1.20.1-446-FORGE.jar
+    sha256: b0f16bac0f283930fbc3290cca5ace4881e8a4701013b33a0d72c22493620505
+
+patches:
+  - id: contributor_list
+    target: vazkii.botania.common.handler.ContributorList
+    match: { method: fetch, desc: "()V", static: true }
+    when: { config: botaniaContributorCheck, equals: false }
+    action: RETURN_VOID

@@ -1,0 +1,14 @@
+schemaVersion: 1
+modId: majruszlibrary
+sources:
+  forge:
+    version: "7.0.8"
+    artifact: majrusz-library-BZzTRseC.jar
+    sha256: 4d58fc2db26343d6b163dbb8f8c98e554ada6fffb634b9896c2d274629090548
+
+patches:
+  - id: version_check
+    target: com.majruszlibrary.modhelper.VersionChecker
+    match: { method: register, desc: "()V", static: false }
+    when: { config: majruszModsVersionCheck, equals: false }
+    action: RETURN_VOID

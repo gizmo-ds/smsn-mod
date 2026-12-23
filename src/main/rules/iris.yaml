@@ -1,0 +1,34 @@
+schemaVersion: 1
+modId: iris
+side: CLIENT
+sources:
+  fabric:
+    version: "1.6.4"
+    artifact: iris-URWeWMAt.jar
+    sha256: e0ca4e507b8f36135fb053ce74dd3e48325a7f364051b0d1329f676cf8e4d6e5
+  neoforge:
+    version: "1.8.0+mc1.21.1"
+    artifact: iris-1.8.0+1.21.1-neoforge.jar
+    sha256: 0e8ae2864f2ba144cc59fdb56a8ac00b88c0a96afcd986c54f3fb2b7dbcc81f5
+
+defaults:
+  match: { static: false }
+  when: { config: irisUpdateCheck, equals: false }
+  action: RETURN_VOID
+
+patches:
+  - id: check_for_updates
+    match: { method: checkForUpdates }
+    variants:
+      - source: fabric
+        target: net.coderbot.iris.UpdateChecker
+        match: { desc: "(Lnet/coderbot/iris/config/IrisConfig;)V" }
+      - source: neoforge
+        target: net.irisshaders.iris.UpdateChecker
+        match: { desc: "(Lnet/irisshaders/iris/config/IrisConfig;)V" }
+
+  - id: check_beta_updates
+    source: neoforge
+    optional: true
+    target: net.irisshaders.iris.UpdateChecker
+    match: { method: checkBetaUpdates, desc: "()V" }

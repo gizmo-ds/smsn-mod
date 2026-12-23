@@ -1,0 +1,39 @@
+schemaVersion: 1
+modId: enigmaticlegacy
+sources:
+  forge_2_25_0:
+    version: "2.25.0"
+    artifact: enigmatic-legacy-WxrW0zJe.jar
+    sha256: 84e4e1b697bd5827cde0401cb0dc45fc120d810ca33c960f5bae1d2aeaf31e39
+  forge_2_29_0:
+    version: "2.29.0"
+    artifact: enigmatic-legacy-mkqkIwez.jar
+    sha256: f44326f2f721f65a1db45739457186b4f8aade89154c369909a1e0606085bd0b
+
+patches:
+  - id: devoted_believers
+    source: [forge_2_25_0, forge_2_29_0]
+    targets:
+      - com.integral.enigmaticlegacy.handlers.DevotedBelieversHandler
+      - com.aizistral.enigmaticlegacy.handlers.DevotedBelieversHandler
+    match: { method: loadDevotedBelievers, desc: "()Ljava/util/Map;", static: true }
+    when: { config: enigmaticLegacyFetchDevotedBelievers, equals: false }
+    action:
+      type: RETURN_VALUE
+      value: { preset: EMPTY_MAP }
+
+  - id: update_check
+    source: [forge_2_25_0, forge_2_29_0]
+    targets:
+      - com.integral.enigmaticlegacy.handlers.EnigmaticUpdateHandler
+      - com.aizistral.enigmaticlegacy.handlers.EnigmaticUpdateHandler
+    classMatch:
+      fields:
+        - { name: currentVersion, desc: "Ljava/lang/String;", static: true }
+        - { name: newestVersion, desc: "Ljava/lang/String;", static: true }
+    match: { method: getNewestVersion, desc: "()V", static: true }
+    when: { config: enigmaticLegacyUpdateCheck, equals: false }
+    action:
+      type: RETURN_VOID
+      setFields:
+        - { name: newestVersion, value: { field: currentVersion } }

@@ -1,0 +1,22 @@
+schemaVersion: 1
+modId: ars_nouveau
+sources:
+  forge:
+    version: "4.9.0"
+    artifact: ars-nouveau-qtW93rN7.jar
+    sha256: fb8b127ddf75cbe136d0fd6a3ca7433b22d38b995ce4e13b5b3575da3d9bdab6
+
+patches:
+  - id: rewards
+    target: com.hollingsworth.arsnouveau.setup.reward.Rewards
+    match:
+      method: init
+      desc: "()V"
+      static: true
+      contains:
+        - type: INVOKE
+          owner: com/hollingsworth/arsnouveau/setup/reward/Rewards
+          name: readUrl
+          desc: "(Ljava/net/URL;)Ljava/lang/String;"
+    when: { config: arsnouveauRewards, equals: false }
+    action: RETURN_VOID

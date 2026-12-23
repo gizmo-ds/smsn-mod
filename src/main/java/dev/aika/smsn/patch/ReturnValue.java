@@ -60,7 +60,7 @@ final class ReturnValue {
                 + target.name + "." + name + ":" + desc);
     }
 
-    private static int push(InsnList out, Type type, JsonElement value, int depth) {
+    static int push(InsnList out, Type type, JsonElement value, int depth) {
         if (value == null) throw new IllegalArgumentException("Missing return value; use explicit JSON null");
         if (value.isJsonNull()) {
             if (type.getSort() != Type.OBJECT && type.getSort() != Type.ARRAY) throw mismatch(type);
@@ -79,6 +79,15 @@ final class ReturnValue {
             case "EMPTY_LIST" -> collection(out, type, spec, "List", "ArrayList");
             case "EMPTY_SET" -> collection(out, type, spec, "Set", "HashSet");
             case "EMPTY_MAP" -> collection(out, type, spec, "Map", "HashMap");
+            case "EMPTY_READER" -> {
+                checkFields(spec, 1);
+                requireReference(type, "java/io/BufferedReader", "java/io/Reader");
+                out.add(new TypeInsnNode(NEW, "java/io/BufferedReader"));
+                out.add(new InsnNode(DUP));
+                out.add(new MethodInsnNode(INVOKESTATIC, "java/io/Reader", "nullReader", "()Ljava/io/Reader;", false));
+                out.add(new MethodInsnNode(INVOKESPECIAL, "java/io/BufferedReader", "<init>", "(Ljava/io/Reader;)V", false));
+                yield 3;
+            }
             case "EMPTY_ARRAY" -> {
                 checkFields(spec, 1);
                 if (type.getSort() != Type.ARRAY) throw mismatch(type);

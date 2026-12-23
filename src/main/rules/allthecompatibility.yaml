@@ -1,0 +1,41 @@
+schemaVersion: 1
+modId: allthecompatibility
+sources:
+  forge:
+    version: "2.3.1"
+    artifact: all-the-compatibility-GQG2clMp.jar
+    sha256: 0ae24a45f4ac055b3dd9c36b36328da9ffd8fda93131bee95d324633749a5255
+  neoforge:
+    version: "3.9.1"
+    artifact: all-the-compatibility-1IfRn5Yp.jar
+    sha256: 311046d40d2567984bfbf01c1cded267b83d928094b4b6d691c46059a3fcb65c
+
+defaults:
+  target: xxrexraptorxx.allthecompatibility.utils.Events
+  match: { static: true }
+  when: { config: XxRexRaptorxXModsSupporterCheck, equals: false }
+  action: RETURN_VOID
+
+patches:
+  - id: supporter_check
+    source: [forge, neoforge]
+    match: { method: SupporterCheck, desc: "(Ljava/net/URL;Lnet/minecraft/world/entity/player/Player;)Z" }
+    action:
+      type: RETURN_VALUE
+      value: false
+
+  - id: supporter_rewards
+    match: { method: SupporterRewards }
+    variants:
+      - source: forge
+        match: { desc: "(Lnet/minecraftforge/event/entity/player/PlayerEvent$PlayerLoggedInEvent;)V" }
+      - source: neoforge
+        match: { desc: "(Lnet/neoforged/neoforge/event/entity/player/PlayerEvent$PlayerLoggedInEvent;)V" }
+
+  - id: stop_mod_reposts_messages
+    source: neoforge
+    optional: true
+    match:
+      method: onPlayerLogin
+      desc: "(Lnet/neoforged/neoforge/event/entity/player/PlayerEvent$PlayerLoggedInEvent;)V"
+    when: { config: stopModRepostsMessages, equals: false }

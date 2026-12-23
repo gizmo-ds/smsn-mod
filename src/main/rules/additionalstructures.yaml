@@ -1,0 +1,52 @@
+schemaVersion: 1
+modId: additionalstructures
+sources:
+  forge:
+    version: "4.1.2"
+    artifact: additional-structures-OqEwjVmd.jar
+    sha256: e10476f41e9f5f8f39e6e2fe5e19171fcaf82a7c6acce1362d6e25e8fa3530cc
+  fabric:
+    version: "5.1.0-fabric"
+    artifact: additional-structures-kIrYpclx.jar
+    sha256: 6c84adc5347e0929f4d25be504d42019dda00df704b955a273870b711db34d37
+  neoforge:
+    version: "6.3.0"
+    artifact: additional-structures-VI0FCWoD.jar
+    sha256: cfd9a0f3a835c1955d8784ceff1272eaa8722ac379c8a9002059edd91f77d34d
+
+defaults:
+  target: xxrexraptorxx.additionalstructures.utils.Events
+  match: { static: true }
+  when: { config: XxRexRaptorxXModsSupporterCheck, equals: false }
+  action: RETURN_VOID
+
+patches:
+  - id: supporter_check
+    source: [forge, neoforge]
+    optional: true
+    match: { method: SupporterCheck, desc: "(Ljava/net/URL;Lnet/minecraft/world/entity/player/Player;)Z" }
+    action:
+      type: RETURN_VALUE
+      value: false
+
+  - id: supporter_rewards
+    optional: true
+    match: { method: SupporterRewards }
+    variants:
+      - source: forge
+        match: { desc: "(Lnet/minecraftforge/event/entity/player/PlayerEvent$PlayerLoggedInEvent;)V" }
+      - source: neoforge
+        match: { desc: "(Lnet/neoforged/neoforge/event/entity/player/PlayerEvent$PlayerLoggedInEvent;)V" }
+
+  # The repost warning has its own switch, independent of supporter checks.
+  - id: stop_mod_reposts_messages
+    optional: true
+    when: { config: stopModRepostsMessages, equals: false }
+    variants:
+      - source: neoforge
+        match:
+          method: onPlayerLogin
+          desc: "(Lnet/neoforged/neoforge/event/entity/player/PlayerEvent$PlayerLoggedInEvent;)V"
+      - source: fabric
+        target: xxrexraptorxx.additionalstructures.Events
+        match: { method: lambda$register$8, returns: "V" }

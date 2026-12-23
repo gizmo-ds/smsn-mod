@@ -48,19 +48,12 @@ public class SMSNConfig extends ModConfig {
     public boolean actuallyAdditionsSpecialPeopleStuff = false;
     public boolean aquamiraeKeepsakeCheck = false;
 
-    // Settings used exclusively by traditional mixins.
-    //? if <=1.21.1 {
-    /*public boolean tenshilibPatreon = false;
-    *///?}
-    //? if <=1.21.1 && !fabric {
-    /*public boolean alexModsContributorCheck = false;
-    *///?}
-    //? if =1.20.1 {
-    /*public boolean createSnrDevCape = false;
-    *///?}
-    //? if forge {
-    /*public boolean enigmaticLegacyUpdateCheck = false;
-    public boolean illagerRevolutionPatreon = false;
+    public boolean tenshilibPatreon = false;
+    public boolean alexModsContributorCheck = false;
+    public boolean createSnrDevCape = false;
+    public boolean enigmaticLegacyUpdateCheck = false;
+    //? if 1.20.1 && forge {
+    /*public boolean illagerRevolutionPatreon = false;
     *///?}
 
     @Category("qol")

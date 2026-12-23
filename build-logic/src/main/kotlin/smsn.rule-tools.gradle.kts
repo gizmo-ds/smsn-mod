@@ -1,5 +1,3 @@
-import java.util.jar.JarFile
-
 val selectedPlatform = providers.gradleProperty("platform")
 val activePlatform = providers.fileContents(layout.projectDirectory.file("versions/current"))
     .asText.map { it.trim() }
@@ -13,17 +11,18 @@ fun platformTask(platform: String, task: String): String {
 
 tasks.register("inspectMod") {
     group = "smsn"
-    description = "Inspect -PmodJar and write a method report and rule draft without loading the mod"
+    description = "Inspect -PmodJar to report candidate methods and draft a patch rule"
     val output = layout.buildDirectory.dir("reports/smsn/inspectMod")
     val classFilter = providers.gradleProperty("targetClass").orNull
     val methodFilter = providers.gradleProperty("method").orNull
     doLast {
-        val target = project.modInput()
-        val dir = output.get().asFile.resolve(target.id)
+        val input = project.modInput(inspect = true)
+        val modId = input.id
+        val dir = output.get().asFile.resolve(modId)
         dir.mkdirs()
-        val draft = dir.resolve("${target.id}.json")
+        val draft = dir.resolve("$modId.yaml")
         draft.delete()
-        JarFile(target.file, false).use { jar -> inspectMod(jar, target.id, dir, classFilter, methodFilter) }
+        inspectMod(input, dir, classFilter, methodFilter) { logger.warn(it) }
         logger.lifecycle("Method report: ${dir.resolve("report.txt")}")
         if (draft.isFile) {
             logger.lifecycle("Rule draft (review before use): $draft")

@@ -1,0 +1,26 @@
+schemaVersion: 1
+modId: nitrogen_internals
+modAliases:
+  - nitrogen
+sources:
+  fabric:
+    version: "1.20.1-1.0.15-fabric"
+    artifact: nitrogen_internals-1.20.1-1.0.15-fabric.jar
+    sha256: d9da6a0ec4f7d290494588f2e4cd3296ad3905a8da96a1188911419dfc6bd0cc
+  neoforge:
+    version: "1.1.21"
+    artifact: nitrogen_internals-1.21.1-1.1.21-neoforge.jar
+    sha256: 60a7b21ccb9aef8360213a7ab4faa2925b3fc1b53a4fb2e3e704e852eab51160
+
+patches:
+  - id: user_request
+    target: com.aetherteam.nitrogen.api.users.UserData$Server
+    match: { method: sendUserRequest, static: true }
+    when: { config: aetherMoaSkinsFeature, equals: false }
+    action: RETURN_VOID
+    variants:
+      - source: neoforge
+        match:
+          desc: "(Lnet/minecraft/server/MinecraftServer;Lnet/minecraft/server/level/ServerPlayer;Ljava/util/UUID;)V"
+      - source: fabric
+        match: { desc: "(Lnet/minecraft/server/MinecraftServer;Lnet/minecraft/class_3222;Ljava/util/UUID;)V" }

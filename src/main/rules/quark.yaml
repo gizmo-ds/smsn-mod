@@ -1,0 +1,48 @@
+schemaVersion: 1
+modId: quark
+sources:
+  forge_3_4_418:
+    version: "3.4-418"
+    artifact: Quark-3.4-418.jar
+    sha256: 88802b12b343afa9a70483459eba6bc360007a8c40fe18f9c49ea1f5704dd131
+  forge_4_0_462_3531:
+    version: "4.0-462.3531"
+    artifact: Quark-4.0-462.3531.jar
+    sha256: ea4f2a754eef970be4404388900c4cfae235360f68f3c47edb5ccb3738a97ffe
+
+patches:
+  - id: contributor_list
+    source: [forge_3_4_418, forge_4_0_462_3531]
+    targets:
+      - vazkii.quark.base.handler.ContributorRewardHandler$ThreadContributorListLoader
+      - org.violetmoon.quark.base.handler.ContributorRewardHandler$ThreadContributorListLoader
+    match: { method: run, desc: "()V", static: false }
+    when: { config: quarkContributorCheck, equals: false }
+    action: RETURN_VOID
+
+  - id: celebration
+    source: [forge_3_4_418, forge_4_0_462_3531]
+    targets:
+      - vazkii.quark.base.client.config.screen.widgets.QButton
+      - org.violetmoon.quark.base.client.config.QButton
+    side: CLIENT
+    match: { method: celebrate, desc: "(Ljava/lang/String;IILjava/time/Month;I)V", static: true }
+    when: { config: quarkCelebration, testArgument: 0 }
+    action: RETURN_VOID
+
+  - id: model_layer_log
+    source: forge_4_0_462_3531
+    optional: true
+    target: org.violetmoon.quark.base.client.handler.ModelHandler
+    side: CLIENT
+    match:
+      method: registerLayer
+      desc: "(Lorg/violetmoon/zeta/client/event/load/ZRegisterLayerDefinitions;)V"
+      static: true
+    at:
+      type: INVOKE
+      owner: org/apache/logging/log4j/Logger
+      name: info
+      desc: "(Ljava/lang/String;)V"
+    when: { config: zetaSpamLogs, equals: false }
+    action: SKIP_INVOKE

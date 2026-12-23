@@ -1,0 +1,24 @@
+schemaVersion: 1
+modId: blueprint
+side: CLIENT
+sources:
+  forge:
+    version: "7.1.0"
+    artifact: blueprint-1.20.1-7.1.0.jar
+    sha256: c1046db476a8e8867dab315f050a7ec73cde4aa721d265a3c28443999667b221
+  neoforge:
+    version: "8.0.0"
+    artifact: blueprint-1.21.1-8.0.0.jar
+    sha256: a35b51daa3d82cd1f72e467ae7822e5e3b97b94c4d433a19f959c688dc306eea
+
+patches:
+  - id: rewards
+    target: com.teamabnormals.blueprint.client.RewardHandler
+    match: { method: clientSetup, static: true }
+    when: { predicate: blueprintSlabfishEnabled, equals: false }
+    action: RETURN_VOID
+    variants:
+      - source: forge
+        match: { desc: "(Lnet/minecraftforge/fml/event/lifecycle/FMLClientSetupEvent;)V" }
+      - source: neoforge
+        match: { desc: "(Lnet/neoforged/fml/event/lifecycle/FMLClientSetupEvent;)V" }

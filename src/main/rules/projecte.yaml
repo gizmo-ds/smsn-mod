@@ -1,0 +1,14 @@
+schemaVersion: 1
+modId: projecte
+sources:
+  forge:
+    version: "1.0.1"
+    artifact: projecte-226410-4901949.jar
+    sha256: f51f387e56307e7cda26915ca0c789760d85e97a8b40b8bfa0988be66371d018
+
+patches:
+  - id: uuid_check
+    target: moze_intel.projecte.network.ThreadCheckUUID
+    match: { method: run, desc: "()V", static: false }
+    when: { config: projecteUUIDCheck, equals: false }
+    action: RETURN_VOID

@@ -18,40 +18,60 @@ final class PatchEngine {
 
     private record Plan(String id, Runnable commit) {}
 
-    static void apply(ClassNode target, List<Patch> patches) {
+    static Map<String, PatchStatus> apply(ClassNode target, List<Patch> patches) {
         var log = LoggerFactory.getLogger(PatchEngine.class);
-        try {
-            applyChecked(target, patches, (patch, match) -> {
-                if (match == null) log.warn("Skipping {}: no matching variant in {}", patch.id(), target.name);
-            });
-        } catch (IllegalArgumentException e) {
-            log.warn("Skipping patches for {}: {}", target.name, e.getMessage());
-        }
+        // Only committed plans become APPLIED. Both sides of a conflict remain SKIPPED.
+        Map<String, PatchStatus> results = new LinkedHashMap<>();
+        for (Patch patch : patches) results.put(patch.id(), PatchStatus.UNMATCHED);
+        applyPlans(target, patches, (patch, match) -> {
+            if (match == null) log.warn("Skipping {}: no matching variant in {}", patch.id(), target.name);
+            else results.put(patch.id(), PatchStatus.SKIPPED);
+        }, (patch, error) -> {
+            results.put(patch.id(), PatchStatus.SKIPPED);
+            log.warn("Skipping {} in {}: {}", patch.id(), target.name, error.getMessage());
+        }, results);
+        return results;
     }
 
-    // Runtime logs incompatible mods; offline verification must fail instead. Neither rewrites a partial plan.
     static void applyChecked(ClassNode target, List<Patch> patches, BiConsumer<Patch, Patch.Match> selected) {
+        applyPlans(target, patches, selected, (patch, error) -> {
+            throw new IllegalArgumentException(patch.id() + ": " + error.getMessage(), error);
+        }, null);
+    }
+
+    // Match against the original class. Offline verification aborts before any writes on failure.
+    private static void applyPlans(ClassNode target, List<Patch> patches, BiConsumer<Patch, Patch.Match> selected,
+                                   BiConsumer<Patch, IllegalArgumentException> rejected, Map<String, PatchStatus> results) {
         Map<MethodNode, Plan> plans = new LinkedHashMap<>();
         for (Patch patch : patches) {
+            Patch.Match match;
+            Plan plan;
             try {
-                Patch.Match match = patch.select(target);
+                match = patch.select(target);
                 if (match == null && patch.optional() && !patch.hasTargetMethod(target)) continue;
                 selected.accept(patch, match);
                 if (match == null) continue;
-                MethodNode method = match.method();
-                Plan previous = plans.get(method);
-                if (previous != null) {
-                    throw new IllegalArgumentException("Conflicts with " + previous.id()
-                            + " at " + method.name + method.desc);
-                }
-                Plan plan = match.variant().action() == Variant.Action.SKIP_INVOKE
+                plan = match.variant().action() == Variant.Action.SKIP_INVOKE
                         ? skipInvoke(target, patch.id(), match) : earlyReturn(target, patch.id(), match);
-                plans.put(method, plan);
             } catch (IllegalArgumentException e) {
-                throw new IllegalArgumentException(patch.id() + ": " + e.getMessage(), e);
+                rejected.accept(patch, e);
+                continue;
+            }
+
+            MethodNode method = match.method();
+            Plan previous = plans.putIfAbsent(method, plan);
+            if (previous != null) {
+                rejected.accept(patch, new IllegalArgumentException("Conflicts with " + previous.id()
+                        + " at " + method.name + method.desc + ", skipping all patches for this method"));
+                // Keep the first ID for diagnostics and prevent a third patch from claiming the method.
+                if (previous.commit() != null) plans.put(method, new Plan(previous.id(), null));
             }
         }
-        for (Plan plan : plans.values()) plan.commit().run();
+        for (Plan plan : plans.values()) {
+            if (plan.commit() == null) continue;
+            plan.commit().run();
+            if (results != null) results.put(plan.id(), PatchStatus.APPLIED);
+        }
     }
 
     private static Plan earlyReturn(ClassNode target, String id, Patch.Match match) {
@@ -63,6 +83,14 @@ final class PatchEngine {
         LabelNode branch = new LabelNode();
         boolean head = call == null;
         int stack = variant.condition().emit(guard, method);
+        if (ResourceReader.matches(variant.value())) {
+            int maxStack = ResourceReader.emit(target.name, method, call, guard, variant);
+            return new Plan(id, () -> {
+                ResourceReader.rebaseFirstFrame(target.name, method);
+                method.instructions.insertBefore(call, guard);
+                method.maxStack = Math.max(method.maxStack, maxStack);
+            });
+        }
         // HEAD branches past the return on a miss. INVOKE branches to a separate exit on a hit.
         boolean expected = variant.condition().expected();
         boolean jumpIfTrue = head ? !expected : expected;
@@ -74,6 +102,7 @@ final class PatchEngine {
         }
         if (variant.action() == Variant.Action.RETURN_VOID) {
             if (type.getSort() != Type.VOID) throw new IllegalArgumentException("RETURN_VOID requires void");
+            if (variant.writes() != null) stack = Math.max(stack, variant.writes().emit(out, target, method));
             out.add(new InsnNode(RETURN));
         } else if (variant.storeField() != null) {
             if ((method.access & ACC_STATIC) != 0) {
@@ -86,7 +115,7 @@ final class PatchEngine {
         }
         if (head) {
             out.add(branch);
-            addEntryFrame(out, target.name, method);
+            addEntryFrame(out, target.name, method, true);
         }
         int maxStack = Math.max(method.maxStack, stack);
         return new Plan(id, () -> {
@@ -106,6 +135,13 @@ final class PatchEngine {
         if (call.getOpcode() == INVOKESPECIAL || (target.access & ACC_INTERFACE) != 0) {
             throw new IllegalArgumentException("Unsupported call or target for SKIP_INVOKE");
         }
+        // A protected superclass call can require a receiver typed as the current class (JVMS 4.10.1.8).
+        // Without resolving the hierarchy, only a direct Object subclass rules out other ancestors.
+        if (call.getOpcode() == INVOKEVIRTUAL && !call.owner.equals(target.name)
+                && (!"java/lang/Object".equals(target.superName) || call.owner.equals(target.superName))) {
+            throw new IllegalArgumentException("SKIP_INVOKE cannot rule out protected superclass access to "
+                    + call.owner + "." + call.name + call.desc);
+        }
         // A static bridge consumes exactly the same operands as the call. This keeps argument
         // evaluation, the caller's stack maps and the control flow after the call intact.
         String name = "smsn$skip$" + id.replace(':', '$');
@@ -121,14 +157,16 @@ final class PatchEngine {
         LabelNode skip = new LabelNode();
         int stack = condition.emit(out, bridge);
         out.add(new JumpInsnNode(condition.expected() ? IFNE : IFEQ, skip));
+        Type[] args = Type.getArgumentTypes(desc);
         int slot = 0;
-        for (Type arg : Type.getArgumentTypes(desc)) {
+        for (Type arg : args) {
             out.add(new VarInsnNode(arg.getOpcode(ILOAD), slot));
             slot += arg.getSize();
         }
         out.add(new MethodInsnNode(call.getOpcode(), call.owner, call.name, call.desc, call.itf));
         out.add(skip);
-        out.add(new FrameNode(F_SAME, 0, null, 0, null));
+        // The new method has no existing frames. Keep it usable by expanded-frame visitors.
+        out.add(expandedEntryFrame(null, args));
         out.add(new InsnNode(RETURN));
         bridge.maxLocals = slot;
         bridge.maxStack = Math.max(stack, slot);
@@ -139,22 +177,32 @@ final class PatchEngine {
         });
     }
 
-    private static void addEntryFrame(InsnList out, String owner, MethodNode method) {
-        boolean atEntry = true;
-        for (AbstractInsnNode insn : method.instructions) {
-            if (insn.getOpcode() >= 0) atEntry = false;
-            if (insn instanceof FrameNode frame) {
-                if (atEntry) return; // e.g. a loop already branches to offset zero
-                if (frame.type == F_NEW) break;
-                out.add(new FrameNode(F_SAME, 0, null, 0, null));
-                return;
+    static int fullFrameFormat(MethodNode method) {
+        for (var insn : method.instructions) {
+            if (insn instanceof FrameNode frame) return frame.type == F_NEW ? F_NEW : F_FULL;
+        }
+        return F_NEW;
+    }
+
+    static void addEntryFrame(InsnList out, String owner, MethodNode method, boolean originalEntry) {
+        if (originalEntry) {
+            for (var insn : method.instructions) {
+                if (insn.getOpcode() >= 0) break;
+                if (insn instanceof FrameNode) return; // e.g. a loop already branches to offset zero
             }
         }
-        Type[] args = Type.getArgumentTypes(method.desc);
-        boolean instance = (method.access & ACC_STATIC) == 0;
-        Object[] locals = new Object[args.length + (instance ? 1 : 0)];
+        if (fullFrameFormat(method) == F_FULL) {
+            out.add(new FrameNode(F_SAME, 0, null, 0, null));
+            return;
+        }
+        String receiver = (method.access & ACC_STATIC) == 0 ? owner : null;
+        out.add(expandedEntryFrame(receiver, Type.getArgumentTypes(method.desc)));
+    }
+
+    static FrameNode expandedEntryFrame(String receiver, Type[] args) {
+        Object[] locals = new Object[args.length + (receiver == null ? 0 : 1)];
         int i = 0;
-        if (instance) locals[i++] = owner;
+        if (receiver != null) locals[i++] = receiver;
         for (Type arg : args) {
             locals[i++] = switch (arg.getSort()) {
                 case Type.OBJECT, Type.ARRAY -> arg.getInternalName();
@@ -164,6 +212,6 @@ final class PatchEngine {
                 default -> INTEGER;
             };
         }
-        out.add(new FrameNode(F_NEW, locals.length, locals, 0, null));
+        return new FrameNode(F_NEW, locals.length, locals, 0, null);
     }
 }

@@ -1,0 +1,14 @@
+schemaVersion: 1
+modId: voidscape
+sources:
+  forge:
+    version: "1.20.1-1.5.348"
+    artifact: voidscape-251730-5020417.jar
+    sha256: 20794e08c5fd739167351eccff2a8e8a53cd279097b06404fe075e6e7544af2c
+
+patches:
+  - id: donator
+    target: tamaized.voidscape.network.DonatorHandler
+    match: { method: start, desc: "()V" }
+    when: { config: voidscapeDonator, equals: false }
+    action: RETURN_VOID

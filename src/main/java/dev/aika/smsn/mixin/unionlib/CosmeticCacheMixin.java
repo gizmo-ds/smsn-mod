@@ -1,11 +1,11 @@
 package dev.aika.smsn.mixin.unionlib;
 
-//? if <=1.21.1 {
+//? if >=1.20.1 <=1.21.1 {
 /*import com.google.common.collect.ImmutableMap;
 import com.stereowalker.unionlib.supporter.Cosmetic;
-import com.stereowalker.unionlib.supporter.Cosmetics;
 import dev.aika.smsn.SMSN;
 import org.spongepowered.asm.mixin.Mixin;
+import org.spongepowered.asm.mixin.Pseudo;
 import org.spongepowered.asm.mixin.Shadow;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
@@ -14,7 +14,8 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 import java.io.File;
 import java.util.Map;
 
-@Mixin(value = Cosmetics.class, remap = false)
+@Pseudo
+@Mixin(targets = "com.stereowalker.unionlib.supporter.Cosmetics", remap = false)
 public abstract class CosmeticCacheMixin {
     @Shadow
     private static Map<String, Cosmetic> ALL_COSMETICS;

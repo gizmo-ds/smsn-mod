@@ -1,0 +1,49 @@
+schemaVersion: 1
+modId: citadel
+sources:
+  forge_1_11_3:
+    version: "1.11.3"
+    artifact: citadel-ge8ra0kG.jar
+    sha256: 4e4ae44dc790473390a14bc8d098f5a3876f236a2af9f12ab6be8cf2bcb72a7c
+  forge_2_1_4:
+    version: "2.1.4"
+    artifact: citadel-331936-4556677.jar
+    sha256: 3f733191150aefbd5c73e18127d8d9df81e714c05b87adf2eab3559f2907ea5d
+  forge_2_5_4:
+    version: "2.5.4"
+    artifact: citadel-2.5.4.jar
+    sha256: 0db506cfee39189d21cb54b20a6d4f4b54de281863bf209fadb386d434971266
+
+patches:
+  - id: april_fools
+    source: [forge_2_1_4, forge_2_5_4]
+    optional: true
+    target: com.github.alexthe666.citadel.CitadelConstants
+    match: { method: isAprilFools, desc: "()Z", static: true }
+    when: { config: citadelAprilFoolsContent, equals: false }
+    action:
+      type: RETURN_VALUE
+      value: false
+
+  - id: contributor_check
+    source: [forge_1_11_3, forge_2_1_4, forge_2_5_4]
+    target: com.github.alexthe666.citadel.web.WebHelper
+    match:
+      method: getURLContents
+      desc: "(Ljava/lang/String;Ljava/lang/String;)Ljava/io/BufferedReader;"
+      static: true
+      contains:
+        - type: INVOKE
+          owner: java/lang/ClassLoader
+          name: getResourceAsStream
+          desc: "(Ljava/lang/String;)Ljava/io/InputStream;"
+    at:
+      type: INVOKE
+      owner: java/net/URL
+      name: openConnection
+      desc: "()Ljava/net/URLConnection;"
+      catch: java/lang/Exception
+    when: { config: alexModsContributorCheck, equals: false }
+    action:
+      type: RETURN_VALUE
+      value: { preset: RESOURCE_READER, pathArgument: 1 }

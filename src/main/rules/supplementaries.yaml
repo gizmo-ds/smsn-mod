@@ -1,0 +1,14 @@
+schemaVersion: 1
+modId: supplementaries
+sources:
+  forge:
+    version: "1.20-3.1.10"
+    artifact: supplementaries-HcdcLvdS.jar
+    sha256: a1928e4ac4465dc51c85a67eb63db3d9324c6997e3c83fea3ac4b7bcf354373c
+
+patches:
+  - id: fetch_credits
+    target: net.mehvahdjukaar.supplementaries.common.utils.Credits
+    match: { method: fetchFromServer, desc: "()V", static: true }
+    when: { config: supplementariesCreditsCheck, equals: false }
+    action: RETURN_VOID

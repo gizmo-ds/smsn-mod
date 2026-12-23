@@ -90,14 +90,7 @@ record InvokePoint(String owner, String name, String desc, String catchType) {
             else if (value == BasicValue.DOUBLE_VALUE) stack[i] = DOUBLE;
             else throw new IllegalArgumentException("Unsupported invocation operand");
         }
-        int format = F_NEW;
-        for (var insn : method.instructions) {
-            if (insn instanceof FrameNode existing) {
-                if (existing.type != F_NEW) format = F_FULL;
-                break;
-            }
-        }
-        out.add(new FrameNode(format, 0, null, count, stack));
+        out.add(new FrameNode(PatchEngine.fullFrameFormat(method), 0, null, count, stack));
         for (int i = count - 1; i >= 0; i--) {
             out.add(new InsnNode(frame.getStack(i).getSize() == 2 ? POP2 : POP));
         }

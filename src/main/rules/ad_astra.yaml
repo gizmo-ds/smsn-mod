@@ -1,0 +1,22 @@
+schemaVersion: 1
+modId: ad_astra
+sources:
+  forge:
+    version: "1.15.18"
+    artifact: ad-astra-WUGYX9Me.jar
+    sha256: ce7a63b20c9b4397957d4abe8bf2f383894730a54e0735e97e962d466ac3779a
+
+patches:
+  - id: station_loader
+    target: earth.terrarium.adastra.common.utils.radio.StationLoader
+    match:
+      method: init
+      desc: "()V"
+      static: true
+      contains:
+        - type: INVOKE
+          owner: com/teamresourceful/resourcefullib/common/utils/WebUtils
+          name: getJson
+          desc: "(Ljava/lang/String;)Lcom/google/gson/JsonObject;"
+    when: { config: adAstraStation, equals: false }
+    action: RETURN_VOID

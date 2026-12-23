@@ -1,0 +1,14 @@
+schemaVersion: 1
+modId: irons_lib
+sources:
+  forge:
+    version: "1.20.1-1.1.0"
+    artifact: irons-lib-1492763-8207055.jar
+    sha256: cf6f87c935e0f71c5297795df0d8f95e0eb90a5c35d31f739f4a09f9aa5e7a1e
+
+patches:
+  - id: patreon_data
+    target: io.redspace.ironslib.patreon.PatreonHandler
+    match: { method: doDataFetch, desc: "()V", static: false }
+    when: { config: ironsLibPatreon, equals: false }
+    action: RETURN_VOID

@@ -1,0 +1,20 @@
+schemaVersion: 1
+modId: tram_additions
+sources:
+  forge:
+    version: "1.6"
+    artifact: create-tram-additions-CBLu5Isq.jar
+    sha256: 7412c30ae8e87c848bab628717da3e193bbbd3be5ac88a6a56a474c2a0fd3c60
+
+patches:
+  - id: tts_send
+    target: hu.qliqs.WorldTick
+    match: { method: onWorldTick, desc: "(Lnet/minecraft/server/MinecraftServer;)V", static: true }
+    at:
+      type: INVOKE
+      owner: hu/qliqs/WsClient
+      name: send
+      desc: "(Ljava/lang/String;)V"
+      catch: org/java_websocket/exceptions/WebsocketNotConnectedException
+    when: { config: createTramAdditionsTTS, equals: false }
+    action: RETURN_VOID

@@ -1,0 +1,22 @@
+schemaVersion: 1
+modId: actuallyadditions
+sources:
+  neoforge:
+    version: "1.3.10"
+    artifact: actually-additions-iIGebTKg.jar
+    sha256: 027d7b22e173267cd9309c4879eed807cc0e367c4e104c00165898c11623a430
+
+patches:
+  - id: special_people
+    target: de.ellpeck.actuallyadditions.mod.misc.special.ThreadSpecialFetcher
+    match:
+      method: run
+      desc: "()V"
+      static: false
+      contains:
+        - type: INVOKE
+          owner: java/net/URL
+          name: openStream
+          desc: "()Ljava/io/InputStream;"
+    when: { config: actuallyAdditionsSpecialPeopleStuff, equals: false }
+    action: RETURN_VOID

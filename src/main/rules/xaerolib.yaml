@@ -1,0 +1,15 @@
+schemaVersion: 1
+modId: xaerolib
+sources:
+  # Bundled in META-INF/jars of xaerominimap-fabric-1.21.11-26.6.2.jar.
+  fabric:
+    version: "1.8.5"
+    artifact: xaerolib-fabric-1.21.11-1.8.5.jar
+    sha256: 5d729d3b8ddde5c4e84e3917866a32fa6aff868c97a0218ca669de6124e7414f
+
+patches:
+  - id: patreon_check
+    target: xaero.lib.patreon.Patreon
+    match: { method: checkPatreon, desc: "()V", static: true }
+    when: { config: xaeroMapPatreonCheck, equals: false }
+    action: RETURN_VOID

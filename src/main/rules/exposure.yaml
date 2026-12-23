@@ -1,0 +1,28 @@
+schemaVersion: 1
+modId: exposure
+sources:
+  forge:
+    version: "1.7.15"
+    artifact: exposure-GxlCCDbA.jar
+    sha256: 5faf0c29bcd0c3c2412e3ae5f9b5921f5f0db034da4a2836fad36d451d70f6b5
+
+defaults:
+  match: { method: query, static: false }
+  when: { config: exposureGoldenCameraSkin, equals: false }
+
+patches:
+  - id: gilded
+    target: io.github.mortuusars.exposure.util.supporter.Gilded
+    match: { desc: "()Ljava/util/List;" }
+    action:
+      type: RETURN_VALUE
+      value: { preset: EMPTY_LIST }
+      storeField: gildedSupporters
+
+  - id: patreon
+    target: io.github.mortuusars.exposure.util.supporter.Patreon
+    match: { desc: "()Ljava/util/Map;" }
+    action:
+      type: RETURN_VALUE
+      value: { preset: EMPTY_MAP }
+      storeField: patrons

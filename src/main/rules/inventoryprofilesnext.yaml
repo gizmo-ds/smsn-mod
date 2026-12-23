@@ -1,0 +1,41 @@
+schemaVersion: 1
+modId: inventoryprofilesnext
+side: CLIENT
+sources:
+  forge:
+    version: "1.10.11"
+    artifact: inventory-profiles-next-forge-1.20.1-1.10.11.jar
+    sha256: 594ca009bce2af1c915aed88590628a41fe0434848f4cca7e62b35186917bd66
+
+defaults:
+  target: org.anti_ad.mc.ipnext.IPNInfoManager
+  match:
+    desc: "()V"
+    static: false
+  when: { config: ipnUpdateCheckAndUserTracking, equals: false }
+  action: RETURN_VOID
+
+patches:
+  - id: check_version
+    variants:
+      - match:
+          method: doCheckVersion
+          contains:
+            - type: INVOKE
+              owner: java/util/Timer
+              name: schedule
+              desc: "(Ljava/util/TimerTask;JJ)V"
+      - target: org.anti_ad.mc.ipnext.IPNInfoManager$doCheckVersion$$inlined$timer$default$1
+        match: { method: run }
+
+  - id: session_keep_alive
+    variants:
+      - match:
+          method: doSessionKeepAlive
+          contains:
+            - type: INVOKE
+              owner: java/util/Timer
+              name: schedule
+              desc: "(Ljava/util/TimerTask;JJ)V"
+      - target: org.anti_ad.mc.ipnext.IPNInfoManager$doSessionKeepAlive$$inlined$timer$default$1
+        match: { method: run }

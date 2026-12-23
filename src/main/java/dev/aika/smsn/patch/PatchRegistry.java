@@ -4,7 +4,6 @@ import com.google.gson.JsonArray;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
-import dev.aika.smsn.SMSN;
 import dev.aika.smsn.api.ModPlatform;
 import org.objectweb.asm.tree.ClassNode;
 
@@ -13,13 +12,34 @@ import java.io.InputStreamReader;
 import java.io.UncheckedIOException;
 import java.nio.charset.StandardCharsets;
 import java.util.*;
+import java.util.concurrent.ConcurrentHashMap;
 
 public final class PatchRegistry {
-    private final Map<String, List<Patch>> byStub = new LinkedHashMap<>();
+    // The settings screen includes disabled patches and mods that are not installed.
+    private final Map<String, List<String>> entries = new TreeMap<>();
+    private final Map<String, Set<String>> modsByConfig = new HashMap<>();
+    // Only active classes reach Mixin. Handwritten mixins need no ASM actions in preApply.
+    private final Map<String, List<Patch>> activeMixins = new LinkedHashMap<>();
+    // Target classes may load on other threads after the settings screen has opened.
+    private final Map<String, Map<String, PatchStatus>> results = new ConcurrentHashMap<>();
+    private final Map<String, PatchStatus> inactive = new HashMap<>();
+    private final Map<String, Map<String, String>> targetsById = new HashMap<>();
 
-    public static PatchRegistry load() {
+    private PatchRegistry() {
+    }
+
+    public static PatchRegistry load(Set<String> disabled) {
+        PatchRegistry registry = new PatchRegistry();
+        registry.loadRules(disabled);
+        registry.registerMixins(disabled);
+        registry.entries.replaceAll((modId, ids) -> List.copyOf(ids));
+        registry.modsByConfig.replaceAll((field, mods) -> Set.copyOf(mods));
+        return registry;
+    }
+
+    private void loadRules(Set<String> disabled) {
         JsonArray index;
-        var stream = PatchRegistry.class.getResourceAsStream("/smsn/patches.json");
+        var stream = PatchRegistry.class.getResourceAsStream("/META-INF/smsn/patches.json");
         if (stream == null) throw new IllegalStateException("Missing SMSN patch index");
         try (var reader = new InputStreamReader(stream, StandardCharsets.UTF_8)) {
             index = JsonParser.parseReader(reader).getAsJsonArray();
@@ -27,8 +47,6 @@ public final class PatchRegistry {
             throw new UncheckedIOException(e);
         }
 
-        Set<String> disabled = SMSN.CONFIG.disabledPatches;
-        PatchRegistry registry = new PatchRegistry();
         boolean client = ModPlatform.isClient();
         Map<String, List<Variant>> byTarget = new LinkedHashMap<>();
         for (JsonElement entry : index) {
@@ -37,33 +55,64 @@ public final class PatchRegistry {
             String id = modId + ":" + json.get("id").getAsString();
             // A loader can expose the same mod under several IDs. Register it only once.
             String loaded = loadedMod(json, modId);
-            String owner = loaded == null ? modId : loaded;
+            String entryMod = loaded == null ? modId : loaded;
+            addEntry(entryMod, id);
+            boolean active = loaded != null && !disabled.contains(id);
             boolean optional = json.has("optional") && json.get("optional").getAsBoolean();
-            boolean enabled = loaded != null && !disabled.contains(id);
-            if (loaded != null) SMSN.MixinManager.addPatch(loaded, id);
 
             // Only variants for the same logical patch and the same target compete in preApply.
             byTarget.clear();
             for (var candidate : json.getAsJsonArray("variants")) {
                 var spec = candidate.getAsJsonObject();
-                var condition = spec.getAsJsonObject("when");
-                if (condition != null && condition.has("config")) {
-                    SMSN.MixinManager.addRuleConfig(condition.get("config").getAsString(), owner);
-                }
-                if (!enabled || !client && "CLIENT".equals(spec.get("side").getAsString())) continue;
-                if (spec.has("versionRanges")
-                        && !matchesVersion(loaded, spec.getAsJsonArray("versionRanges"))) continue;
+                var when = spec.getAsJsonObject("when");
+                if (when != null && when.has("config")) addConfigMod(when.get("config").getAsString(), entryMod);
+                if (!active) continue;
+                if (!client && "CLIENT".equals(spec.get("side").getAsString())) continue;
                 Variant variant = Variant.parse(spec);
                 for (var target : spec.getAsJsonObject("targets").entrySet()) {
                     String stub = target.getValue().getAsString();
+                    targetsById.computeIfAbsent(id, key -> new LinkedHashMap<>()).put(stub, target.getKey());
                     byTarget.computeIfAbsent(stub, key -> new ArrayList<>(1)).add(variant);
                 }
             }
-            byTarget.forEach((stub, variants) -> registry.byStub
+            if (loaded == null) inactive.put(id, PatchStatus.NOT_LOADED);
+            else if (!active) inactive.put(id, PatchStatus.DISABLED);
+            else if (byTarget.isEmpty()) inactive.put(id, PatchStatus.SKIPPED);
+            boolean optionalOnTarget = optional || byTarget.size() > 1;
+            byTarget.forEach((stub, variants) -> activeMixins
                     .computeIfAbsent(stub, key -> new ArrayList<>(1))
-                    .add(new Patch(id, variants, optional)));
+                    .add(new Patch(id, variants, optionalOnTarget)));
         }
-        return registry;
+    }
+
+    private void registerMixins(Set<String> disabled) {
+        //? if >=1.20.1 <=1.21.1 {
+        /*registerMixin(disabled, "unionlib", "unionlib.CosmeticCacheMixin", "unionLibCosmeticsFeature");
+        *///?}
+        //? if 1.20.1 {
+        /*registerMixin(disabled, "tram_additions", "create_tram_additions.TramAdditionsMixin", "createTramAdditionsTTS");
+        *///?}
+        //? if 1.20.1 && forge {
+        /*registerMixin(disabled, "illagerrevolutionmod", "illagerrevolution.IllagerRevolutionModMixin", "illagerRevolutionPatreon");
+        *///?}
+    }
+
+    @SuppressWarnings("unused")
+    private void registerMixin(Set<String> disabled, String modId, String name, String fieldName) {
+        String className = "dev.aika.smsn.mixin." + name;
+        addEntry(modId, className);
+        addConfigMod(fieldName, modId);
+        if (!ModPlatform.isModLoaded(modId)) inactive.put(className, PatchStatus.NOT_LOADED);
+        else if (disabled.contains(className)) inactive.put(className, PatchStatus.DISABLED);
+        else activeMixins.put(className, List.of());
+    }
+
+    private void addConfigMod(String fieldName, String modId) {
+        modsByConfig.computeIfAbsent(fieldName, key -> new HashSet<>(1)).add(modId);
+    }
+
+    private void addEntry(String modId, String id) {
+        entries.computeIfAbsent(modId, key -> new ArrayList<>(1)).add(id);
     }
 
     private static String loadedMod(JsonObject rule, String modId) {
@@ -76,21 +125,48 @@ public final class PatchRegistry {
         return null;
     }
 
-    private static boolean matchesVersion(String modId, JsonArray ranges) {
-        var mod = ModPlatform.getModInfo(modId);
-        if (mod == null) return false;
-        for (var range : ranges) {
-            if (!ModPlatform.containsVersion(mod.version(), range.getAsString())) return false;
-        }
-        return true;
+    public Map<String, List<String>> entries() {
+        return Collections.unmodifiableMap(entries);
     }
 
-    public Set<String> stubs() {
-        return byStub.keySet();
+    public Set<String> configMods(String fieldName) {
+        return modsByConfig.getOrDefault(fieldName, Set.of());
+    }
+
+    public Set<String> mixinClasses() {
+        return Collections.unmodifiableSet(activeMixins.keySet());
     }
 
     public void apply(String mixinClassName, ClassNode target) {
-        List<Patch> patches = byStub.get(mixinClassName);
-        if (patches != null) PatchEngine.apply(target, patches);
+        List<Patch> patches = activeMixins.get(mixinClassName);
+        if (patches != null && !patches.isEmpty()) results.put(mixinClassName, PatchEngine.apply(target, patches));
+    }
+
+    public void mixinApplied(String mixinClassName) {
+        var patches = activeMixins.get(mixinClassName);
+        if (patches != null && patches.isEmpty()) results.put(mixinClassName, Map.of(mixinClassName, PatchStatus.APPLIED));
+    }
+
+    public PatchStatus status(String id) {
+        var filtered = inactive.get(id);
+        if (filtered != null) return filtered;
+        var targets = targetsById.get(id);
+        if (targets == null) return results.containsKey(id) ? PatchStatus.APPLIED : PatchStatus.PENDING;
+
+        // An old class name may be absent while another candidate is still waiting to load.
+        // Probe resource visibility only; opening the menu must not trigger a transformation.
+        PatchStatus status = PatchStatus.MISSING_TARGET;
+        for (var candidate : targets.entrySet()) {
+            var outcomes = results.get(candidate.getKey());
+            if (outcomes == null) {
+                String path = candidate.getValue().replace('.', '/') + ".class";
+                if (PatchRegistry.class.getClassLoader().getResource(path) != null) status = PatchStatus.PENDING;
+                continue;
+            }
+            var outcome = outcomes.get(id);
+            if (outcome == PatchStatus.APPLIED) return outcome;
+            if (status != PatchStatus.PENDING && status != PatchStatus.SKIPPED) status = outcome;
+        }
+        return status;
     }
 }

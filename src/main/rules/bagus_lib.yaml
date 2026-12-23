@@ -1,0 +1,33 @@
+schemaVersion: 1
+modId: bagus_lib
+sources:
+  forge_1_18_2_3_6_1:
+    version: "1.18.2-3.6.1"
+    artifact: Baguslib-1.18.2-3.6.1.jar
+    sha256: 2c1487265c1855d7d6de7e1d7affcba280141d38903e60e6b8993b79463817a9
+  forge_1_20_1_5_3_0:
+    version: "1.20.1-5.3.0"
+    artifact: bagus-lib-VU7aEpro.jar
+    sha256: 74f6ae8b7bd9e035ff493b34a0d58f6ab5706c3b143c00550915ec38fe3b8c22
+  neoforge:
+    version: "1.21.1-13.0.0"
+    artifact: bagus-lib-HIdHWHMX.jar
+    sha256: d32d1ea30081b81c3d6d86757911023e8ab18aed645c57fe0dad87c1bae626a8
+
+patches:
+  - id: supporters
+    source: [forge_1_18_2_3_6_1, forge_1_20_1_5_3_0, neoforge]
+    targets:
+      - bagu_chan.bagus_lib.util.TierHelper
+      - bagu_chan.bagus_lib.util.reward.TierHelper
+    match: { method: getSuporterContents, desc: "()Ljava/io/BufferedReader;", static: true }
+    at:
+      type: INVOKE
+      owner: java/net/URL
+      name: openConnection
+      desc: "()Ljava/net/URLConnection;"
+      catch: java/lang/Exception
+    when: { config: bagusLibSupportersCheck, equals: false }
+    action:
+      type: RETURN_VALUE
+      value: null

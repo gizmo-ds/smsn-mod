@@ -1,0 +1,16 @@
+schemaVersion: 1
+modId: manaita_plus_general
+sources:
+  forge:
+    version: "2.3.0"
+    artifact: manaita-plus-general-1525979-8078091.jar
+    sha256: 148c244dcfa8dcc510870e52cef4cebd767ff9f027ad5923b71147b1650f93f4
+
+patches:
+  - id: latest_version
+    target: github.com.gengyoubo.MPG.MPG$MPGUpdateChecker
+    match: { method: loadLatestVersion, desc: "()Ljava/lang/String;", static: true }
+    when: { config: mpgUpdateChecker, equals: false }
+    action:
+      type: RETURN_VALUE
+      value: null

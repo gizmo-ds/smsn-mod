@@ -1,0 +1,22 @@
+schemaVersion: 1
+modId: ribbits
+sources:
+  forge:
+    version: "1.20.1-Forge-3.0.2"
+    artifact: ribbits-FEcTRv8b.jar
+    sha256: 0f83c2978b222618358eb5e811d88533162e808bbab425169f8a526b369085ee
+
+patches:
+  - id: pride_month
+    target: com.yungnickyoung.minecraft.ribbits.entity.RibbitEntity
+    match: { method: isPrideMonth, desc: "()Z", static: true }
+    when: { config: ribbitsNoMorePrideMonth, equals: false }
+    action:
+      type: RETURN_VALUE
+      value: false
+
+  - id: supporters_list
+    target: com.yungnickyoung.minecraft.ribbits.client.supporters.SupportersJSON
+    match: { method: populateSupportersList, desc: "()V", static: true }
+    when: { config: ribbitsSupporterHat, equals: false }
+    action: RETURN_VOID

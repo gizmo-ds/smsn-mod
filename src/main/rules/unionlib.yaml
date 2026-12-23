@@ -1,0 +1,44 @@
+schemaVersion: 1
+modId: unionlib
+sources:
+  forge:
+    version: "12.0.18"
+    artifact: unionlib-1.20.1-12.0.18-Forge.jar
+    sha256: 654bbe77fad3f07be00d95d84e702c6eda0b7c0ce9629381867e198cd8425a1a
+
+defaults:
+  target: com.stereowalker.unionlib.supporter.Cosmetics
+  match: { static: true }
+  when: { config: unionLibCosmeticsFeature, equals: false }
+  action: RETURN_VOID
+
+patches:
+  - id: connect_to_cosmetic_db
+    match: { method: onConnectToCosmeticDB, desc: "(Ljava/lang/Runnable;)V" }
+
+  - id: fetch_owned_cosmetics
+    match: { method: fetchOwnedCosmetics, desc: "(Ljava/util/UUID;Ljava/lang/Runnable;)V" }
+
+  - id: poll_cosmetics
+    match: { method: pollCosmetics, desc: "()V" }
+
+  - id: obtain_cosmetics
+    match: { method: obtainCosmetics, desc: "(Ljava/io/File;Z)V" }
+
+  - id: update_cosmetic
+    match:
+      method: updateCosmetic
+      desc: "(Ljava/util/UUID;Lcom/stereowalker/unionlib/supporter/CosmeticSelection;Ljava/lang/Runnable;)V"
+
+  - id: update_cosmetic_colors
+    match:
+      method: updateCosmeticColors
+      desc: "(Ljava/util/UUID;Lcom/stereowalker/unionlib/supporter/CosmeticSelection;)Z"
+    action:
+      type: RETURN_VALUE
+      value: false
+
+  - id: populate_supporters
+    target: com.stereowalker.unionlib.supporter.Supporters
+    match: { method: populateSupporters, desc: "(Ljava/io/File;Z)V" }
+    when: { config: unionLibSupporterCheck, equals: false }

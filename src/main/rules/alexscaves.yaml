@@ -1,0 +1,23 @@
+schemaVersion: 1
+modId: alexscaves
+sources:
+  forge:
+    version: "1.1.4"
+    artifact: alexs-caves-1.1.4.jar
+    sha256: cfc42ff8d72a163f86754143322bb8ebc6ca46884e2448e43347122e4aa7028e
+
+patches:
+  - id: contributor_check
+    target: com.github.alexmodguy.alexscaves.server.misc.WebHelper
+    match:
+      { method: getURLContents, desc: "(Ljava/lang/String;Ljava/lang/String;)Ljava/io/BufferedReader;", static: true }
+    at:
+      type: INVOKE
+      owner: java/net/URL
+      name: openConnection
+      desc: "()Ljava/net/URLConnection;"
+      catch: java/lang/Exception
+    when: { config: alexModsContributorCheck, equals: false }
+    action:
+      type: RETURN_VALUE
+      value: { preset: RESOURCE_READER, pathArgument: 1 }

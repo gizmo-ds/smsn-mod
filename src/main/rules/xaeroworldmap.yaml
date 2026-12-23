@@ -1,0 +1,23 @@
+schemaVersion: 1
+modId: xaeroworldmap
+sources:
+  forge:
+    version: "1.38.8"
+    artifact: xaeros-world-map-1.38.8_Forge_1.20.jar
+    sha256: 760f564e581a585be38ec727fcc84b4d29ddf7613017031797455c256af1a9ba
+
+defaults:
+  match: { desc: "()V", static: true }
+  action: RETURN_VOID
+
+patches:
+  - id: version_check
+    target: xaero.map.misc.Internet
+    match: { method: checkModVersion }
+    when: { config: xaeroMapVersionCheck, equals: false }
+
+  - id: patreon_check
+    optional: true
+    target: xaero.map.patreon.Patreon
+    match: { method: checkPatreon }
+    when: { config: xaeroMapPatreonCheck, equals: false }

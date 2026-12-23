@@ -8,11 +8,20 @@ import org.gradle.api.tasks.OutputDirectory
 import org.gradle.api.tasks.PathSensitive
 import org.gradle.api.tasks.PathSensitivity
 import org.gradle.api.tasks.TaskAction
-import tools.jackson.databind.DeserializationFeature
+import org.snakeyaml.engine.v2.api.LoadSettings
+import org.snakeyaml.engine.v2.composer.Composer
+import org.snakeyaml.engine.v2.constructor.StandardConstructor
+import org.snakeyaml.engine.v2.events.CollectionStartEvent
+import org.snakeyaml.engine.v2.events.Event
+import org.snakeyaml.engine.v2.events.NodeEvent
+import org.snakeyaml.engine.v2.events.ScalarEvent
+import org.snakeyaml.engine.v2.parser.ParserImpl
+import org.snakeyaml.engine.v2.scanner.StreamReader
 import tools.jackson.databind.JsonNode
 import tools.jackson.databind.json.JsonMapper
 import tools.jackson.databind.node.ArrayNode
 import tools.jackson.databind.node.ObjectNode
+import java.io.File
 import java.util.UUID
 
 @CacheableTask
@@ -28,15 +37,11 @@ abstract class GenerateRules : DefaultTask() {
 
     @TaskAction
     fun generate() {
-        val mapper = JsonMapper.builder()
-            .enable(DeserializationFeature.FAIL_ON_READING_DUP_TREE_KEY)
-            .enable(DeserializationFeature.FAIL_ON_TRAILING_TOKENS)
-            .build()
-        val compiler = RuleCompiler()
-        if (rules.isEmpty) throw GradleException("No JSON rules found. Check the rules directory.")
+        val compiler = RuleCompiler { logger.warn(it) }
+        if (rules.isEmpty) throw GradleException("No YAML rules found. Check the rules directory.")
         for (file in rules.files.sortedBy { it.name }) {
             try {
-                compiler.add(file.nameWithoutExtension, mapper.readTree(file.readText()))
+                compiler.add(file.nameWithoutExtension, readYaml(file))
             } catch (e: Exception) {
                 throw GradleException("Invalid rule $file: ${e.message}", e)
             }
@@ -64,17 +69,44 @@ abstract class GenerateRules : DefaultTask() {
                 """.trimIndent() + "\n"
             )
         }
-        resources.resolve("smsn").mkdirs()
-        resources.resolve("smsn/patches.json").writeBytes(mapper.writeValueAsBytes(compiler.patches))
+        val index = resources.resolve(RULE_INDEX)
+        index.parentFile.mkdirs()
+        mapper.writeValue(index, compiler.patches)
+    }
+}
+
+const val RULE_INDEX = "META-INF/smsn/patches.json"
+
+private val mapper = JsonMapper()
+private val settings = LoadSettings.builder().setAllowDuplicateKeys(false).build()
+
+internal fun readYaml(file: File): JsonNode {
+    val parser = RuleParser(settings, file.readText())
+    val document = Composer(settings, parser).singleNode
+    return mapper.valueToTree(StandardConstructor(settings).constructSingleDocument(document))
+}
+
+// Keep inheritance in defaults and variants, and require explicit null for a null return value.
+private class RuleParser(settings: LoadSettings, yaml: String) : ParserImpl(settings, StreamReader(settings, yaml)) {
+    override fun remove(): Unit = throw UnsupportedOperationException("remove")
+
+    override fun next(): Event = super.next().also { event ->
+        if (event is NodeEvent) require(event.anchor.isEmpty) { "YAML anchors and aliases are not supported" }
+        if (event is ScalarEvent) {
+            require(event.tag.isEmpty) { "Explicit YAML tags are not supported" }
+            require(!event.isPlain || event.value.isNotEmpty()) { "Missing scalar; use null or \"\" explicitly" }
+        }
+        if (event is CollectionStartEvent) require(event.tag.isEmpty) { "Explicit YAML tags are not supported" }
     }
 }
 
 private const val STUB_PACKAGE = "dev.aika.smsn.mixin.generated"
-private val scopeKeys = setOf("side", "versionRange")
-private val ruleKeys = scopeKeys + setOf("schemaVersion", "modId", "modAliases", "defaults", "patches")
+private val ruleKeys = setOf("schemaVersion", "modId", "modAliases", "side", "sources", "defaults", "patches")
+private val sourceKeys = setOf("version", "artifact", "sha256")
+private val digestPattern = Regex("[a-fA-F0-9]{64}")
 private val modId = Regex("[a-z][a-z0-9_-]*")
 private val fieldKeys = setOf("target", "targets", "classMatch", "match", "when", "at", "action")
-private val variantKeys = scopeKeys + fieldKeys
+private val variantKeys = fieldKeys + setOf("side", "source")
 private val patchKeys = variantKeys + setOf("id", "variants", "optional")
 private val classMatchKeys = setOf("fields", "methods")
 private val memberKeys = setOf("name", "desc", "static")
@@ -92,7 +124,7 @@ private val descriptor = Regex("\\((?:$FIELD)*\\)(?:V|$FIELD)")
 internal fun validRuleMethod(target: String, method: String, desc: String): Boolean =
     className.matches(target) && methodName.matches(method) && descriptor.matches(desc)
 
-private class RuleCompiler {
+private class RuleCompiler(private val warn: (String) -> Unit) {
     private val ids = mutableSetOf<String>()
     private val modIds = mutableSetOf<String>()
     val stubs = linkedMapOf<String, String>()
@@ -104,7 +136,7 @@ private class RuleCompiler {
             "Expected schemaVersion 1"
         }
         val mod = rule.text("modId")
-        require(mod == fileName && mod.matches(modId)) { "Expected file <modId>.json for $mod" }
+        require(mod == fileName && mod.matches(modId)) { "Expected file <modId>.yaml for $mod" }
         require(modIds.add(mod)) { "Duplicate mod ID or alias: $mod" }
         val aliases = rule.get("modAliases")?.also {
             for (alias in rule.strings("modAliases")) {
@@ -113,37 +145,75 @@ private class RuleCompiler {
                 }
             }
         }
-        val ruleScope = scope(rule)
+        validateSources(mod, rule)
+        val ruleSide = side(rule)
         val defaults = rule.get("defaults")?.let { atPath("defaults") { PatchFields(it.keys(fieldKeys)) } }
         for ((index, entry) in rule.array("patches").withIndex()) {
             atPath("patches[$index] ${entry.path("id")}") {
-                val patch = compilePatch(mod, ruleScope, entry.keys(patchKeys), defaults)
+                val patch = compilePatch(mod, ruleSide, entry.keys(patchKeys), defaults)
                 if (aliases != null) patch.set("modAliases", aliases)
                 patches.add(patch)
             }
         }
     }
 
-    private class Scope(val side: String, val ranges: List<String>)
+    // Provenance is authoring metadata. Never merge it into the runtime patch fields.
+    private fun validateSources(mod: String, rule: JsonNode) {
+        val sources = rule.get("sources")
+        val declared = sources?.propertyNames().orEmpty()
+        if (sources != null) {
+            require(sources.isObject && declared.isNotEmpty()) { "Expected non-empty sources map" }
+            val hashes = mutableMapOf<String, String>()
+            for (id in declared) atPath("sources.$id") {
+                require(id.matches(modId)) { "Invalid source ID '$id'" }
+                val source = sources.path(id).keys(sourceKeys)
+                source.text("version")
+                if (source.has("artifact")) {
+                    val name = source.text("artifact")
+                    require('/' !in name && '\\' !in name && name != "." && name != "..") { "Expected artifact filename" }
+                }
+                val digest = source.text("sha256")
+                require(digest.matches(digestPattern)) { "Expected 64 hexadecimal characters for sha256" }
+                hashes.putIfAbsent(digest.lowercase(), id)?.let { warn("$mod: duplicate SHA-256 in sources $it and $id") }
+            }
+        }
+        val used = mutableSetOf<String>()
+        fun references(node: JsonNode): List<String>? {
+            val ref = node.get("source") ?: return null
+            val ids = if (ref.isString) listOf(node.text("source")) else node.strings("source")
+            for (id in ids) require(id in declared) { "Unknown source '$id'" }
+            return ids
+        }
+        val implicit = if (declared.size == 1) declared else emptySet()
+        for ((index, patch) in rule.array("patches").withIndex()) atPath("patches[$index]") {
+            val refs = references(patch) ?: implicit
+            if (patch.has("variants")) {
+                for ((i, variant) in patch.array("variants").withIndex()) atPath("variants[$i]") {
+                    used.addAll(references(variant) ?: refs)
+                }
+            } else used.addAll(refs)
+        }
+        for (id in declared) if (id !in used) warn("$mod: unused source '$id'")
+    }
 
-    private fun scope(node: JsonNode, parent: Scope? = null): Scope {
-        val side = if (node.has("side")) node.text("side") else parent?.side ?: "BOTH"
+    private fun side(node: JsonNode, parent: String = "BOTH"): String {
+        if (!node.has("side")) return parent
+        val side = node.text("side")
         require(side == "CLIENT" || side == "BOTH") { "Invalid side '$side'" }
-        require(parent?.side != "CLIENT" || side == "CLIENT") { "Cannot widen side from CLIENT to BOTH" }
-        val ranges = parent?.ranges.orEmpty()
-        return Scope(side, if (node.has("versionRange")) ranges + node.text("versionRange") else ranges)
+        require(parent != "CLIENT" || side == "CLIENT") { "Cannot widen side from CLIENT to BOTH" }
+        return side
     }
 
     private fun compilePatch(
         mod: String,
-        ruleScope: Scope,
+        ruleSide: String,
         entry: ObjectNode,
         ruleDefaults: PatchFields?,
     ): ObjectNode {
         val id = entry.text("id")
         require(id.matches(patchId)) { "Expected lower snake_case id" }
         require(ids.add("$mod:$id")) { "Duplicate patch $mod:$id" }
-        val patchScope = scope(entry, ruleScope)
+        val patchSide = side(entry, ruleSide)
         val defaults = PatchFields(entry, ruleDefaults)
         val patch = entry.objectNode().put("modId", mod).put("id", id)
         entry.get("optional")?.let {
@@ -155,16 +225,16 @@ private class RuleCompiler {
             for ((index, variant) in entry.array("variants").withIndex()) {
                 atPath("variants[$index]") {
                     val fields = PatchFields(variant.keys(variantKeys), defaults)
-                    addVariant(output, fields, scope(variant, patchScope))
+                    addVariant(output, fields, side(variant, patchSide))
                 }
             }
         } else {
-            addVariant(output, defaults, patchScope)
+            addVariant(output, defaults, patchSide)
         }
         return patch
     }
 
-    private fun addVariant(output: ArrayNode, fields: PatchFields, scope: Scope) {
+    private fun addVariant(output: ArrayNode, fields: PatchFields, side: String) {
         val targets = requireNotNull(fields.targets) { "Expected target or targets" }
         val match = requireNotNull(fields.match) { "Missing match" }
         val action = requireNotNull(fields.action) { "Missing action" }
@@ -180,9 +250,26 @@ private class RuleCompiler {
             "SKIP_INVOKE" -> require(at.isObject && at.text("desc").endsWith(")V")) {
                 "SKIP_INVOKE requires a void invocation"
             }
-            "RETURN_VOID" -> require(returns == null || returns == "V") { "Expected void method" }
+            "RETURN_VOID" -> {
+                require(returns == null || returns == "V") { "Expected void method" }
+                require(!action.has("setFields") || !at.isObject) { "setFields requires HEAD" }
+            }
             "RETURN_VALUE" -> {
                 require(returns != "V") { "Expected non-void method" }
+                val value = action.path("value")
+                if (value.has("pathArgument")) {
+                    require(at.path("catch").asString("") == "java/lang/Exception") {
+                        "RESOURCE_READER requires INVOKE with catch: java/lang/Exception"
+                    }
+                    require(descReturn == "Ljava/io/BufferedReader;") {
+                        "RESOURCE_READER requires match.desc returning BufferedReader"
+                    }
+                    val parameters = match.text("desc").substringBefore(')')
+                    val argument = fieldDescriptor.findAll(parameters).elementAtOrNull(value.path("pathArgument").asInt())
+                    require(argument?.value == "Ljava/lang/String;") {
+                        "RESOURCE_READER pathArgument must select a String parameter"
+                    }
+                }
                 if (action.has("storeField")) {
                     require(!at.isObject) { "storeField requires HEAD" }
                     require(match.get("static")?.asBoolean() != true) {
@@ -199,16 +286,13 @@ private class RuleCompiler {
         val mapping = variant.putObject("targets")
         for (target in targets) {
             val stub = stubs.getOrPut(target) {
+                val name = target.substringAfterLast('.').replace('$', '_')
                 val suffix = UUID.nameUUIDFromBytes(target.toByteArray()).toString().replace("-", "")
-                "$STUB_PACKAGE.Rule_$suffix"
+                "$STUB_PACKAGE.Rule_${name}_$suffix"
             }
             mapping.put(target, stub)
         }
-        variant.put("side", scope.side)
-        if (scope.ranges.isNotEmpty()) {
-            val ranges = variant.putArray("versionRanges")
-            for (range in scope.ranges) ranges.add(range)
-        }
+        variant.put("side", side)
         fields.classMatch?.let { variant.set("classMatch", it) }
         variant.set("match", match)
         fields.condition?.let { variant.set("when", it) }
@@ -311,13 +395,17 @@ private fun validateMatch(node: JsonNode): ObjectNode {
     return match
 }
 
+private fun JsonNode.validateArgument(key: String) {
+    val arg = path(key)
+    require(arg.isIntegralNumber && arg.canConvertToInt() && arg.asInt() in 0..254) {
+        "$key requires a zero-based parameter index"
+    }
+}
+
 private fun validateCondition(node: JsonNode): ObjectNode {
     val source = if (node.has("predicate")) "predicate" else "config"
     val condition = if (node.has("testArgument")) {
-        val arg = node.path("testArgument")
-        require(arg.isIntegralNumber && arg.canConvertToInt() && arg.asInt() in 0..254) {
-            "testArgument requires a zero-based parameter index"
-        }
+        node.validateArgument("testArgument")
         node.keys(setOf("config", "testArgument"))
     } else {
         require(node.path("equals").isBoolean) { "Expected boolean when.equals" }
@@ -336,8 +424,14 @@ private fun validateCondition(node: JsonNode): ObjectNode {
 private fun validateAction(action: JsonNode) {
     val type = if (action.isString) action.asString() else action.text("type")
     when (type) {
-        "SKIP_INVOKE", "RETURN_VOID" -> {
-            if (action.isObject) action.keys(setOf("type"))
+        "SKIP_INVOKE" -> if (action.isObject) action.keys(setOf("type"))
+        "RETURN_VOID" -> if (action.isObject) {
+            action.keys(setOf("type", "setFields", "ifNull"))
+            if (action.has("ifNull")) {
+                require(action.has("setFields")) { "ifNull requires setFields" }
+                require(action.text("ifNull").matches(fieldName)) { "Invalid ifNull field name" }
+            }
+            if (action.has("setFields")) validateWrites(action.array("setFields"))
         }
         "RETURN_VALUE" -> {
             action.keys(setOf("type", "value", "storeField"))
@@ -346,9 +440,35 @@ private fun validateAction(action: JsonNode) {
                     "Expected an unqualified storeField name"
                 }
             }
-            validateValue(action.path("value"))
+            val value = action.path("value")
+            if (value.path("preset").asString("") == "RESOURCE_READER") {
+                require(!action.has("storeField")) { "RESOURCE_READER cannot use storeField" }
+                value.keys(setOf("preset", "pathArgument"))
+                value.validateArgument("pathArgument")
+            } else {
+                validateValue(value)
+            }
         }
         else -> throw IllegalArgumentException("Unknown action $type")
+    }
+}
+
+private fun validateWrites(writes: JsonNode) {
+    val names = mutableSetOf<String>()
+    for ((index, write) in writes.withIndex()) {
+        atPath("setFields[$index]") {
+            write.keys(setOf("name", "value"))
+            val name = write.text("name")
+            require(name.matches(fieldName)) { "Invalid destination field name" }
+            require(names.add(name)) { "Duplicate write to $name" }
+            val value = write.path("value")
+            if (value.has("field")) {
+                value.keys(setOf("field"))
+                require(value.text("field").matches(fieldName)) { "Invalid source field name" }
+            } else {
+                validateValue(value)
+            }
+        }
     }
 }
 
@@ -364,7 +484,7 @@ private fun validateValue(value: JsonNode) {
             value.keys(setOf("preset", "mutable"))
             if (value.has("mutable")) require(value.path("mutable").isBoolean) { "Expected boolean mutable" }
         }
-        "EMPTY_ARRAY", "EMPTY_OPTIONAL", "PENDING_FUTURE" -> value.keys(setOf("preset"))
+        "EMPTY_ARRAY", "EMPTY_OPTIONAL", "EMPTY_READER", "PENDING_FUTURE" -> value.keys(setOf("preset"))
         "COMPLETED_FUTURE" -> {
             value.keys(setOf("preset", "value"))
             validateValue(value.path("value"))

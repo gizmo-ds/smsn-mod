@@ -1,9 +1,10 @@
 package dev.aika.smsn.mixin.illagerrevolution;
 
-//? if forge {
+//? if 1.20.1 && forge {
 /*import dev.aika.smsn.SMSN;
 import net.BKTeam.illagerrevolutionmod.IllagerRevolutionMod;
 import org.spongepowered.asm.mixin.Mixin;
+import org.spongepowered.asm.mixin.Pseudo;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Redirect;
 
@@ -11,7 +12,8 @@ import java.io.IOException;
 import java.net.HttpURLConnection;
 
 @SuppressWarnings("SpellCheckingInspection")
-@Mixin(value = IllagerRevolutionMod.class, remap = false)
+@Pseudo
+@Mixin(targets = "net.BKTeam.illagerrevolutionmod.IllagerRevolutionMod", remap = false)
 public abstract class IllagerRevolutionModMixin {
     @Redirect(method = "<init>", at = @At(
             value = "INVOKE",

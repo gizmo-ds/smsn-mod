@@ -1,0 +1,24 @@
+schemaVersion: 1
+modId: petrolpark
+sources:
+  forge:
+    version: "1.0.6"
+    artifact: petrolpark-fBVOTUaX.jar
+    sha256: 9f1e7061ae0d89621f46549fb2f612eba5563fb0a3d2adbe0c0ce04ccfb95331
+  neoforge:
+    version: "1.5.0"
+    artifact: petrolpark-I5Tung1P.jar
+    sha256: 834ffa44ce9a941b2e279ba6934258192ac28a29da7445eb91facdb1ead23965
+
+patches:
+  - id: badges
+    source: [forge, neoforge]
+    targets:
+      - com.petrolpark.badge.BadgeHandler
+      - com.petrolpark.core.badge.BadgeHandler
+    match:
+      method: fetchAndAddBadgesIncludingEarlyBird
+      desc: "(Lnet/minecraft/server/level/ServerPlayer;)V"
+      static: true
+    when: { config: petrolparkBadgeCheck, equals: false }
+    action: RETURN_VOID

@@ -1,0 +1,58 @@
+schemaVersion: 1
+modId: placebo
+side: CLIENT
+sources:
+  forge_8:
+    version: "8.6.0"
+    artifact: Placebo-1.20.1-8.6.0.jar
+    sha256: 0927ea22c08cb050f33feffd992f9c0478fc9e728c1625b375ef76ade0630da8
+  neoforge_9:
+    version: "9.3.5"
+    artifact: Placebo-1.21-9.3.5.jar
+    sha256: 7056a678ccb0ac48619b46c389e26d07e720199844847b0d13c2474777641ccf
+  neoforge_10:
+    version: "10.0.3"
+    artifact: Placebo-26.1.2-10.0.3.jar
+    sha256: 1731168491fd6dfd6e93a71f4ac89ab5f352385b466400cefa3e18bcfeec92d6
+
+defaults:
+  match: { method: init, static: true }
+  action: RETURN_VOID
+
+patches:
+  - id: trails
+    source: [forge_8, neoforge_9, neoforge_10]
+    target: dev.shadowsoffire.placebo.patreon.TrailsManager
+    match:
+      desc: "()V"
+      contains:
+        - type: INVOKE
+          owner: java/lang/Thread
+          name: start
+          desc: "()V"
+    when: { config: placeboTrails, equals: false }
+
+  # Preserve setup code before Thread.start in the event-based overloads.
+  - id: wings
+    target: dev.shadowsoffire.placebo.patreon.WingsManager
+    at:
+      type: INVOKE
+      owner: java/lang/Thread
+      name: start
+      desc: "()V"
+    when: { config: placeboWings, equals: false }
+    variants:
+      - source: forge_8
+        match: { desc: "(Lnet/minecraftforge/fml/event/lifecycle/FMLClientSetupEvent;)V" }
+      - source: neoforge_9
+        match: { desc: "(Lnet/neoforged/fml/event/lifecycle/FMLClientSetupEvent;)V" }
+      # Only skip the entire no-argument init if it starts a thread.
+      - source: neoforge_10
+        match:
+          desc: "()V"
+          contains:
+            - type: INVOKE
+              owner: java/lang/Thread
+              name: start
+              desc: "()V"
+        at: HEAD

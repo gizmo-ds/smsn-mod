@@ -1,0 +1,23 @@
+schemaVersion: 1
+modId: xaerominimap
+sources:
+  forge:
+    version: "24.2.0"
+    artifact: xaeros-minimap-24.2.0_Forge_1.20.jar
+    sha256: 80b35caefbb8a5ac2985305baff050620d285ac1402f635f4972154b92739530
+
+defaults:
+  match: { desc: "(Lxaero/common/IXaeroMinimap;)V", static: true }
+  action: RETURN_VOID
+
+patches:
+  - id: version_check
+    target: xaero.common.misc.Internet
+    match: { method: checkModVersion }
+    when: { config: xaeroMapVersionCheck, equals: false }
+
+  - id: patreon_check
+    optional: true
+    target: xaero.common.patreon.Patreon
+    match: { method: checkPatreon }
+    when: { config: xaeroMapPatreonCheck, equals: false }

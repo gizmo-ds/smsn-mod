@@ -1,0 +1,40 @@
+schemaVersion: 1
+modId: tenshilib
+sources:
+  forge_1_18_2_1_6_8:
+    version: "1.18.2-1.6.8"
+    artifact: tenshilib-312040-3803816.jar
+    sha256: 3c7917310722b8a8f3eba98d7dfa2b1a9bbe75fbddc71c912ed7dba9a8e06565
+  forge_1_20_1_1_7_2:
+    version: "1.20.1-1.7.2"
+    artifact: tenshilib-312040-4819252.jar
+    sha256: c6cead80557d66c444addd7241fb3e061821273b0b3110e522cd39e9b5fb115d
+
+patches:
+  - id: patreon
+    target: io.github.flemmli97.tenshilib.patreon.PatreonDataManager
+    match: { method: init, desc: "()V", static: true }
+    when: { config: tenshilibPatreon, equals: false }
+    variants:
+      - source: forge_1_20_1_1_7_2
+        classMatch:
+          fields:
+            - { name: PLAYERS, desc: "Ljava/util/Map;", static: true }
+            - { name: READING, desc: Z, static: true }
+        action:
+          type: RETURN_VOID
+          ifNull: PLAYERS
+          setFields:
+            - { name: PLAYERS, value: { preset: EMPTY_MAP, mutable: true } }
+            - { name: READING, value: false }
+      - source: forge_1_18_2_1_6_8
+        classMatch:
+          fields:
+            - { name: players, desc: "Ljava/util/Map;", static: true }
+            - { name: reading, desc: Z, static: true }
+        action:
+          type: RETURN_VOID
+          ifNull: players
+          setFields:
+            - { name: players, value: { preset: EMPTY_MAP, mutable: true } }
+            - { name: reading, value: false }

@@ -3,7 +3,6 @@ package dev.aika.smsn.patch;
 import com.google.gson.JsonArray;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
-import dev.aika.smsn.api.ModPlatform;
 import org.objectweb.asm.Type;
 import org.objectweb.asm.tree.InsnList;
 
@@ -12,7 +11,7 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.*;
 
-/** Runs against the selected build's real config, predicates and patch engine, without starting Minecraft. */
+/** Runs against the selected build's real config and patch engine, without starting Minecraft. */
 public final class RuleTool {
     private RuleTool() {
     }
@@ -20,7 +19,7 @@ public final class RuleTool {
     public static void main(String[] args) throws IOException {
         String platform = args[0];
         boolean verify = args.length > 2;
-        boolean client = !verify || switch (args[5]) {
+        boolean client = !verify || switch (args[4]) {
             case "CLIENT" -> true;
             case "SERVER" -> false;
             default -> throw new IllegalArgumentException("Expected -Pside=CLIENT or SERVER");
@@ -44,7 +43,6 @@ public final class RuleTool {
                 JsonObject spec = variants.get(i).getAsJsonObject();
                 try {
                     if (!client && spec.get("side").getAsString().equals("CLIENT")) continue;
-                    if (!matchesVersion(spec, verify ? args[4] : null)) continue;
                     Variant variant = Variant.parse(spec);
                     validate(variant);
                     count++;
@@ -58,21 +56,22 @@ public final class RuleTool {
                 }
             }
             if (!optional && !grouped.isEmpty()) required.add(id);
+            // A method can move while its old class survives. Require the ID across the JAR, not on every class.
+            boolean optionalOnTarget = optional || grouped.size() > 1;
             grouped.forEach((target, choices) -> byTarget
                     .computeIfAbsent(target, key -> new ArrayList<>())
-                    .add(new Patch(id, choices, optional)));
+                    .add(new Patch(id, choices, optionalOnTarget)));
         }
         if (!verify) {
             System.out.printf("%s: validated %d patches (%d variants)%n", platform, index.size(), count);
             return;
         }
         if (byTarget.isEmpty()) {
-            throw new IllegalArgumentException("No applicable rules for " + args[3] + " " + args[4] + " on "
-                    + platform + " (" + args[5] + "). Check -Pplatform, -PmodId, -PmodVersion and -Pside.");
+            throw new IllegalArgumentException("No applicable rules for " + args[3] + " on "
+                    + platform + " (" + args[4] + "). Check -Pplatform, -PmodId and -Pside.");
         }
         int verified = RuleVerifier.verify(Path.of(args[2]), byTarget, required);
-        System.out.printf("%s: verified %d patches for %s %s (%s)%n",
-                platform, verified, args[3], args[4], args[5]);
+        System.out.printf("%s: verified %d patches for %s (%s)%n", platform, verified, args[3], args[4]);
     }
 
     private static boolean hasAlias(JsonObject rule, String modId) {
@@ -85,7 +84,8 @@ public final class RuleTool {
 
     private static void validate(Variant variant) {
         String desc = variant.desc();
-        if (variant.action() == Variant.Action.RETURN_VALUE && (desc != null || variant.returns() != null)) {
+        if (variant.action() == Variant.Action.RETURN_VALUE && !ResourceReader.matches(variant.value())
+                && (desc != null || variant.returns() != null)) {
             Type result = desc == null ? Type.getType(variant.returns()) : Type.getReturnType(desc);
             ReturnValue.emit(new InsnList(), result, variant.value());
         }
@@ -104,17 +104,5 @@ public final class RuleTool {
                         "Required invocation excluded by match.absent: " + excluded);
             }
         }
-    }
-
-    // Validation parses every range. Verification also tests the supplied mod version.
-    private static boolean matchesVersion(JsonObject spec, String version) {
-        if (!spec.has("versionRanges")) return true;
-        if (version != null && version.isBlank()) {
-            throw new IllegalArgumentException("Provide -PmodVersion for versionRange");
-        }
-        for (var range : spec.getAsJsonArray("versionRanges")) {
-            if (!ModPlatform.checkRuleVersionRange(range.getAsString(), version)) return false;
-        }
-        return true;
     }
 }

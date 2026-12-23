@@ -1,0 +1,25 @@
+schemaVersion: 1
+modId: immersivecaves
+sources:
+  forge:
+    version: "1.4.0"
+    artifact: immersive-caves-1.4.1.jar
+    sha256: 89147908fc7cadbd08b29cf40b73fa22151fff4bb7175cb40a8e2d84266960b5
+  neoforge:
+    version: "1.4.0"
+    artifact: immersive-caves-SfWRWBHr.jar
+    sha256: 820b6de23f0a14d8755f3b6b3bc490ce5f301a472b4d05b6e736cea9e80ffe10
+
+patches:
+  - id: discord_invite
+    target: net.mcreator.immersivecaves.procedures.DiscordInviteOnJoinProcedure
+    match: { method: execute, static: true }
+    when: { config: immersiveCavesDiscordMessage, equals: false }
+    action: RETURN_VOID
+    variants:
+      - source: neoforge
+        match:
+          desc: "(Lnet/neoforged/bus/api/Event;Lnet/minecraft/world/level/LevelAccessor;Lnet/minecraft/world/entity/Entity;)V"
+      - source: forge
+        match:
+          desc: "(Lnet/minecraftforge/eventbus/api/Event;Lnet/minecraft/world/level/LevelAccessor;Lnet/minecraft/world/entity/Entity;)V"

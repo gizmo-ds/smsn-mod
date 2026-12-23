@@ -1,0 +1,38 @@
+schemaVersion: 1
+modId: aquamirae
+sources:
+  neoforge_7_2_0:
+    version: "7.2.0"
+    artifact: aquamirae-2ow9qoyT.jar
+    sha256: 535c51a1741027755398e22751dab86f3590d7fe8d22e2033b311ef1a5604903
+  neoforge_7_2_6:
+    version: "7.2.6"
+    artifact: aquamirae-y5kem0Ur.jar
+    sha256: 69bb12b46f3cb9e60c7a6d778c6044eb17917f48032be4a4a34ca722edae64b3
+
+patches:
+  - id: keepsake_source
+    target: dev.obscuria.aquamirae.common.patreon.KeepsakeManager
+    match: { static: true }
+    when: { config: aquamiraeKeepsakeCheck, equals: false }
+    variants:
+      - source: neoforge_7_2_0
+        classMatch:
+          methods:
+            - name: loadFromCache
+              desc: "()Lcom/google/gson/JsonElement;"
+              static: true
+        match: { method: fetchFromSourceWithTimeout, desc: "()Lcom/google/gson/JsonElement;" }
+        action:
+          type: RETURN_VALUE
+          value: null
+      - source: neoforge_7_2_6
+        classMatch:
+          methods:
+            - name: loadFromCacheRepositoryAsync
+              desc: "()Ljava/util/concurrent/CompletableFuture;"
+              static: true
+        match: { method: fetchFromSourceAsync, desc: "()Ljava/util/concurrent/CompletableFuture;" }
+        action:
+          type: RETURN_VALUE
+          value: { preset: COMPLETED_FUTURE, value: null }

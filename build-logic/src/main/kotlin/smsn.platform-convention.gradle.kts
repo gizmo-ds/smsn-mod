@@ -19,7 +19,7 @@ base.archivesName = "${"mod.id"()}-$loader"
 val generateRules = tasks.register<GenerateRules>("generateRules") {
     group = "build"
     description = "Generates the SMSN patch index and target mixins"
-    rules.from(rootProject.fileTree("src/main/rules") { include("*.json") })
+    rules.from(rootProject.fileTree("src/main/rules") { include("*.yaml") })
     javaDirectory.set(layout.buildDirectory.dir("generated/smsn/rules/java"))
     resourceDirectory.set(layout.buildDirectory.dir("generated/smsn/rules/resources"))
 }
@@ -34,22 +34,24 @@ val ruleTools = sourceSets.create("ruleTools")
 val rulesDir = providers.gradleProperty("rulesDir").orNull
 val toolIndex = if (rulesDir == null) generateRules else tasks.register<GenerateRules>("generateToolRules") {
     val directory = rootProject.file(rulesDir)
-    rules.from(rootProject.fileTree(directory) { include("*.json") })
+    rules.from(rootProject.fileTree(directory) { include("*.yaml") })
     javaDirectory.set(layout.buildDirectory.dir("generated/smsn/toolRules/java"))
     resourceDirectory.set(layout.buildDirectory.dir("generated/smsn/toolRules/resources"))
 }
 
 fun registerRuleTool(name: String, verify: Boolean) = tasks.register<JavaExec>(name) {
-    val index = toolIndex.flatMap { it.resourceDirectory.file("smsn/patches.json") }
+    val index = toolIndex.flatMap { it.resourceDirectory.file(RULE_INDEX) }
     inputs.file(index)
     classpath = ruleTools.runtimeClasspath
     mainClass.set("dev.aika.smsn.patch.RuleTool")
     val side = providers.gradleProperty("side").orElse("CLIENT")
+    val strictSource = providers.gradleProperty("strictSource").orElse("false")
     doFirst {
         args(project.name, index.get().asFile.absolutePath)
         if (verify) {
             val mod = project.modInput()
-            args(mod.file.absolutePath, mod.id, mod.version.orEmpty(), side.get().uppercase())
+            verifySource(mod, toolIndex.get().rules.files, index.get().asFile, strictSource.get(), logger)
+            args(mod.file.absolutePath, mod.id, side.get().uppercase())
         }
     }
 }
@@ -60,16 +62,12 @@ registerRuleTool("verifyRuleIndex", true)
 dependencies {
     add(ruleTools.implementationConfigurationName, sourceSets.main.get().output)
     add(ruleTools.implementationConfigurationName, "org.ow2.asm:asm-util:9.9.1")
+    add(ruleTools.runtimeOnlyConfigurationName, "org.ow2.asm:asm-commons:9.9.1")
     add(ruleTools.implementationConfigurationName, "com.google.code.gson:gson:2.10.1")
-    val versions = if (isFabric) {
-        "net.fabricmc:fabric-loader:${"deps.fabric_loader"()}"
-    } else {
-        "org.apache.maven:maven-artifact:3.9.9"
-    }
-    add(ruleTools.runtimeOnlyConfigurationName, versions) { isTransitive = false }
     add(ruleTools.runtimeOnlyConfigurationName, "org.slf4j:slf4j-api:2.0.17")
 
     testImplementation("org.junit.jupiter:junit-jupiter:5.13.4")
+    testImplementation("org.ow2.asm:asm-commons:9.9.1")
     if (!isFabric) {
         // ModDevGradle supplies game libraries only to the main source set.
         testImplementation("org.ow2.asm:asm-analysis:9.9.1")

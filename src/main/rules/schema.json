@@ -1,0 +1,303 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "SMSN patch rule",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schemaVersion", "modId", "patches"],
+  "properties": {
+    "schemaVersion": { "const": 1 },
+    "modId": { "$ref": "#/definitions/modId" },
+    "modAliases": {
+      "type": "array",
+      "minItems": 1,
+      "uniqueItems": true,
+      "items": { "$ref": "#/definitions/modId" }
+    },
+    "side": { "$ref": "#/definitions/side" },
+    "sources": {
+      "type": "object",
+      "propertyNames": { "$ref": "#/definitions/sourceId" },
+      "additionalProperties": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["version", "sha256"],
+        "properties": {
+          "version": { "$ref": "#/definitions/text" },
+          "artifact": {
+            "allOf": [{ "$ref": "#/definitions/text" }],
+            "pattern": "^[^/\\\\]+$",
+            "not": { "enum": [".", ".."] }
+          },
+          "sha256": { "type": "string", "pattern": "^[a-fA-F0-9]{64}$" }
+        }
+      }
+    },
+    "defaults": { "$ref": "#/definitions/fields" },
+    "patches": {
+      "type": "array",
+      "minItems": 1,
+      "items": { "$ref": "#/definitions/patch" }
+    }
+  },
+  "definitions": {
+    "text": { "type": "string", "pattern": "\\S" },
+    "modId": { "type": "string", "pattern": "^[a-z][a-z0-9_-]*$" },
+    "sourceId": { "type": "string", "pattern": "^[a-z][a-z0-9_-]*$" },
+    "side": { "enum": ["BOTH", "CLIENT"] },
+    "target": { "type": "string", "pattern": "^[\\w$]+(?:\\.[\\w$]+)+$" },
+    "patch": {
+      "type": "object",
+      "required": ["id"],
+      "allOf": [{ "$ref": "#/definitions/variant" }],
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9]*(?:_[a-z0-9]+)*$"
+        },
+        "optional": { "type": "boolean" },
+        "variants": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "allOf": [{ "$ref": "#/definitions/variant" }],
+            "properties": { "id": false, "optional": false, "variants": false }
+          }
+        }
+      }
+    },
+    "variant": {
+      "allOf": [{ "$ref": "#/definitions/common" }],
+      "properties": {
+        "source": {
+          "oneOf": [
+            { "$ref": "#/definitions/sourceId" },
+            {
+              "type": "array",
+              "minItems": 1,
+              "uniqueItems": true,
+              "items": { "$ref": "#/definitions/sourceId" }
+            }
+          ]
+        },
+        "side": { "$ref": "#/definitions/side" }
+      }
+    },
+    "fields": {
+      "allOf": [{ "$ref": "#/definitions/common" }],
+      "properties": {
+        "id": false,
+        "optional": false,
+        "variants": false,
+        "source": false,
+        "side": false
+      }
+    },
+    "common": {
+      "description": "Patches inherit defaults, and variants inherit their patch. Only match merges by key.",
+      "type": "object",
+      "additionalProperties": false,
+      "not": { "required": ["target", "targets"] },
+      "properties": {
+        "id": true,
+        "optional": true,
+        "variants": true,
+        "source": true,
+        "side": true,
+        "target": { "$ref": "#/definitions/target" },
+        "targets": {
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": { "$ref": "#/definitions/target" }
+        },
+        "classMatch": {
+          "type": "object",
+          "minProperties": 1,
+          "additionalProperties": false,
+          "properties": {
+            "fields": { "$ref": "#/definitions/members" },
+            "methods": { "$ref": "#/definitions/members" }
+          }
+        },
+        "match": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "method": { "$ref": "#/definitions/text" },
+            "desc": { "$ref": "#/definitions/text" },
+            "returns": { "$ref": "#/definitions/text" },
+            "static": { "type": "boolean" },
+            "contains": { "$ref": "#/definitions/invocations" },
+            "absent": { "$ref": "#/definitions/invocations" }
+          }
+        },
+        "when": { "$ref": "#/definitions/condition" },
+        "at": {
+          "oneOf": [{ "const": "HEAD" }, { "$ref": "#/definitions/invoke" }]
+        },
+        "action": { "$ref": "#/definitions/action" }
+      }
+    },
+    "members": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["name"],
+        "properties": {
+          "name": { "$ref": "#/definitions/text" },
+          "desc": { "$ref": "#/definitions/text" },
+          "static": { "type": "boolean" }
+        }
+      }
+    },
+    "invocations": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "allOf": [{ "$ref": "#/definitions/invoke" }],
+        "properties": { "catch": false }
+      }
+    },
+    "invoke": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["type", "owner", "name", "desc"],
+      "properties": {
+        "type": { "const": "INVOKE" },
+        "owner": { "$ref": "#/definitions/text" },
+        "name": { "$ref": "#/definitions/text" },
+        "desc": { "$ref": "#/definitions/text" },
+        "catch": { "$ref": "#/definitions/text" }
+      }
+    },
+    "condition": {
+      "type": "object",
+      "additionalProperties": false,
+      "maxProperties": 2,
+      "oneOf": [
+        { "required": ["config", "equals"] },
+        { "required": ["predicate", "equals"] },
+        { "required": ["config", "testArgument"] }
+      ],
+      "properties": {
+        "config": { "$ref": "#/definitions/text" },
+        "predicate": { "type": "string", "pattern": "^[a-z][a-zA-Z0-9]*$" },
+        "equals": { "type": "boolean" },
+        "testArgument": { "type": "integer", "minimum": 0, "maximum": 254 }
+      }
+    },
+    "fieldName": { "type": "string", "pattern": "^[a-zA-Z_$][\\w$]*$" },
+    "fieldWrite": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["name", "value"],
+      "properties": {
+        "name": { "$ref": "#/definitions/fieldName" },
+        "value": {
+          "oneOf": [
+            { "$ref": "#/definitions/value" },
+            {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["field"],
+              "properties": { "field": { "$ref": "#/definitions/fieldName" } }
+            }
+          ]
+        }
+      }
+    },
+    "simpleAction": { "enum": ["SKIP_INVOKE", "RETURN_VOID"] },
+    "action": {
+      "oneOf": [
+        { "$ref": "#/definitions/simpleAction" },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["type"],
+          "properties": { "type": { "$ref": "#/definitions/simpleAction" } }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["type", "value"],
+          "properties": {
+            "type": { "const": "RETURN_VALUE" },
+            "value": { "$ref": "#/definitions/value" },
+            "storeField": { "$ref": "#/definitions/fieldName" }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["type", "setFields"],
+          "properties": {
+            "type": { "const": "RETURN_VOID" },
+            "ifNull": { "$ref": "#/definitions/fieldName" },
+            "setFields": {
+              "type": "array",
+              "minItems": 1,
+              "uniqueItems": true,
+              "items": { "$ref": "#/definitions/fieldWrite" }
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["type", "value"],
+          "properties": {
+            "type": { "const": "RETURN_VALUE" },
+            "value": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["preset", "pathArgument"],
+              "properties": {
+                "preset": { "const": "RESOURCE_READER" },
+                "pathArgument": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 254
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    "value": {
+      "oneOf": [
+        { "type": ["null", "boolean", "number", "string"] },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["preset"],
+          "properties": {
+            "preset": { "enum": ["EMPTY_MAP", "EMPTY_SET", "EMPTY_LIST"] },
+            "mutable": { "type": "boolean" }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["preset"],
+          "properties": {
+            "preset": {
+              "enum": ["EMPTY_ARRAY", "EMPTY_OPTIONAL", "EMPTY_READER", "PENDING_FUTURE"]
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["preset", "value"],
+          "properties": {
+            "preset": { "const": "COMPLETED_FUTURE" },
+            "value": { "$ref": "#/definitions/value" }
+          }
+        }
+      ]
+    }
+  }
+}
