@@ -20,6 +20,15 @@ deps.fabric_loader: "0.19.5"
 # https://maven.fabricmc.net/net/fabricmc/fabric-loom/net.fabricmc.fabric-loom.gradle.plugin/maven-metadata.xml
 loomx.loom_version: "1.19.7"
 
+# The config screen uses AbstractFieldBuilder, available from 6.3.81 and 8.1.77 on these branches.
+"1.18.2":
+  mod.mc_releases: [ "1.18.2" ]
+  deps.cloth_config: "6.5.133"
+  deps.cloth_config_min: "6.3.81"
+"1.19.2":
+  mod.mc_releases: [ "1.19.2" ]
+  deps.cloth_config: "8.3.134"
+  deps.cloth_config_min: "8.1.77"
 "1.20.1":
   mod.mc_releases: [ "1.20.1" ]
   deps.cloth_config: "11.1.136"
@@ -28,6 +37,10 @@ loomx.loom_version: "1.19.7"
   mod.mc_releases: [ "1.21", "1.21.1" ]
   deps.cloth_config: "15.0.140"
   deps.cloth_config_min: "15.0.130"
+"1.21.6":
+  mod.mc_releases: [ "1.21.6", "1.21.7", "1.21.8" ]
+  deps.cloth_config: "19.0.147"
+  deps.cloth_config_min: "19.0.0"
 "1.21.11":
   mod.mc_releases: [ "1.21.11" ]
   deps.cloth_config: "21.11.153"
@@ -42,24 +55,36 @@ loomx.loom_version: "1.19.7"
   deps.cloth_config_min: "26.2.155"
 
 fabric:
+  "1.18.2":
+    mod.mc_compat: "1.18.2"
+    deps:
+      fabric_api: "0.77.0+1.18.2"
+      modmenu: "3.2.5"
+  "1.19.2":
+    mod.mc_compat: "1.19.2"
+    deps:
+      fabric_api: "0.77.0+1.19.2"
+      modmenu: "4.1.2"
   "1.20.1":
-    mod.mc_compat: "~1.20.1"
+    mod.mc_compat: "1.20.1"
     deps:
       fabric_api: "0.92.13+1.20.1"
       modmenu: "7.2.2"
       integrations:
-        - "curse.maven:tenshilib-fabric-552662:5240454"
         - "maven.modrinth:create-tram-additions:Szc6mYko"
-        - "maven.modrinth:create-steam-n-rails:1.5.1-fabric-mc1.20.1"
         - "maven.modrinth:unionlib:1.20.1-12.0.18-Fabric"
   "1.21.1":
-    mod.mc_compat: "~1.21.1"
+    mod.mc_compat: ">=1.21 <1.21.2"
     deps:
       fabric_api: "0.116.19+1.21.1"
       modmenu: "11.0.5"
       integrations:
-        - "curse.maven:tenshilib-fabric-552662:6502385"
         - "maven.modrinth:unionlib:1.21.1-12.0.18-Fabric"
+  "1.21.6":
+    mod.mc_compat: ">=1.21.6 <1.21.9"
+    deps:
+      fabric_api: "0.128.2+1.21.6"
+      modmenu: "15.0.0-beta.3"
   "1.21.11":
     mod.mc_compat: ">1.21.11- <26"
     deps:
@@ -77,17 +102,26 @@ fabric:
       modmenu: "20.0.5"
 
 forge:
+  "1.18.2":
+    mod.mc_compat: "[1.18.2]"
+    mod.pack_format: "8"
+    mod.data_pack_format: "9"
+    deps:
+      forge: "1.18.2-40.3.11"
+  "1.19.2":
+    mod.mc_compat: "[1.19.2]"
+    mod.pack_format: "9"
+    mod.data_pack_format: "10"
+    deps:
+      forge: "1.19.2-43.4.4"
   "1.20.1":
     mod.mc_compat: "[1.20.1]"
+    mod.pack_format: "15"
+    mod.data_pack_format: "15"
     deps:
       forge: "1.20.1-47.4.5"
       integrations:
-        - "maven.modrinth:citadel:2.5.4"
-        - "maven.modrinth:alexs-caves:1.1.4"
-        - "maven.modrinth:enigmatic-legacy:mkqkIwez"
-        - "curse.maven:tenshilib-312040:4819252"
         - "maven.modrinth:create-tram-additions:CBLu5Isq"
-        - "maven.modrinth:create-steam-n-rails:1.5.1-forge-mc1.20.1"
         - "maven.modrinth:unionlib:1.20.1-12.0.18-Forge"
         - "maven.modrinth:illager-revolution:1.2"
 
@@ -98,10 +132,12 @@ neoforge:
       neoforge: "21.1.264"
       neoforge_min: "21"
       integrations:
-        - "curse.maven:tenshilib-312040:5950962"
         - "maven.modrinth:unionlib:1.21.1-12.0.18-NeoForge"
-        - "maven.modrinth:citadel:2.7.0"
-        - "curse.maven:alexs-caves-unofficial-port-1420348:7518652"
+  "1.21.6":
+    mod.mc_compat: "[1.21.6, 1.21.9)"
+    deps:
+      neoforge: "21.6.11-beta"
+      neoforge_min: "21.6.0-beta"
   "1.21.11":
     mod.mc_compat: "[1.21.11]"
     deps:

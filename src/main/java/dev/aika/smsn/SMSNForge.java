@@ -15,6 +15,8 @@ public final class SMSNForge {
         SMSN.init();
     }
 
+    // Constructor injection requires Forge 47.3.10 or newer.
+    @SuppressWarnings("removal")
     public static void clientInit() {
         ModLoadingContext.get().registerExtensionPoint(ConfigScreenHandler.ConfigScreenFactory.class,
                 () -> new ConfigScreenHandler.ConfigScreenFactory(ClothConfigCompat::setup));

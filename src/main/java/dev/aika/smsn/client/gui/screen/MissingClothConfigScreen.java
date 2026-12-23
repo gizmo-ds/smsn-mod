@@ -20,21 +20,29 @@ public final class MissingClothConfigScreen extends WarningScreen {
 
     @Override
     protected void addButtons(int y) {
-        this.addRenderableWidget(Button.builder(
-                        Component.translatable("gui.smsn.missing_cloth_config.curseforge_download"),
-                        openLink(CLOTH_CONFIG_CURSEFORGE))
-                .bounds(this.width / 2 - 148 - 2, y, 148, 20).build());
-        this.addRenderableWidget(Button.builder(
-                        Component.translatable("gui.smsn.missing_cloth_config.modrinth_download"),
-                        openLink(CLOTH_CONFIG_MODRINTH))
-                .bounds(this.width / 2 + 2, y, 148, 20).build());
-        this.addRenderableWidget(Button.builder(CommonComponents.GUI_BACK,
-                b -> show(this.parent)
-        ).bounds(this.width / 2 - 300 / 2, y + 24, 300, 20).build());
+        int left = this.width / 2 - 150;
+        addButton(left, y, 148, Component.translatable("gui.smsn.missing_cloth_config.curseforge_download"),
+                openLink(CLOTH_CONFIG_CURSEFORGE));
+        addButton(this.width / 2 + 2, y, 148, Component.translatable("gui.smsn.missing_cloth_config.modrinth_download"),
+                openLink(CLOTH_CONFIG_MODRINTH));
+        addButton(left, y + 24, 300, CommonComponents.GUI_BACK, b -> onClose());
+    }
+
+    private void addButton(int x, int y, int width, Component label, Button.OnPress onPress) {
+        //? if <1.20.1 {
+        /*this.addRenderableWidget(new Button(x, y, width, 20, label, onPress));
+        *///?} else {
+        this.addRenderableWidget(Button.builder(label, onPress).bounds(x, y, width, 20).build());
+        //?}
     }
 
     private Button.OnPress openLink(String link) {
-        //? if =1.20.1 {
+        //? if <1.20.1 {
+        /*return button -> show(new ConfirmLinkScreen(confirmed -> {
+            if (confirmed) net.minecraft.Util.getPlatform().openUri(link);
+            show(this);
+        }, link, true));
+        *///?} elif 1.20.1 {
         /*return ConfirmLinkScreen.confirmLink(link, this, true);
         *///?} else {
         return ConfirmLinkScreen.confirmLink(this, link, true);

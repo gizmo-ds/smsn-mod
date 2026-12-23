@@ -15,7 +15,7 @@ public class SMSNConfig extends ModConfig {
     public boolean irisUpdateCheck = false;
     public boolean ipnUpdateCheckAndUserTracking = false;
     public boolean mruApi = false;
-    public boolean xaeroMapVersionCheck = /*? if =1.20.1 {*//*false*//*?} else {*/true/*?}*/;
+    public boolean xaeroMapVersionCheck = /*? if <=1.20.1 {*//*false*//*?} else {*/true/*?}*/;
     public boolean xaeroMapPatreonCheck = false;
     public boolean kiwiTier = false;
     public boolean kubeJSUpdateCheck = false;
@@ -57,9 +57,11 @@ public class SMSNConfig extends ModConfig {
     /*public boolean illagerRevolutionPatreon = false;
     *///?}
 
+    //? if >=1.20.1 {
     @Category("qol")
     @Components.Switch(checked = "enabled", unchecked = "disabled")
     public boolean versionCheckWarn = true;
+    //?}
     @Category("qol")
     @RequiresRestart
     public QuarkCelebration quarkCelebration = QuarkCelebration.HideLGBTQIA;
@@ -82,7 +84,16 @@ public class SMSNConfig extends ModConfig {
         if (!CONFIG_FILE.exists() && OLD_CONFIG_FILE.exists())
             Files.move(OLD_CONFIG_FILE.toPath(), CONFIG_FILE.toPath());
         if (CONFIG_FILE.exists()) {
+            //? if 1.19.2 && forge {
+            /*var json = ModConfig.load(com.google.gson.JsonObject.class);
+            // The old switch enabled blocking, whereas the shared switch allows the request.
+            if (json != null && json.has("additionalStructuresSupporterCheck") && !json.has("XxRexRaptorxXModsSupporterCheck")) {
+                json.addProperty("XxRexRaptorxXModsSupporterCheck", !json.get("additionalStructuresSupporterCheck").getAsBoolean());
+            }
+            final var config = GSON.fromJson(json, SMSNConfig.class);
+            *///?} else {
             final var config = SMSNConfig.load(SMSNConfig.class);
+            //?}
             if (config != null) {
                 if (config.disabledPatches == null) config.disabledPatches = new HashSet<>();
                 config.migratePatch("nitrogen:user_request", "nitrogen_internals:user_request");

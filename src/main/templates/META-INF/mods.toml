@@ -1,7 +1,7 @@
 license = "generated at build time"
 
 modLoader = "javafml"
-loaderVersion = "[47,)"
+loaderVersion = "[${forge_min},)"
 
 [[mods]]
 modId = "generated-at-build-time"
@@ -13,7 +13,7 @@ description = "generated at build time"
 [[dependencies.generated-at-build-time]]
 modId = "forge"
 mandatory = true
-versionRange = "[47,)"
+versionRange = "[${forge_min},)"
 ordering = "NONE"
 side = "BOTH"
 

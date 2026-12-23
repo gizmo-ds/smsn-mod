@@ -18,13 +18,15 @@ dependencies {
 
     findProperty("deps.modmenu")?.let { version ->
         val modmenu = "com.terraformersmc:modmenu:$version"
-        modCompileOnly(modmenu)
-        modLocalRuntime(modmenu)
+        // Older Mod Menu releases pull a second, remapped Fabric Loader onto the classpath.
+        modCompileOnly(modmenu) { exclude(group = "net.fabricmc", module = "fabric-loader") }
+        modLocalRuntime(modmenu) { exclude(group = "net.fabricmc", module = "fabric-loader") }
     }
 
     findProperty("deps.cloth_config")?.let { version ->
         modApi("me.shedaniel.cloth:cloth-config-fabric:$version") {
             exclude(group = "net.fabricmc.fabric-api")
+            exclude(group = "net.fabricmc", module = "fabric-loader")
         }
     }
 }

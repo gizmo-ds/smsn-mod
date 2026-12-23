@@ -1,9 +1,11 @@
 package dev.aika.smsn;
 
 //? if fabric {
+//? if >=1.20.1 {
 import com.terraformersmc.modmenu.config.ModMenuConfig;
 import com.terraformersmc.modmenu.config.ModMenuConfigManager;
 import dev.aika.smsn.api.ModPlatform;
+//?}
 import net.fabricmc.loader.api.FabricLoader;
 //?} elif forge {
 /*import net.minecraftforge.fml.loading.FMLConfig;
@@ -27,6 +29,7 @@ public final class SMSNPlatform {
         *///?}
     }
 
+    //? if >=1.20.1 {
     public static boolean isModVersionCheckEnabled() {
         //? if fabric {
         return ModPlatform.isModLoaded("modmenu") && ModMenuConfig.UPDATE_CHECKER.getValue();
@@ -44,4 +47,5 @@ public final class SMSNPlatform {
         /*FMLConfig.updateConfig(FMLConfig.ConfigValue.VERSION_CHECK, enabled);
         *///?}
     }
+    //?}
 }

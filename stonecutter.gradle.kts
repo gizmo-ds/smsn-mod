@@ -36,6 +36,13 @@ stonecutter parameters {
     constants["cloth_config"] = properties.getOrNull("deps.cloth_config") != null
 
     replacements {
+        string(current.parsed < "1.19") {
+            replace("Component.translatable(", "new net.minecraft.network.chat.TranslatableComponent(")
+            replace("Component.literal(", "new net.minecraft.network.chat.TextComponent(")
+            replace("net.minecraftforge.client.ConfigScreenHandler", "net.minecraftforge.client.ConfigGuiHandler")
+            replace("ConfigScreenHandler.ConfigScreenFactory", "ConfigGuiHandler.ConfigGuiFactory")
+        }
+
         string(current.parsed >= "1.21.9") {
             replace("FMLEnvironment.dist", "FMLEnvironment.getDist()")
             replace("FMLLoader.getLoadingModList()", "FMLLoader.getCurrent().getLoadingModList()")

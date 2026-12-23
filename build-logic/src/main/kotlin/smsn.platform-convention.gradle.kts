@@ -24,7 +24,12 @@ val generateRules = tasks.register<GenerateRules>("generateRules") {
     resourceDirectory.set(layout.buildDirectory.dir("generated/smsn/rules/resources"))
 }
 
+// Older Mod Menu and Forge releases lack a writable update-check setting.
+val hasVersionWarning = sc(project).current.parsed >= "1.20.1"
 sourceSets.main {
+    if (!hasVersionWarning) {
+        java.exclude("**/VersionCheckWarningScreen.java", "**/SMSNClientEvents.java", "**/mixin/client/ScreenMixin.java")
+    }
     java.srcDir(generateRules.flatMap { it.javaDirectory })
     resources.srcDir(generateRules.flatMap { it.resourceDirectory })
 }
@@ -120,6 +125,11 @@ tasks {
             sc(project).properties.getOrNull("deps.neoforge_min")?.let { register("neoforge_min", it) }
             sc(project).properties.getOrNull("deps.modmenu")?.let { register("modmenu", it) }
             if (isFabric) register("fabric_api", "deps.fabric_api"())
+            if (isForge) {
+                register("forge_min", "deps.forge"().substringAfter('-').substringBefore('.'))
+                register("pack_format", "mod.pack_format"())
+                register("data_pack_format", "mod.data_pack_format"())
+            }
         }
 
         filesMatching(
@@ -128,8 +138,10 @@ tasks {
             expand(props) { escapeBackslash = true }
         }
 
+        inputs.property("hasVersionWarning", hasVersionWarning)
         filesMatching("*.mixins.json") {
             expand("java" to "JAVA_${requiredJava.majorVersion}")
+            if (!hasVersionWarning) filter { line -> line.replace("\"client.ScreenMixin\"", "") }
         }
     }
 
@@ -143,6 +155,10 @@ tasks {
     withType<JavaCompile> {
         options.encoding = "UTF-8"
         options.release.set(requiredJava.majorVersion.toInt())
+    }
+
+    named<JavaCompile>("compileJava") {
+        options.debugOptions.debugLevel = "lines,source"
     }
 
     val collectedLibs = rootProject.layout.buildDirectory.dir("libs/${"mod.version"()}")
