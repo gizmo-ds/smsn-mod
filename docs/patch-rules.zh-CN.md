@@ -52,7 +52,7 @@
 - **补丁 ID、`targets` 与 `variants`** — 需同时生效的操作用不同补丁 ID；仅类名不同时用 `targets`；互斥实现放在同一 ID 的 `variants` 下（参见 [FancyToasts](../src/main/rules/fancytoasts.yaml)）。匹配以类为单位：同一类命中多个方法或变体会报歧义，不同类可各自应用。
 - **`defaults`** — 在规则内共享 `target`/`targets`、`classMatch`、`match`、`when`、`at` 和 `action`。覆盖顺序：`defaults` → 补丁 → 变体。仅 `match` 按键合并，其余字段直接替换（`target` 与 `targets` 互斥替换）。参见 [Placebo](../src/main/rules/placebo.yaml)。
 - **匹配条件** — 用 `match.desc`、`match.contains`、`match.absent` 匹配方法；用 `classMatch.fields` 和 `classMatch.methods`（`name`，可选 `desc`、`static`）要求目标类声明指定成员（全部存在才匹配）。参见 [Aquamirae](../src/main/rules/aquamirae.yaml)。
-- **多个目标类** — 方法移到其他类后，原类可以保留。除非补丁可选，`verifyRules` 要求至少一个目标类匹配；同名方法签名不兼容或结构检查失败仍会报错。
+- **多个目标类** — 方法移到其他类后，原类可以保留。运行时如果某个目标类里没有对应的方法名，会直接跳过不报警告（非可选补丁会记一条 `DEBUG` 日志）。除非补丁可选，`verifyRules` 要求至少一个目标类匹配；同名方法签名不兼容或结构检查失败仍会报错。
 - **`optional: true`** — 仅在功能本身可能不存在时使用。允许缺少类或方法名，但同名方法签名不兼容或结构检查失败仍会报错。
 - **`modAliases`** — 同一模组的别名 ID。仅注册一次补丁，`disabledPatches` 始终使用规范 `modId`。
 - **`side`** — `side: "CLIENT"` 排除独立服务端。其余情况仅按结构匹配，不按模组版本选择补丁。

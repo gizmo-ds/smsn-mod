@@ -48,7 +48,12 @@ final class PatchEngine {
             Plan plan;
             try {
                 match = patch.select(target);
-                if (match == null && patch.optional() && !patch.hasTargetMethod(target)) continue;
+                if (match == null && patch.requirement() != Patch.Requirement.REQUIRED && !patch.hasTargetMethod(target)) {
+                    if (results != null && patch.requirement() == Patch.Requirement.CANDIDATE) {
+                        logMissingCandidate(patch, target.name);
+                    }
+                    continue;
+                }
                 selected.accept(patch, match);
                 if (match == null) continue;
                 plan = match.variant().action() == Variant.Action.SKIP_INVOKE
@@ -72,6 +77,13 @@ final class PatchEngine {
             plan.commit().run();
             if (results != null) results.put(plan.id(), PatchStatus.APPLIED);
         }
+    }
+
+    private static void logMissingCandidate(Patch patch, String target) {
+        var log = LoggerFactory.getLogger(PatchEngine.class);
+        if (!log.isDebugEnabled()) return;
+        log.debug("No target method for {} in candidate {}: expected {}", patch.id(), target,
+                patch.variants().stream().map(Variant::method).distinct().toList());
     }
 
     private static Plan earlyReturn(ClassNode target, String id, Patch.Match match) {

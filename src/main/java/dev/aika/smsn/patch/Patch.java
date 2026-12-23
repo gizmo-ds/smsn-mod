@@ -7,14 +7,23 @@ import org.objectweb.asm.tree.MethodNode;
 import java.util.List;
 
 /** One logical patch, restricted to the variants eligible for this target class. */
-record Patch(String id, List<Variant> variants, boolean optional) {
+record Patch(String id, List<Variant> variants, Requirement requirement) {
+    enum Requirement {
+        REQUIRED, CANDIDATE, OPTIONAL;
+
+        static Requirement forTargets(boolean optional, int count) {
+            if (optional) return OPTIONAL;
+            return count > 1 ? CANDIDATE : REQUIRED;
+        }
+    }
+
     Patch(String id, List<Variant> variants) {
-        this(id, variants, false);
+        this(id, variants, Requirement.REQUIRED);
     }
 
     record Match(Variant variant, MethodNode method, MethodInsnNode call) {}
 
-    // Optionality covers absence only, independent of class, signature and instruction constraints.
+    // A missing name is distinct from a failed class, signature or instruction constraint.
     boolean hasTargetMethod(ClassNode target) {
         for (Variant variant : variants) {
             for (MethodNode method : target.methods) {

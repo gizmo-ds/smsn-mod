@@ -52,9 +52,18 @@ class PatchEngineTest {
 
     @Test
     void obsoleteOptionalMethodIsNotReportedAsAppliedWithItsSibling() throws IOException {
-        var old = new Patch("old", patch("removedMethod", "()I", "1").variants(), true);
+        var old = new Patch("old", patch("removedMethod", "()I", "1").variants(), Patch.Requirement.OPTIONAL);
         var results = PatchEngine.apply(readTarget(0), List.of(old, numberPatch("current", "1")));
         assertEquals(Map.of("old", PatchStatus.UNMATCHED, "current", PatchStatus.APPLIED), results);
+    }
+
+    @Test
+    void renamedMethodLeavesCandidateUnmatchedWithoutBlockingAnotherTarget() throws IOException {
+        var requirement = Patch.Requirement.forTargets(false, 2);
+        var candidate = new Patch("moved", patch("removedMethod", "()I", "1").variants(), requirement);
+        assertEquals(PatchStatus.UNMATCHED, PatchEngine.apply(readTarget(0), List.of(candidate)).get("moved"));
+        var current = new Patch("moved", patch("number", "()I", "1").variants(), requirement);
+        assertEquals(PatchStatus.APPLIED, PatchEngine.apply(readTarget(0), List.of(current)).get("moved"));
     }
 
     @Test

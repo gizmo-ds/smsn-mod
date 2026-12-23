@@ -57,10 +57,10 @@ public final class RuleTool {
             }
             if (!optional && !grouped.isEmpty()) required.add(id);
             // A method can move while its old class survives. Require the ID across the JAR, not on every class.
-            boolean optionalOnTarget = optional || grouped.size() > 1;
+            var requirement = Patch.Requirement.forTargets(optional, grouped.size());
             grouped.forEach((target, choices) -> byTarget
                     .computeIfAbsent(target, key -> new ArrayList<>())
-                    .add(new Patch(id, choices, optionalOnTarget)));
+                    .add(new Patch(id, choices, requirement)));
         }
         if (!verify) {
             System.out.printf("%s: validated %d patches (%d variants)%n", platform, index.size(), count);

@@ -78,10 +78,10 @@ public final class PatchRegistry {
             if (loaded == null) inactive.put(id, PatchStatus.NOT_LOADED);
             else if (!active) inactive.put(id, PatchStatus.DISABLED);
             else if (byTarget.isEmpty()) inactive.put(id, PatchStatus.SKIPPED);
-            boolean optionalOnTarget = optional || byTarget.size() > 1;
+            var requirement = Patch.Requirement.forTargets(optional, byTarget.size());
             byTarget.forEach((stub, variants) -> activeMixins
                     .computeIfAbsent(stub, key -> new ArrayList<>(1))
-                    .add(new Patch(id, variants, optionalOnTarget)));
+                    .add(new Patch(id, variants, requirement)));
         }
     }
 

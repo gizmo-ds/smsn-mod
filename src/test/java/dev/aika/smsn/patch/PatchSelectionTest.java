@@ -6,6 +6,7 @@ import java.io.IOException;
 import java.util.ArrayList;
 import java.util.List;
 
+import static dev.aika.smsn.patch.Patch.Requirement.*;
 import static dev.aika.smsn.patch.PatchTestSupport.*;
 import static org.junit.jupiter.api.Assertions.*;
 
@@ -35,11 +36,11 @@ class PatchSelectionTest {
                                "methods":[{"name":"run"},{"name":"number","desc":"(I)I","static":false}]},
                  "match":{"method":"init"},"at":%s,"action":"RETURN_VOID"}
                 """.formatted(START));
-        assertEquals(List.of("setup"), runWorker("init", new Patch(rule.id(), rule.variants(), true)));
+        assertEquals(List.of("setup"), runWorker("init", new Patch(rule.id(), rule.variants(), OPTIONAL)));
     }
 
     @Test
-    void onlyAnAbsentOptionalMethodIsSilentlySkipped() throws IOException {
+    void verificationAllowsMissingNamesButNotIncompatibleCandidates() throws IOException {
         var missing = patch("missing", "()V", null);
         var incompatible = variants("incompatible", """
                 {"match":{"method":"missing"},"action":"RETURN_VOID"},
@@ -50,17 +51,19 @@ class PatchSelectionTest {
                 """);
         List<String> mismatches = new ArrayList<>();
         PatchEngine.applyChecked(readTarget(0), List.of(missing,
-                new Patch("absent", missing.variants(), true),
-                new Patch("signature", incompatible.variants(), true),
-                new Patch("class", wrongClass.variants(), true)), (patch, match) -> {
+                new Patch("absent", missing.variants(), OPTIONAL),
+                new Patch("candidate", missing.variants(), CANDIDATE),
+                new Patch("candidateSignature", incompatible.variants(), CANDIDATE),
+                new Patch("signature", incompatible.variants(), OPTIONAL),
+                new Patch("class", wrongClass.variants(), OPTIONAL)), (patch, match) -> {
             if (match == null) mismatches.add(patch.id());
         });
-        assertEquals(List.of("missing", "signature", "class"), mismatches);
+        assertEquals(List.of("missing", "candidateSignature", "signature", "class"), mismatches);
     }
 
     @Test
     void optionalDoesNotPermitAmbiguousOverloads() throws IOException {
-        var optional = new Patch("ambiguous", patch("number", null, "0").variants(), true);
+        var optional = new Patch("ambiguous", patch("number", null, "0").variants(), OPTIONAL);
         var target = readTarget(0);
         var failure = assertThrows(IllegalArgumentException.class,
                 () -> PatchEngine.applyChecked(target, List.of(optional),
