@@ -36,6 +36,7 @@
 ### 修复
 
 - Nitrogen 以 `nitrogen_internals` 注册时补丁不生效。
+- Voidscape：阻止在线检查后查询捐赠者不再触发空指针。
 - Tram Additions 关闭语音合成后不再向语音服务发送播报文本。
 - 关闭 Tram Additions 语音合成不再中断列车处理。
 - 游戏中切换语音合成选项后，Tram Additions 仍能在关服时保存数据。

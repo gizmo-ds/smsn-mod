@@ -17,6 +17,7 @@ import java.net.URI;
 import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.concurrent.CompletableFuture;
 
 import static dev.aika.smsn.patch.PatchTestSupport.*;
 import static org.junit.jupiter.api.Assertions.*;
@@ -73,6 +74,42 @@ class RuleBehaviorTest {
                 return defineClass(fixture.getName(), bytes, 0, bytes.length);
             }
         }.define();
+    }
+
+    public static class Donors {
+        public CompletableFuture<List<String>> donators;
+
+        public void start() {
+            donators = CompletableFuture.completedFuture(List.of("online"));
+        }
+
+        public boolean isDonator(String id) {
+            return donators.join().contains(id);
+        }
+    }
+
+    public static class LegacyDonors {
+        public static List<String> donators = new ArrayList<>();
+
+        public static void start() {
+            donators.add("online");
+        }
+    }
+
+    @Test
+    void voidscapePreservesBothDonorLayouts() throws Exception {
+        var patch = rule("voidscape:donator", "tamaized.voidscape.network.DonatorHandler");
+        var legacy = apply(LegacyDonors.class, patch);
+        var type = apply(Donors.class, patch);
+        for (boolean enabled : new boolean[]{false, true}) {
+            SMSN.CONFIG.voidscapeDonator = enabled;
+            legacy.getMethod("start").invoke(null);
+            assertEquals(enabled ? List.of("online") : List.of(), legacy.getField("donators").get(null));
+            var obj = type.getConstructor().newInstance();
+            type.getMethod("start").invoke(obj);
+            assertTrue(((CompletableFuture<?>) type.getField("donators").get(obj)).isDone());
+            assertEquals(enabled, type.getMethod("isDonator", String.class).invoke(obj, "online"));
+        }
     }
 
     // Use one class so that the transformed tick receives the actual transformed client.

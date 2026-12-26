@@ -36,6 +36,7 @@ Combines 1.20.1 (Fabric/Forge) and 1.21.1 (Fabric/NeoForge) releases from 1.2.7 
 ### Fixed
 
 - Nitrogen patch not applying when registered as `nitrogen_internals`.
+- Voidscape: Keep donor lookups safe when online checks are blocked.
 - Tram Additions no longer sends announcement text to the speech service when text-to-speech is disabled.
 - Disabling text-to-speech in Tram Additions no longer interrupts train processing.
 - Tram Additions now saves its data on shutdown even if the text-to-speech setting changed during play.
