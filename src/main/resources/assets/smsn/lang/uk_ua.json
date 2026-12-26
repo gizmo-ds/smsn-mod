@@ -23,6 +23,8 @@
   "config.smsn.patches.status.disabled.detail": "Вимкнено під час запуску.",
   "config.smsn.patches.status.not_loaded": "Не завантажено",
   "config.smsn.patches.status.not_loaded.detail": "Цільовий мод не завантажено.",
+  "config.smsn.patches.status.not_applicable": "Не застосовується",
+  "config.smsn.patches.status.not_applicable.detail": "У цій версії немає цільового класу або методу для необов’язкового патча.",
   "config.smsn.patches.status.missing_target": "Немає класу",
   "config.smsn.patches.status.missing_target.detail": "Цільовий клас не знайдено.",
   "config.smsn.patches.status.unmatched": "Немає збігу",

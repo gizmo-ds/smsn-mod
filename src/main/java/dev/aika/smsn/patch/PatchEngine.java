@@ -49,8 +49,9 @@ final class PatchEngine {
             try {
                 match = patch.select(target);
                 if (match == null && patch.requirement() != Patch.Requirement.REQUIRED && !patch.hasTargetMethod(target)) {
-                    if (results != null && patch.requirement() == Patch.Requirement.CANDIDATE) {
-                        logMissingCandidate(patch, target.name);
+                    if (results != null) {
+                        if (patch.requirement() == Patch.Requirement.CANDIDATE) logMissingCandidate(patch, target.name);
+                        else results.put(patch.id(), PatchStatus.NOT_APPLICABLE);
                     }
                     continue;
                 }

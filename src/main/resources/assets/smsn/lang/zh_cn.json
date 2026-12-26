@@ -72,6 +72,8 @@
   "config.smsn.patches.status.disabled.detail": "本次启动时该补丁已禁用。",
   "config.smsn.patches.status.not_loaded": "未加载",
   "config.smsn.patches.status.not_loaded.detail": "目标模组未加载。",
+  "config.smsn.patches.status.not_applicable": "不适用",
+  "config.smsn.patches.status.not_applicable.detail": "当前版本没有此可选补丁的目标类或方法。",
   "config.smsn.patches.status.missing_target": "目标缺失",
   "config.smsn.patches.status.missing_target.detail": "未找到目标类，可能适用于其他版本。",
   "config.smsn.patches.status.unmatched": "未匹配",

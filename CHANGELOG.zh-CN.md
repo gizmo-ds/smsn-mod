@@ -16,6 +16,7 @@
 - `disabledMixins` 中有需要手动迁移的条目时，SMSN 会在启动时记录警告，并在进入主菜单前显示迁移提醒。
 - “高级 · 补丁”页区分本次启动已应用的补丁和下次启动将启用的补丁。
 - “高级 · 补丁”页用金色 `[Mixin]` 标签区分手写 Mixin 和规则补丁。
+- “高级 · 补丁”页将当前版本无需应用的可选补丁标为“不适用”，并从应用统计中排除。
 - YAML 补丁规则系统，附带 [JSON Schema](src/main/rules/schema.json) 与 Gradle 任务（`inspectMod`、`validateRules`、`verifyRules`）。
 
 ### 变更

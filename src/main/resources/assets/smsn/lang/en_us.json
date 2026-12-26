@@ -72,6 +72,8 @@
   "config.smsn.patches.status.disabled.detail": "Disabled at launch.",
   "config.smsn.patches.status.not_loaded": "Not loaded",
   "config.smsn.patches.status.not_loaded.detail": "The target mod is not loaded.",
+  "config.smsn.patches.status.not_applicable": "Not applicable",
+  "config.smsn.patches.status.not_applicable.detail": "This version lacks the optional target class or method.",
   "config.smsn.patches.status.missing_target": "No target",
   "config.smsn.patches.status.missing_target.detail": "Target class not found in this version.",
   "config.smsn.patches.status.unmatched": "No match",

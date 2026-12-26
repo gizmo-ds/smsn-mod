@@ -16,6 +16,7 @@ Combines 1.20.1 (Fabric/Forge) and 1.21.1 (Fabric/NeoForge) releases from 1.2.7 
 - When `disabledMixins` contains entries that need manual migration, SMSN logs a warning and shows a warning screen at startup.
 - **Advanced · Patches** distinguishes patches applied in the current session from those enabled for the next launch.
 - **Advanced · Patches** marks handwritten Mixins with a gold `[Mixin]` label.
+- **Advanced · Patches** shows unavailable optional patches as **Not applicable** and excludes them from the applied count.
 - YAML patch rules with [JSON Schema](src/main/rules/schema.json) and Gradle tasks (`inspectMod`, `validateRules`, `verifyRules`).
 
 ### Changed

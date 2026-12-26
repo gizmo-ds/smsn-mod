@@ -19,7 +19,7 @@ Input JARs are read as data only and never added to any classpath.
 | --- | --- | --- |
 | `inspectMod` | Scan one JAR and write `report.txt` + `<modId>.yaml` draft to `build/reports/smsn/inspectMod/<modId>/` | `-PmodJar=<jar>`, `-PtargetClass=<fqcn>`, `-Pmethod=<name>`, `-PmodId=<id>` |
 | `validateRules` | Check rule structure, sources, merged variants, config fields, predicates, and return types in code, not via JSON Schema | `-Pplatform=<target>`, `-PrulesDir=<dir>` |
-| `verifyRules` | Apply rules in memory to a JAR and verify bytecode/data flow with ASM | `-PmodJar=<jar>`, `-Pplatform=<target>`, `-Pside=CLIENT\|SERVER`, `-PrulesDir=<dir>`, `-PmodId=<id>`, `-PstrictSource=true` |
+| `verifyRules` | Apply rules in memory to a JAR and use ASM to check bytecode and data flow only in rewritten classes | `-PmodJar=<jar>`, `-Pplatform=<target>`, `-Pside=CLIENT\|SERVER`, `-PrulesDir=<dir>`, `-PmodId=<id>`, `-PstrictSource=true` |
 | `generateModDocs` | Regenerate [mods.md](mods.md) and [mods.zh-CN.md](mods.zh-CN.md) | — |
 | `validateModDocs` | Check [mods.yaml](mods.yaml) and verify generated mod lists are up to date | — |
 
@@ -58,7 +58,7 @@ Input JARs are read as data only and never added to any classpath.
 - **`side`** — Use `side: "CLIENT"` to skip dedicated servers. Otherwise match by structure only; mod versions are never used to select patches.
 - **Types after merging** — `RETURN_VALUE` requires `match.desc` or `match.returns` specifying a non-void return type. `when.testArgument` requires `HEAD` and a full `match.desc`; its zero-based index must select a `String` parameter.
 - **`at.catch`** — For `INVOKE`, omit `catch` only for unprotected calls. If specified, at least one handler must cover the call and every covering handler must match the declared type exactly. Catch-all handlers and `java/lang/Throwable` are never allowed.
-- **Error handling** — At runtime, incompatible or conflicting patches on the same method are skipped with a warning (other methods still apply). `verifyRules` fails before rewriting on missing required patches, ambiguity, unsafe rewrites, invalid bytecode, or zero matches.
+- **Error handling** — At runtime, incompatible or conflicting patches on the same method are skipped with a warning (other methods still apply). `verifyRules` fails on missing required patches, ambiguity, unsafe rewrites, invalid bytecode in rewritten classes, or zero matches.
 
 ## Actions
 

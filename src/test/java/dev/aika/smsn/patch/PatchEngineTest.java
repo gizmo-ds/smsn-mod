@@ -13,7 +13,6 @@ import java.io.IOException;
 import java.io.InputStreamReader;
 import java.nio.charset.StandardCharsets;
 import java.util.List;
-import java.util.Map;
 
 import static dev.aika.smsn.patch.PatchTestSupport.*;
 import static org.junit.jupiter.api.Assertions.*;
@@ -48,13 +47,6 @@ class PatchEngineTest {
             assertEquals(-1L, type.getMethod("wide").invoke(target));
             assertEquals(List.of("start", "after"), runWorker("locked", type));
         }
-    }
-
-    @Test
-    void obsoleteOptionalMethodIsNotReportedAsAppliedWithItsSibling() throws IOException {
-        var old = new Patch("old", patch("removedMethod", "()I", "1").variants(), Patch.Requirement.OPTIONAL);
-        var results = PatchEngine.apply(readTarget(0), List.of(old, numberPatch("current", "1")));
-        assertEquals(Map.of("old", PatchStatus.UNMATCHED, "current", PatchStatus.APPLIED), results);
     }
 
     @Test

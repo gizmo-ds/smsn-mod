@@ -27,6 +27,7 @@ public final class PatchRegistry {
     // Target classes may load on other threads after the settings screen has opened.
     private final Map<String, Map<String, PatchStatus>> results = new ConcurrentHashMap<>();
     private final Map<String, PatchStatus> inactive = new HashMap<>();
+    private final Set<String> optionalIds = new HashSet<>();
     private final Map<String, Map<String, String>> targetsById = new HashMap<>();
 
     PatchRegistry() {
@@ -81,7 +82,8 @@ public final class PatchRegistry {
             }
             if (loaded == null) inactive.put(id, PatchStatus.NOT_LOADED);
             else if (!active) inactive.put(id, PatchStatus.DISABLED);
-            else if (byTarget.isEmpty()) inactive.put(id, PatchStatus.SKIPPED);
+            else if (byTarget.isEmpty()) inactive.put(id, optional ? PatchStatus.NOT_APPLICABLE : PatchStatus.SKIPPED);
+            else if (optional) optionalIds.add(id);
             var requirement = Patch.Requirement.forTargets(optional, byTarget.size());
             byTarget.forEach((stub, variants) -> activeMixins
                     .computeIfAbsent(stub, key -> new ArrayList<>(1))
@@ -164,14 +166,15 @@ public final class PatchRegistry {
         if (filtered != null) return filtered;
         var targets = targetsById.get(id);
         if (targets == null) return PatchStatus.PENDING;
-        return statusForTargets(id, targets, results);
+        return statusForTargets(id, targets, results, optionalIds.contains(id));
     }
 
     static PatchStatus statusForTargets(String id, Map<String, String> targets,
-                                        Map<String, Map<String, PatchStatus>> results) {
-        // APPLIED > SKIPPED > PENDING > UNMATCHED > MISSING_TARGET.
+                                        Map<String, Map<String, PatchStatus>> results, boolean optional) {
+        // APPLIED > SKIPPED > PENDING > UNMATCHED > absent class or optional method.
         // Probe resource visibility only; opening the menu must not trigger a transformation.
-        PatchStatus status = PatchStatus.MISSING_TARGET;
+        PatchStatus absent = optional ? PatchStatus.NOT_APPLICABLE : PatchStatus.MISSING_TARGET;
+        PatchStatus status = absent;
         for (var candidate : targets.entrySet()) {
             var outcomes = results.get(candidate.getKey());
             if (outcomes == null) {
@@ -182,7 +185,7 @@ public final class PatchRegistry {
             }
             var outcome = outcomes.get(id);
             if (outcome == PatchStatus.APPLIED) return outcome;
-            if (outcome == PatchStatus.SKIPPED || status == PatchStatus.MISSING_TARGET) status = outcome;
+            if (outcome == PatchStatus.SKIPPED || status == absent) status = outcome;
         }
         return status;
     }

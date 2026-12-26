@@ -28,6 +28,7 @@ final class ConfigPatchList {
             if (mod.loaded()) title.append(Component.translatable("config.smsn.patches.modLoaded"));
             var toggles = new ArrayList<AbstractConfigListEntry>();
             int appliedCount = 0;
+            int applicableCount = 0;
             boolean skipped = false;
             for (String id : patches.get(mod.id())) {
                 int separator = id.indexOf(':');
@@ -35,9 +36,10 @@ final class ConfigPatchList {
                 var color = switch (state) {
                     case APPLIED -> ChatFormatting.GREEN;
                     case PENDING -> ChatFormatting.YELLOW;
-                    case NOT_LOADED, DISABLED -> ChatFormatting.GRAY;
+                    case NOT_LOADED, DISABLED, NOT_APPLICABLE -> ChatFormatting.GRAY;
                     case MISSING_TARGET, UNMATCHED, SKIPPED -> ChatFormatting.RED;
                 };
+                if (state != PatchStatus.NOT_APPLICABLE) applicableCount++;
                 if (state == PatchStatus.APPLIED) appliedCount++;
                 if (color == ChatFormatting.RED) skipped = true;
                 String key = "config.smsn.patches.status." + state.name().toLowerCase(Locale.ROOT);
@@ -58,9 +60,9 @@ final class ConfigPatchList {
                 toggle.appendSearchTags(List.of(id, mod.id(), mod.name()));
                 toggles.add(toggle);
             }
-            if (mod.loaded()) {
-                title.append("  ").append(Component.translatable("config.smsn.patches.appliedCount", appliedCount, toggles.size())
-                        .withStyle(skipped ? ChatFormatting.RED : appliedCount == toggles.size()
+            if (mod.loaded() && applicableCount > 0) {
+                title.append("  ").append(Component.translatable("config.smsn.patches.appliedCount", appliedCount, applicableCount)
+                        .withStyle(skipped ? ChatFormatting.RED : appliedCount == applicableCount
                                 ? ChatFormatting.GREEN : ChatFormatting.GRAY));
             }
             var group = new PatchGroup(title, toggles);

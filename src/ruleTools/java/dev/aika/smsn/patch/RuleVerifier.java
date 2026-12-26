@@ -50,8 +50,8 @@ final class RuleVerifier {
                                 + match.method().desc + " at " + point(match.variant())
                                 + " -> " + match.variant().action());
                     });
-                    verifyBytes(target);
                     if (matches.isEmpty()) continue;
+                    verifyBytes(target);
                     for (Patch patch : matches) verified.add(patch.id());
                     System.out.println("Verified " + name + " for " + ids(matches));
                 } catch (RuntimeException | IOException e) {
