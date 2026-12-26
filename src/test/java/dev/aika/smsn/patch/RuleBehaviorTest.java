@@ -17,6 +17,7 @@ import java.net.URI;
 import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
 import java.util.concurrent.CompletableFuture;
 
 import static dev.aika.smsn.patch.PatchTestSupport.*;
@@ -110,6 +111,28 @@ class RuleBehaviorTest {
             assertTrue(((CompletableFuture<?>) type.getField("donators").get(obj)).isDone());
             assertEquals(enabled, type.getMethod("isDonator", String.class).invoke(obj, "online"));
         }
+    }
+
+    public static class Supporters {
+        public Map<String, String> patrons;
+
+        public Map<String, String> query() {
+            throw new AssertionError("Unexpected request");
+        }
+
+        public void refresh() {
+            patrons.put("tier", "new");
+        }
+    }
+
+    @Test
+    void exposureRefreshCanWriteThroughTheCachedMap() throws Exception {
+        var type = apply(Supporters.class, rule("exposure:patreon", "io.github.mortuusars.exposure.util.supporter.Patreon"));
+        var obj = type.getConstructor().newInstance();
+        var result = type.getMethod("query").invoke(obj);
+        assertEquals(Map.of(), result);
+        type.getMethod("refresh").invoke(obj);
+        assertEquals(Map.of("tier", "new"), result);
     }
 
     // Use one class so that the transformed tick receives the actual transformed client.

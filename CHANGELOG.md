@@ -40,6 +40,7 @@ Combines 1.20.1 (Fabric/Forge) and 1.21.1 (Fabric/NeoForge) releases from 1.2.7 
 - Tram Additions no longer sends announcement text to the speech service when text-to-speech is disabled.
 - Disabling text-to-speech in Tram Additions no longer interrupts train processing.
 - Tram Additions now saves its data on shutdown even if the text-to-speech setting changed during play.
+- Exposure can refresh its supporter list after online checks were blocked.
 - Invalid Quark celebration settings now fall back to the default.
 - Unreadable configuration files are preserved when the game starts with default settings.
 
