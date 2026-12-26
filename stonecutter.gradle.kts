@@ -55,6 +55,10 @@ stonecutter parameters {
         string(current.parsed >= "26.2") {
             replace("Minecraft.getInstance().setScreen(", "Minecraft.getInstance().gui.setScreen(")
         }
+
+        string(current.parsed >= "26.4") {
+            replace("this.addRenderableOnly(", "this.addRenderableWidget(")
+        }
     }
 }
 

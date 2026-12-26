@@ -9,7 +9,7 @@ Combines 1.20.1 (Fabric/Forge) and 1.21.1 (Fabric/NeoForge) releases from 1.2.7 
 
 ### Added
 
-- Experimental builds for Minecraft 1.21.11, 26.1.2, and 26.2 (Fabric/NeoForge).
+- Support for Minecraft 1.21.11, 26.1–26.1.2, 26.2, 26.3, and 26.4 on Fabric and NeoForge.
 - KubeJS startup update checks are blocked by default.
 - Mortaar (bundled with Chalk 2.0.x) supporter checks are blocked by default ([#21](https://github.com/gizmo-ds/smsn-mod/issues/21)).
 - Expand **Unloaded Mods** to configure mods before installing them.

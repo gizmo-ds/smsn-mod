@@ -9,7 +9,7 @@
 
 ### 新增
 
-- Minecraft 1.21.11、26.1.2 和 26.2 实验性构建（Fabric/NeoForge）。
+- 新增对 Minecraft 1.21.11、26.1–26.1.2、26.2、26.3 和 26.4 的支持（Fabric/NeoForge）。
 - 默认阻止 KubeJS 启动时的自动更新检查。
 - 默认阻止粉笔（Chalk）2.0.x 内嵌的 Mortaar 下载赞助者名单（[#21](https://github.com/gizmo-ds/smsn-mod/issues/21)）。
 - 展开“未加载模组”即可提前配置未安装的模组。

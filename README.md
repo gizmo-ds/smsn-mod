@@ -6,6 +6,8 @@
 [![CurseForge Downloads](https://img.shields.io/curseforge/dt/1129397?logo=curseforge&label=CurseForge)](https://www.curseforge.com/minecraft/mc-mods/smsn)
 ![GitHub License](https://img.shields.io/github/license/gizmo-ds/smsn-mod?style=flat&label=License)
 
+[![Supported Minecraft versions](https://img.shields.io/badge/Minecraft-1.18.2_|_1.19.2_|_1.20.1_|_1.21.1_|_1.21.6–1.21.8_|_1.21.11_|_26.1.2_|_26.2–26.4-43853d)](docs/building.md#targets)
+
 Blocks unnecessary network requests from Minecraft mods to reduce startup delays, stuttering, and crashes caused by network timeouts.
 
 [Supported mods](docs/mods.md)  

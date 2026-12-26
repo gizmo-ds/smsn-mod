@@ -14,9 +14,8 @@ Configure version and loader dependencies in [stonecutter.properties.yaml](../st
 | Minecraft | Loaders | Java |
 | --- | --- | --- |
 | 1.18.2, 1.19.2, 1.20.1 | Fabric, Forge | 17 |
-| 1.21.1, 1.21.6–1.21.8 | Fabric, NeoForge | 21 |
-| 1.21.11 | Fabric, NeoForge (experimental) | 21 |
-| 26.1.2, 26.2 | Fabric, NeoForge (experimental) | 25 |
+| 1.21.1, 1.21.6–1.21.8, 1.21.11 | Fabric, NeoForge | 21 |
+| 26.1.2, 26.2, 26.3, 26.4 | Fabric, NeoForge | 25 |
 
 All targets bundle the same YAML patch rules; Mixin-based integrations depend on version and loader.
 

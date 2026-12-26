@@ -14,9 +14,8 @@
 | Minecraft | 加载器 | Java |
 | --- | --- | --- |
 | 1.18.2, 1.19.2, 1.20.1 | Fabric, Forge | 17 |
-| 1.21.1, 1.21.6–1.21.8 | Fabric, NeoForge | 21 |
-| 1.21.11 | Fabric, NeoForge（实验性） | 21 |
-| 26.1.2, 26.2 | Fabric, NeoForge（实验性） | 25 |
+| 1.21.1, 1.21.6–1.21.8, 1.21.11 | Fabric, NeoForge | 21 |
+| 26.1.2, 26.2, 26.3, 26.4 | Fabric, NeoForge | 25 |
 
 所有目标共用同一套 YAML 补丁规则；基于 Mixin 的适配随版本和加载器而定。
 

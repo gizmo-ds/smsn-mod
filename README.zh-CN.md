@@ -6,6 +6,8 @@
 [![CurseForge Downloads](https://img.shields.io/curseforge/dt/1129397?logo=curseforge&label=CurseForge)](https://www.curseforge.com/minecraft/mc-mods/smsn)
 ![GitHub License](https://img.shields.io/github/license/gizmo-ds/smsn-mod?style=flat&label=License)
 
+[![支持的 Minecraft 版本](https://img.shields.io/badge/Minecraft-1.18.2_|_1.19.2_|_1.20.1_|_1.21.1_|_1.21.6–1.21.8_|_1.21.11_|_26.1.2_|_26.2–26.4-43853d)](docs/building.zh-CN.md#构建目标)
+
 拦截 Minecraft 模组的非必要联网请求，减少因网络超时引起的启动缓慢、卡顿或崩溃。
 
 [支持的模组](docs/mods.zh-CN.md)  

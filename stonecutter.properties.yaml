@@ -53,6 +53,14 @@ loomx.loom_version: "1.19.7"
   mod.mc_releases: [ "26.2" ]
   deps.cloth_config: "26.2.171"
   deps.cloth_config_min: "26.2.155"
+"26.3":
+  mod.mc_releases: [ "26.3" ]
+  deps.cloth_config: "26.3.172"
+  deps.cloth_config_min: "26.3.156"
+"26.4":
+  mod.mc_releases: [ "26.4" ]
+  deps.cloth_config: "26.4.173"
+  deps.cloth_config_min: "26.4.162"
 
 fabric:
   "1.18.2":
@@ -99,6 +107,17 @@ fabric:
     deps:
       fabric_api: "0.161.2+26.2"
       modmenu: "20.0.5"
+  "26.3":
+    mod.mc_compat: "~26.3-"
+    deps:
+      fabric_api: "0.170.0+26.3"
+      modmenu: "21.0.3"
+  "26.4":
+    mod.mc_compat: "~26.4-"
+    deps:
+      fabric_loader: "0.20.1"
+      fabric_api: "0.169.4+26.4"
+      modmenu: "22.0.0-rc.3"
 
 forge:
   "1.18.2":
@@ -151,3 +170,13 @@ neoforge:
     deps:
       neoforge: "26.2.0.93"
       neoforge_min: "26.2.0.0-beta"
+  "26.3":
+    mod.mc_compat: "[26.3, 26.4)"
+    deps:
+      neoforge: "26.3.0.119"
+      neoforge_min: "26.3.0.0-beta"
+  "26.4":
+    mod.mc_compat: "[26.4, 26.5)"
+    deps:
+      neoforge: "26.4.0.34-beta"
+      neoforge_min: "26.4.0.0-beta"

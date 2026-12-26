@@ -36,6 +36,8 @@ public final class MissingClothConfigScreen extends WarningScreen {
         }, link, true));
         *///?} elif 1.20.1 {
         /*return ConfirmLinkScreen.confirmLink(link, this, true);
+        *///?} elif >=26.3 {
+        /*return ConfirmLinkScreen.confirmLink(this, java.net.URI.create(link), true);
         *///?} else {
         return ConfirmLinkScreen.confirmLink(this, link, true);
         //?}
