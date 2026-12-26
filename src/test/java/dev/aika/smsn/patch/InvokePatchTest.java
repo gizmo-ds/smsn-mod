@@ -76,6 +76,20 @@ class InvokePatchTest {
     }
 
     @Test
+    void declaredCatchMustCoverTheInvocation() throws Exception {
+        var patch = variants("uncaught", """
+                {"match":{"method":"init"},"action":"RETURN_VOID",
+                 "at":{"type":"INVOKE","owner":"java/lang/Thread","name":"start","desc":"()V",
+                       "catch":"java/lang/Exception"}}
+                """);
+        var target = readTarget(ClassReader.EXPAND_FRAMES);
+        var failure = assertThrows(IllegalArgumentException.class, () ->
+                PatchEngine.applyChecked(target, List.of(patch), (selected, match) -> fail("Unexpected selection")));
+        assertTrue(failure.getMessage().contains("java/lang/Exception"));
+        assertEquals(List.of("setup", "start", "after"), runWorker("init", patch));
+    }
+
+    @Test
     void catchPermissionCannotBypassCleanup() throws Exception {
         assertEquals(List.of("setup", "argument", "cleanup"),
                 invokeProtected(0, "nested", "java/lang/IllegalArgumentException"));

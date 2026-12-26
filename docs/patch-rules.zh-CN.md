@@ -57,6 +57,7 @@
 - **`modAliases`** — 同一模组的别名 ID。仅注册一次补丁，`disabledPatches` 始终使用规范 `modId`。
 - **`side`** — `side: "CLIENT"` 排除独立服务端。其余情况仅按结构匹配，不按模组版本选择补丁。
 - **合并后的类型约束** — `RETURN_VALUE` 须通过 `match.desc` 或 `match.returns` 指定非 `void` 返回类型。`when.testArgument` 仅适用于 `HEAD`，须提供完整的 `match.desc`，且从 0 开始的参数索引必须指向 `String` 参数。
+- **`at.catch`** — `INVOKE` 仅在调用不受异常处理器保护时省略 `catch`。显式声明时，须有至少一个处理器覆盖调用点，且所有覆盖该点的处理器都须与声明类型完全一致。不允许捕获全部异常的处理器或 `java/lang/Throwable`。
 - **异常处理** — 运行时补丁不兼容或同一方法存在多个冲突补丁，会记录警告并跳过该方法（不影响其他方法）；`verifyRules` 遇到缺失必需补丁、歧义、不安全改写、无效字节码或零匹配时会直接失败。
 
 ## 动作说明

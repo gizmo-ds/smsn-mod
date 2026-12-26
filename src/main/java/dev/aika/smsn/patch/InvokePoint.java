@@ -54,12 +54,17 @@ record InvokePoint(String owner, String name, String desc, String catchType) {
         if (monitor) throw new IllegalArgumentException("Explicit monitor in method");
         // Every enclosing handler must match. Finally and resource cleanup can use catch-all or Throwable.
         int index = method.instructions.indexOf(found);
+        boolean caught = false;
         for (var block : method.tryCatchBlocks) {
             if (method.instructions.indexOf(block.start) > index
                     || index >= method.instructions.indexOf(block.end)) continue;
             if (block.type == null || block.type.equals("java/lang/Throwable") || !block.type.equals(catchType)) {
                 throw new IllegalArgumentException("Invocation inside a protected region");
             }
+            caught = true;
+        }
+        if (catchType != null && !caught) {
+            throw new IllegalArgumentException("Expected invocation protected by catch " + catchType);
         }
         return found;
     }
