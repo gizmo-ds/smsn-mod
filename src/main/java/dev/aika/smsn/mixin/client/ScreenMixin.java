@@ -10,7 +10,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 @Mixin(TitleScreen.class)
 public abstract class ScreenMixin {
-    @Inject(method = "init()V", at = @At("TAIL"))
+    @Inject(method = "init()V", at = @At("TAIL"), require = 0)
     private void onTitleInit(CallbackInfo ci) {
         SMSNClientEvents.onTitleInit((Screen) (Object) this);
     }

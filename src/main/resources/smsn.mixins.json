@@ -1,5 +1,5 @@
 {
-  "required": true,
+  "required": false,
   "package": "dev.aika.smsn.mixin",
   "plugin": "dev.aika.smsn.mixin.ModMixinPlugin",
   "compatibilityLevel": "${java}",
