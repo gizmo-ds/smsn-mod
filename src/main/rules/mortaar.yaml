@@ -1,0 +1,45 @@
+schemaVersion: 1
+modId: mortaar
+sources:
+  # Mortaar is bundled in META-INF/jars of Chalk for Minecraft 1.21.1.
+  chalk_2_0_0:
+    version: "1.2.2"
+    artifact: mortaar-1.21.1-neoforge-1.2.2.jar
+    sha256: "eda5664d0e917aaedb17ac0d0c6f96819cc1db416754030554901706901892fe"
+  chalk_2_0_2:
+    version: "1.5.4"
+    artifact: mortaar-1.21.1-neoforge-1.5.4.jar
+    sha256: "197a3aaefba13019a5f6edd56ecf02a703f636dfe051fb0c0ea4e28dcc568356"
+  chalk_2_0_6:
+    version: "1.7.6"
+    artifact: mortaar-1.21.1-neoforge-1.7.6.jar
+    sha256: "aa85045d893d8367d117162026d7ea591fa8953e057a4e7cb6883ed5491cbe22"
+  chalk_2_0_6_fabric:
+    version: "1.7.6"
+    artifact: mortaar-1.21.1-fabric-1.7.6.jar
+    sha256: "e39b6524725aba25a8f5438a0ba93ad1237da9044434ae4b3556f918431e715c"
+
+defaults:
+  # Both startup and lazy getOrQuery() lookups use these two methods.
+  match: { method: query, static: false }
+  when: { config: mortaarSupporterCheck, equals: false }
+
+patches:
+  - id: gilded
+    source: [chalk_2_0_0, chalk_2_0_2, chalk_2_0_6, chalk_2_0_6_fabric]
+    target: io.github.mortuusars.mortaar.util.supporter.Gilded
+    match: { desc: "()Ljava/util/List;" }
+    action:
+      type: RETURN_VALUE
+      value: { preset: EMPTY_LIST }
+      storeField: gildedSupporters
+
+  - id: patreon
+    source: [chalk_2_0_0, chalk_2_0_2, chalk_2_0_6, chalk_2_0_6_fabric]
+    target: io.github.mortuusars.mortaar.util.supporter.Patreon
+    match: { desc: "()Ljava/util/Map;" }
+    action:
+      type: RETURN_VALUE
+      # A later explicit refresh clears and repopulates the cached map.
+      value: { preset: EMPTY_MAP, mutable: true }
+      storeField: patrons

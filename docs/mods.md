@@ -33,6 +33,7 @@ This list covers all builds. Available patches depend on Minecraft, the loader a
 | Majrusz Library | [CurseForge](<https://www.curseforge.com/minecraft/mc-mods/majrusz-library>) | Disables update checks for Majrusz’s mods. | 1 |
 | ManaitaPlusGeneral | [CurseForge](<https://www.curseforge.com/minecraft/mc-mods/manaita-plus-general>) | Disables update checks. | 1 |
 | Mineblock's Repeated Utilities | [CurseForge](<https://www.curseforge.com/minecraft/mc-mods/mru>) | Skips fetching the Ko-fi supporter list. | 1 |
+| Mortaar | [CurseForge (Chalk)](<https://www.curseforge.com/minecraft/mc-mods/chalk>) · [GitHub](<https://github.com/mortuusars/Mortaar>) | Skips Gilded and Patreon supporter list downloads for Chalk 2.0.x and other mods using Mortaar. | 2 |
 | Nitrogen | [GitHub](<https://github.com/The-Aether-Team/Nitrogen>) | Skips online player data requests for Aether moa skins. | 1 |
 | Obscure API | [CurseForge](<https://www.curseforge.com/minecraft/mc-mods/obscure-api>) | Disables online loading of the Obscuria mod collection and Runestone checks. | 10 |
 | Petrolpark Library | [CurseForge](<https://www.curseforge.com/minecraft/mc-mods/petrolpark-library>) | Skips online badge checks, including early bird badges. | 1 |

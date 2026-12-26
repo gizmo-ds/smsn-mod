@@ -33,6 +33,7 @@
 | Majrusz Library | [CurseForge](<https://www.curseforge.com/minecraft/mc-mods/majrusz-library>) | 禁用 Majrusz 系列模组的更新检查。 | 1 |
 | 更好的砧板经典版<br>ManaitaPlusGeneral | [CurseForge](<https://www.curseforge.com/minecraft/mc-mods/manaita-plus-general>) | 禁用更新检查。 | 1 |
 | Mineblock's Repeated Utilities | [CurseForge](<https://www.curseforge.com/minecraft/mc-mods/mru>) | 跳过 Ko-fi 赞助者名单的下载。 | 1 |
+| Mortaar | [CurseForge (Chalk)](<https://www.curseforge.com/minecraft/mc-mods/chalk>) · [GitHub](<https://github.com/mortuusars/Mortaar>) | 阻止粉笔（Chalk）2.0.x 等模组通过 Mortaar 下载 Gilded 和 Patreon 赞助者名单。 | 2 |
 | 氮<br>Nitrogen | [GitHub](<https://github.com/The-Aether-Team/Nitrogen>) | 跳过天境恐鸟皮肤的玩家数据在线查询。 | 1 |
 | Obscure API | [CurseForge](<https://www.curseforge.com/minecraft/mc-mods/obscure-api>) | 禁用 Obscuria 模组合集的在线加载和符文石检查。 | 10 |
 | Petrolpark 的库<br>Petrolpark Library | [CurseForge](<https://www.curseforge.com/minecraft/mc-mods/petrolpark-library>) | 跳过徽章的在线检查，包括早鸟徽章。 | 1 |

@@ -11,6 +11,7 @@
 
 - Minecraft 1.21.11、26.1.2 和 26.2 实验性构建（Fabric/NeoForge）。
 - 默认阻止 KubeJS 启动时的自动更新检查。
+- 默认阻止粉笔（Chalk）2.0.x 内嵌的 Mortaar 下载赞助者名单（[#21](https://github.com/gizmo-ds/smsn-mod/issues/21)）。
 - 展开“未加载模组”即可提前配置未安装的模组。
 - “高级 · 补丁”页区分本次启动已应用的补丁和下次启动将启用的补丁。
 - “高级 · 补丁”页用金色 `[Mixin]` 标签区分手写 Mixin 和规则补丁。

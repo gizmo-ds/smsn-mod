@@ -190,6 +190,14 @@ manaita_plus_general:
     en_us: Disables update checks.
     zh_cn: 禁用更新检查。
 
+mortaar:
+  links:
+    GitHub: https://github.com/mortuusars/Mortaar
+    CurseForge (Chalk): https://www.curseforge.com/minecraft/mc-mods/chalk
+  description:
+    en_us: Skips Gilded and Patreon supporter list downloads for Chalk 2.0.x and other mods using Mortaar.
+    zh_cn: 阻止粉笔（Chalk）2.0.x 等模组通过 Mortaar 下载 Gilded 和 Patreon 赞助者名单。
+
 mru:
   links:
     CurseForge: https://www.curseforge.com/minecraft/mc-mods/mru
