@@ -1,11 +1,12 @@
 package dev.aika.smsn.config;
 
+import com.google.gson.JsonObject;
 import com.google.gson.annotations.SerializedName;
+import dev.aika.smsn.SMSNPlatform;
 import dev.aika.smsn.annotation.*;
 import lombok.Getter;
-import lombok.SneakyThrows;
 
-import java.nio.file.Files;
+import java.nio.file.Path;
 import java.util.*;
 
 @Getter
@@ -80,43 +81,36 @@ public class SMSNConfig extends ModConfig {
 
     public Set<String> disabledPatches = new HashSet<>();
 
-    @SneakyThrows
     public static SMSNConfig load() {
-        if (!CONFIG_FILE.exists() && OLD_CONFIG_FILE.exists())
-            Files.move(OLD_CONFIG_FILE.toPath(), CONFIG_FILE.toPath());
-        if (CONFIG_FILE.exists()) {
-            //? if 1.19.2 && forge {
-            /*var json = ModConfig.load(com.google.gson.JsonObject.class);
-            // The old switch enabled blocking, whereas the shared switch allows the request.
-            if (json != null && json.has("additionalStructuresSupporterCheck") && !json.has("XxRexRaptorxXModsSupporterCheck")) {
-                json.addProperty("XxRexRaptorxXModsSupporterCheck", !json.get("additionalStructuresSupporterCheck").getAsBoolean());
-            }
-            final var config = GSON.fromJson(json, SMSNConfig.class);
-            *///?} else {
-            final var config = SMSNConfig.load(SMSNConfig.class);
-            //?}
-            if (config != null) {
-                if (config.disabledPatches == null) config.disabledPatches = new HashSet<>();
-                config.migratePatch("nitrogen:user_request", "nitrogen_internals:user_request");
-                config.migratePatch("immersive_portals_core:mod_info", "imm_ptl_core:mod_info");
-                config.migratePatch(
-                        "dev.aika.smsn.mixin.aquamirae.KeepsakeManagerMixin_726",
-                        "aquamirae:keepsake_source");
-                config.migratePatch("fancytoasts:read_online_credits", "fancytoasts:read_credits");
-                config.migratePatch("dev.aika.smsn.mixin.fancytoasts.CreditsManagerMixin", "fancytoasts:read_credits");
-                config.migratePatch(
-                        "dev.aika.smsn.mixin.fancytoasts.CreditsManagerMixin_147",
-                        "fancytoasts:read_credits");
-                return config;
-            }
-        }
-        final var defaultConfig = new SMSNConfig();
-        defaultConfig.save();
-        return defaultConfig;
+        return load(SMSNPlatform.getConfigDir(), /*? if 1.19.2 && forge {*//*true*//*?} else {*/false/*?}*/);
     }
 
-    private void migratePatch(String oldId, String newId) {
-        if (disabledPatches.remove(oldId)) disabledPatches.add(newId);
+    static SMSNConfig load(Path directory, boolean forge1192) {
+        return ModConfig.load(directory, SMSNConfig.class, SMSNConfig::new,
+                (config, json, source) -> config.onLoaded(json, source, forge1192));
+    }
+
+    private boolean onLoaded(JsonObject json, Path source, boolean forge1192) {
+        normalize();
+        return !forge1192 || migrateAdditionalStructures(json, source);
+    }
+
+    private void normalize() {
+        if (quarkCelebration == null) quarkCelebration = QuarkCelebration.HideLGBTQIA;
+        if (disabledPatches == null) disabledPatches = new HashSet<>();
+        disabledPatches.remove(null);
+    }
+
+    private boolean migrateAdditionalStructures(JsonObject json, Path source) {
+        var old = json.get("additionalStructuresSupporterCheck");
+        if (old == null || json.has("XxRexRaptorxXModsSupporterCheck")) return true;
+        if (!old.isJsonPrimitive() || !old.getAsJsonPrimitive().isBoolean()) {
+            log.warn(marker, "Invalid additionalStructuresSupporterCheck in {}; saving disabled", source);
+            return false;
+        }
+        // The old switch enabled blocking, whereas the shared switch allows the request.
+        XxRexRaptorxXModsSupporterCheck = !old.getAsBoolean();
+        return true;
     }
 
     public enum QuarkCelebration implements java.util.function.Predicate<String> {

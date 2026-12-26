@@ -24,6 +24,8 @@
 - 构建迁移至 Stonecutter，在同一套源码中统一维护 Minecraft 1.18.2、1.19.2、1.20.1、1.21.1 与 1.21.6–1.21.8 各加载器版本。
 - Fabric：收紧 MC 版本限制（1.20.1 仅限 `1.20.1`，1.21.1 仅限 `1.21`–`1.21.1`）。
 - 设置界面最低 Cloth Config 版本：1.18.2 需 6.3.81+，1.19.2 需 8.1.77+。
+- Minecraft 1.20.1：`vazkiiModsSpamLogs` 更名为 `zetaSpamLogs`，原有设置自动保留。
+- Forge 1.19.2：Additional Structures 的赞助者检查设置自动迁移至 `XxRexRaptorxXModsSupporterCheck`，原有拦截行为不变。
 - FancyToasts：致谢界面直接显示本地名单，不再联网。
 - Aquamirae：禁用在线检查时使用本地缓存的纪念品数据。
 - Fabric：禁用 Inventory Profiles Next 更新检查和追踪后不再启动定时器，并阻止手动检查更新。
@@ -31,6 +33,8 @@
 ### 修复
 
 - Nitrogen 以 `nitrogen_internals` 注册时补丁不生效。
+- Quark 的“节日”设置无效时自动恢复默认值。
+- 无法读取配置文件时使用默认设置启动，并保留原文件。
 
 ## [1.4.5] - 2026-09-12
 
