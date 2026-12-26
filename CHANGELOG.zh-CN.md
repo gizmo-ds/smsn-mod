@@ -7,6 +7,10 @@
 
 ## [未发布][Unreleased]
 
+### 修复
+
+- 修复了 SMSN 警告界面（包括缺少 Cloth Config 的提示）中按钮点击无响应的问题（[#22](https://github.com/gizmo-ds/smsn-mod/issues/22)）。
+
 ## [2.0.0] - 2026-12-26
 
 ### 新增

@@ -45,11 +45,11 @@ public abstract class WarningScreen extends Screen {
         this.messageHeight = body.getHeight();
         int messageY = this.height / 2 - this.messageHeight / 2;
         body.setPosition(this.width / 2 - body.getWidth() / 2, messageY);
-        this.addRenderableOnly(body);
+        this.addRenderableWidget(body);
 
         var heading = new StringWidget(styledTitle, this.font);
         heading.setPosition(this.width / 2 - heading.getWidth() / 2, messageY - heading.getHeight() - 15);
-        this.addRenderableOnly(heading);
+        this.addRenderableWidget(heading);
         //?}
 
         this.addButtons(height / 2 + this.messageHeight / 2 + 15);
