@@ -16,6 +16,7 @@
     "side": { "$ref": "#/definitions/side" },
     "sources": {
       "type": "object",
+      "minProperties": 1,
       "propertyNames": { "$ref": "#/definitions/sourceId" },
       "additionalProperties": {
         "type": "object",
@@ -39,7 +40,56 @@
       "items": { "$ref": "#/definitions/patch" }
     }
   },
+  "allOf": [
+    {
+      "if": { "required": ["defaults"], "properties": { "defaults": { "$ref": "#/definitions/hasTarget" } } },
+      "else": {
+        "properties": {
+          "patches": {
+            "items": {
+              "anyOf": [
+                { "$ref": "#/definitions/hasTarget" },
+                { "required": ["variants"], "properties": { "variants": { "items": { "$ref": "#/definitions/hasTarget" } } } }
+              ]
+            }
+          }
+        }
+      }
+    },
+    {
+      "if": { "required": ["defaults"], "properties": { "defaults": { "$ref": "#/definitions/hasMethod" } } },
+      "else": {
+        "properties": {
+          "patches": {
+            "items": {
+              "anyOf": [
+                { "$ref": "#/definitions/hasMethod" },
+                { "required": ["variants"], "properties": { "variants": { "items": { "$ref": "#/definitions/hasMethod" } } } }
+              ]
+            }
+          }
+        }
+      }
+    },
+    {
+      "if": { "required": ["defaults"], "properties": { "defaults": { "required": ["action"] } } },
+      "else": {
+        "properties": {
+          "patches": {
+            "items": {
+              "anyOf": [
+                { "required": ["action"] },
+                { "required": ["variants"], "properties": { "variants": { "items": { "required": ["action"] } } } }
+              ]
+            }
+          }
+        }
+      }
+    }
+  ],
   "definitions": {
+    "hasTarget": { "anyOf": [{ "required": ["target"] }, { "required": ["targets"] }] },
+    "hasMethod": { "required": ["match"], "properties": { "match": { "required": ["method"] } } },
     "text": { "type": "string", "pattern": "\\S" },
     "modId": { "type": "string", "pattern": "^[a-z][a-z0-9_-]*$" },
     "sourceId": { "type": "string", "pattern": "^[a-z][a-z0-9_-]*$" },

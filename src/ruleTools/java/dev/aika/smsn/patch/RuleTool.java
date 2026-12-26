@@ -84,15 +84,18 @@ public final class RuleTool {
 
     private static void validate(Variant variant) {
         String desc = variant.desc();
-        if (variant.action() == Variant.Action.RETURN_VALUE && !ResourceReader.matches(variant.value())
-                && (desc != null || variant.returns() != null)) {
+        if (variant.action() == Variant.Action.RETURN_VALUE && !ResourceReader.matches(variant.value())) {
+            if (desc == null && variant.returns() == null) {
+                throw new IllegalArgumentException("RETURN_VALUE requires match.desc or match.returns");
+            }
             Type result = desc == null ? Type.getType(variant.returns()) : Type.getReturnType(desc);
             ReturnValue.emit(new InsnList(), result, variant.value());
         }
         Integer index = variant.condition().argument();
-        if (desc != null && index != null) {
+        if (index != null) {
+            if (desc == null) throw new IllegalArgumentException("when.testArgument requires match.desc");
             Type[] args = Type.getArgumentTypes(desc);
-            if (index >= args.length || !Type.getType(String.class).equals(args[index])) {
+            if (index < 0 || index >= args.length || !Type.getType(String.class).equals(args[index])) {
                 throw new IllegalArgumentException("Expected String argument at index " + index);
             }
         }

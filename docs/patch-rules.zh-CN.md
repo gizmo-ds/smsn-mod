@@ -18,7 +18,7 @@
 | 任务 | 用途 | 常用参数 |
 | --- | --- | --- |
 | `inspectMod` | 扫描单个 JAR，在 `build/reports/smsn/inspectMod/<modId>/` 生成 `report.txt` 和草稿 `<modId>.yaml` | `-PmodJar=<jar>`、`-PtargetClass=<完整类名>`、`-Pmethod=<方法名>`、`-PmodId=<id>` |
-| `validateRules` | 校验 Schema、合并后的变体、配置字段、谓词、来源和返回类型 | `-Pplatform=<目标>`、`-PrulesDir=<目录>` |
+| `validateRules` | 由代码校验规则结构、来源、合并后的变体、配置字段、谓词和返回类型，不运行 JSON Schema 校验 | `-Pplatform=<目标>`、`-PrulesDir=<目录>` |
 | `verifyRules` | 在内存中应用规则并用 ASM 检查字节码和数据流 | `-PmodJar=<jar>`、`-Pplatform=<目标>`、`-Pside=CLIENT\|SERVER`、`-PrulesDir=<目录>`、`-PmodId=<id>`、`-PstrictSource=true` |
 | `generateModDocs` | 生成 [mods.md](mods.md) 和 [mods.zh-CN.md](mods.zh-CN.md) | — |
 | `validateModDocs` | 校验 [mods.yaml](mods.yaml) 与生成的支持列表是否同步 | — |
@@ -56,6 +56,7 @@
 - **`optional: true`** — 仅在功能本身可能不存在时使用。允许缺少类或方法名，但同名方法签名不兼容或结构检查失败仍会报错。
 - **`modAliases`** — 同一模组的别名 ID。仅注册一次补丁，`disabledPatches` 始终使用规范 `modId`。
 - **`side`** — `side: "CLIENT"` 排除独立服务端。其余情况仅按结构匹配，不按模组版本选择补丁。
+- **合并后的类型约束** — `RETURN_VALUE` 须通过 `match.desc` 或 `match.returns` 指定非 `void` 返回类型。`when.testArgument` 仅适用于 `HEAD`，须提供完整的 `match.desc`，且从 0 开始的参数索引必须指向 `String` 参数。
 - **异常处理** — 运行时补丁不兼容或同一方法存在多个冲突补丁，会记录警告并跳过该方法（不影响其他方法）；`verifyRules` 遇到缺失必需补丁、歧义、不安全改写、无效字节码或零匹配时会直接失败。
 
 ## 动作说明

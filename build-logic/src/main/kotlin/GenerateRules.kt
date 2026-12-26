@@ -245,6 +245,7 @@ private class RuleCompiler(private val warn: (String) -> Unit) {
         require(descReturn == null || descReturn == returns) { "Inconsistent return type $returns" }
         if (fields.condition?.has("testArgument") == true) {
             require(!at.isObject) { "when.testArgument requires HEAD" }
+            require(descReturn != null) { "when.testArgument requires match.desc" }
         }
         when (if (action.isString) action.asString() else action.text("type")) {
             "SKIP_INVOKE" -> require(at.isObject && at.text("desc").endsWith(")V")) {
@@ -255,6 +256,7 @@ private class RuleCompiler(private val warn: (String) -> Unit) {
                 require(!action.has("setFields") || !at.isObject) { "setFields requires HEAD" }
             }
             "RETURN_VALUE" -> {
+                require(returns != null) { "RETURN_VALUE requires match.desc or match.returns" }
                 require(returns != "V") { "Expected non-void method" }
                 val value = action.path("value")
                 if (value.has("pathArgument")) {
@@ -275,7 +277,7 @@ private class RuleCompiler(private val warn: (String) -> Unit) {
                     require(match.get("static")?.asBoolean() != true) {
                         "storeField requires an instance method"
                     }
-                    require(returns == null || returns.startsWith('L') || returns.startsWith('[')) {
+                    require(returns.startsWith('L') || returns.startsWith('[')) {
                         "storeField requires a reference return type"
                     }
                 }
