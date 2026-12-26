@@ -4,10 +4,10 @@ import dev.aika.smsn.SMSN;
 import dev.aika.smsn.annotation.Category;
 import dev.aika.smsn.api.ModPlatform;
 import dev.aika.smsn.config.SMSNConfig;
-import dev.aika.smsn.utils.ComponentUtils;
 import me.shedaniel.clothconfig2.api.ConfigBuilder;
 import me.shedaniel.clothconfig2.api.ConfigCategory;
 import net.minecraft.client.gui.screens.Screen;
+import net.minecraft.locale.Language;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.FormattedText;
 
@@ -22,10 +22,11 @@ public final class ConfigScreen {
     record Mod(String id, String name, boolean loaded) {
         static Mod resolve(String id) {
             boolean loaded = ModPlatform.isModLoaded(id);
-            var name = Objects.requireNonNull(ComponentUtils.createWithFallback(
-                    "smsn.mod." + id, "modmenu.nameTranslation." + id,
-                    loaded ? ComponentUtils.literal(ModPlatform.getModName(id)) : null, Component.literal(id)));
-            return new Mod(id, name.getString(), loaded);
+            for (String key : List.of("smsn.mod." + id, "modmenu.nameTranslation." + id)) {
+                if (Language.getInstance().has(key)) return new Mod(id, Component.translatable(key).getString(), loaded);
+            }
+            String name = loaded ? ModPlatform.getModName(id) : null;
+            return new Mod(id, name == null || name.isBlank() ? id : name, loaded);
         }
     }
 
@@ -87,9 +88,10 @@ public final class ConfigScreen {
     private static ConfigCategory category(ConfigBuilder builder, String key) {
         String title = "config.smsn." + key;
         var page = builder.getOrCreateCategory(Component.translatable(title));
-        if (ComponentUtils.hasTranslation(title + ".@description")) {
+        String descriptionKey = title + ".@description";
+        if (Language.getInstance().has(descriptionKey)) {
             // Cloth renders each array element as a separate tooltip line.
-            var description = Component.translatable(title + ".@description");
+            var description = Component.translatable(descriptionKey);
             page.setDescription(description.getString().lines().map(FormattedText::of).toArray(FormattedText[]::new));
         }
         return page;

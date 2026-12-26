@@ -4,11 +4,11 @@ import dev.aika.smsn.SMSN;
 import dev.aika.smsn.annotation.Components;
 import dev.aika.smsn.annotation.RequiresRestart;
 import dev.aika.smsn.config.SMSNConfig;
-import dev.aika.smsn.utils.ComponentUtils;
 import lombok.SneakyThrows;
 import me.shedaniel.clothconfig2.api.AbstractConfigListEntry;
 import me.shedaniel.clothconfig2.api.ConfigEntryBuilder;
 import me.shedaniel.clothconfig2.impl.builders.AbstractFieldBuilder;
+import net.minecraft.locale.Language;
 import net.minecraft.network.chat.Component;
 
 import java.lang.reflect.Field;
@@ -32,7 +32,8 @@ record ConfigEntries(ConfigEntryBuilder builder, SMSNConfig defaults) {
             var type = (Class<? extends Enum<?>>) field.getType().asSubclass(Enum.class);
             entry = enumSelector(field, key, name, type);
         }
-        if (ComponentUtils.hasTranslation(key + ".@tooltip")) entry.setTooltip(Component.translatable(key + ".@tooltip"));
+        String tooltipKey = key + ".@tooltip";
+        if (Language.getInstance().has(tooltipKey)) entry.setTooltip(Component.translatable(tooltipKey));
         entry.requireRestart(field.isAnnotationPresent(RequiresRestart.class));
         var result = entry.build();
         result.appendSearchTags(SMSN.configMods(field.getName()));
