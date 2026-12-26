@@ -15,6 +15,8 @@ import java.io.InputStreamReader;
 import java.net.HttpURLConnection;
 import java.net.URI;
 import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
+import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
@@ -133,6 +135,26 @@ class RuleBehaviorTest {
         assertEquals(Map.of(), result);
         type.getMethod("refresh").invoke(obj);
         assertEquals(Map.of("tier", "new"), result);
+    }
+
+    public static class RepostWarning {
+        public static void lambda$register$8(Path path) throws IOException {
+            Files.writeString(path, "marker", StandardCharsets.UTF_8);
+        }
+    }
+
+    public static class UnrelatedListener {
+        public static void lambda$register$8(Path path) throws IOException {
+            Files.writeString(path, "other");
+        }
+    }
+
+    @Test
+    void additionalStructuresRequiresTheExactMarkerWrite() throws Exception {
+        var patch = rule("additionalstructures:stop_mod_reposts_messages", "xxrexraptorxx.additionalstructures.Events");
+        apply(RepostWarning.class, patch);
+        var unrelated = readClass(UnrelatedListener.class, 0);
+        assertEquals(PatchStatus.UNMATCHED, PatchEngine.apply(unrelated, List.of(patch)).get(patch.id()));
     }
 
     // Use one class so that the transformed tick receives the actual transformed client.

@@ -49,4 +49,12 @@ patches:
           desc: "(Lnet/neoforged/neoforge/event/entity/player/PlayerEvent$PlayerLoggedInEvent;)V"
       - source: fabric
         target: xxrexraptorxx.additionalstructures.Events
-        match: { method: lambda$register$8, returns: "V" }
+        match:
+          method: lambda$register$8
+          returns: "V"
+          # Lambda numbers can shift; require the repost warning's marker file write.
+          contains:
+            - type: INVOKE
+              owner: java/nio/file/Files
+              name: writeString
+              desc: "(Ljava/nio/file/Path;Ljava/lang/CharSequence;Ljava/nio/charset/Charset;[Ljava/nio/file/OpenOption;)Ljava/nio/file/Path;"
