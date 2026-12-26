@@ -63,6 +63,18 @@ class SMSNConfigTest {
     }
 
     @Test
+    void tramSocketStaysOfflineUntilRestart() throws IOException {
+        var file = directory.resolve("smsn.json");
+        Files.writeString(file, "{\"createTramAdditionsTTS\":false}");
+        var config = SMSNConfig.load(directory, false);
+        config.createTramAdditionsTTS = true;
+        config.save();
+        assertFalse(config.isTramSocketEnabledAtStartup());
+        assertFalse(Files.readString(file).contains("tramSocketEnabledAtStartup"));
+        assertTrue(SMSNConfig.load(directory, false).isTramSocketEnabledAtStartup());
+    }
+
+    @Test
     void restoresNullAndUnknownValuesWithoutResettingOtherFields() throws IOException {
         for (var value : new String[]{"null", "\"unknown\""}) {
             Files.writeString(directory.resolve("smsn.json"), "{\"quarkCelebration\":" + value

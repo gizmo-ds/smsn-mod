@@ -63,6 +63,7 @@ Input JARs are read as data only and never added to any classpath.
 ## Actions
 
 - **`SKIP_INVOKE`** — Skips a `void` call after evaluating receiver and arguments. Supports static, interface, and restricted `INVOKEVIRTUAL` calls (owner must be the target class, or target directly extends `java.lang.Object` and owner is not `java.lang.Object`, since external classes are not resolved to check `protected` access).
+- **Constructors** — `match.method: "<init>"` requires an exact `(...)V` descriptor and `SKIP_INVOKE` on a normal method call. Skipping a superclass or other constructor invocation and returning early from a constructor are not supported.
 - **`EMPTY_READER`** — With `RETURN_VALUE`, `value: { preset: EMPTY_READER }` returns a fresh `BufferedReader` at EOF instead of `null`.
 - **`RESOURCE_READER`** — With `RETURN_VALUE`, `value: { preset: RESOURCE_READER, pathArgument: 1 }` opens a bundled resource using the 0-based `String` argument as path. Requires an exact `match.desc` returning `BufferedReader`, at `INVOKE` with `catch: java/lang/Exception`; cannot be nested or combined with `storeField` (see [Alex’s Caves](../src/main/rules/alexscaves.yaml)).
 - **`setFields`** — At `HEAD`, `action: { type: RETURN_VOID, setFields: [{ name: initialized, value: true }] }` writes declared fields in order (each at most once) before returning (see [Steam ’n’ Rails](../src/main/rules/railways.yaml)). Values can be literals, presets, or `{ field: <name> }` copying a field with the same descriptor (see [Enigmatic Legacy](../src/main/rules/enigmaticlegacy.yaml)).

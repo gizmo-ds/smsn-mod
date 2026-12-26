@@ -5,9 +5,25 @@ sources:
     version: "1.6"
     artifact: create-tram-additions-CBLu5Isq.jar
     sha256: 7412c30ae8e87c848bab628717da3e193bbbd3be5ac88a6a56a474c2a0fd3c60
+  fabric:
+    version: "1.6"
+    artifact: create-tram-additions-Szc6mYko.jar
+    sha256: 2e8f39aa644c4e5fd7f3991d91c45f7be5cffafb87995895f06e344970591aea
+
+defaults:
+  when: { predicate: tramSocketEnabled, equals: false }
 
 patches:
+  # Keep the client alive for send/close and preserve Tram's storage lifecycle.
+  - id: tts_connect
+    source: [forge, fabric]
+    target: hu.qliqs.WsClient
+    match: { method: "<init>", desc: "(Ljava/net/URI;)V", static: false }
+    at: { type: INVOKE, owner: hu/qliqs/WsClient, name: connect, desc: "()V" }
+    action: SKIP_INVOKE
+
   - id: tts_send
+    source: [forge, fabric]
     target: hu.qliqs.WorldTick
     match: { method: onWorldTick, desc: "(Lnet/minecraft/server/MinecraftServer;)V", static: true }
     at:
@@ -16,5 +32,23 @@ patches:
       name: send
       desc: "(Ljava/lang/String;)V"
       catch: org/java_websocket/exceptions/WebsocketNotConnectedException
+    action: SKIP_INVOKE
+
+  # Both station announcements and custom instructions submit text here, not via WebSocket.
+  - id: tts_request
+    target: hu.qliqs.Utils
     when: { config: createTramAdditionsTTS, equals: false }
+    match:
+      method: playSound
+      static: true
+      contains:
+        - type: INVOKE
+          owner: java/net/HttpURLConnection
+          name: getInputStream
+          desc: "()Ljava/io/InputStream;"
     action: RETURN_VOID
+    variants:
+      - source: forge
+        match: { desc: "(Ljava/lang/String;Ljava/lang/String;[Lnet/minecraft/server/level/ServerPlayer;)V" }
+      - source: fabric
+        match: { desc: "(Ljava/lang/String;Ljava/lang/String;[Lnet/minecraft/class_3222;)V" }

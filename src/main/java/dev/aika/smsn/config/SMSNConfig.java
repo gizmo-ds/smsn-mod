@@ -43,7 +43,9 @@ public class SMSNConfig extends ModConfig {
     public boolean XxRexRaptorxXModsSupporterCheck = false;
     public boolean botaniaContributorCheck = false;
     public boolean adAstraStation = false;
-    public boolean createTramAdditionsTTS = true;
+    @RequiresRestart
+    public volatile boolean createTramAdditionsTTS = true;
+    private transient boolean tramSocketEnabledAtStartup = createTramAdditionsTTS;
     public boolean majruszModsVersionCheck = false;
     public boolean obscureModsCheck = false;
     public boolean enigmaticLegacyFetchDevotedBelievers = false;
@@ -98,6 +100,7 @@ public class SMSNConfig extends ModConfig {
 
     private boolean onLoaded(JsonObject json, Path source, boolean forge1192) {
         normalize();
+        tramSocketEnabledAtStartup = createTramAdditionsTTS;
         warnAboutLegacyMixins(json, source);
         return !forge1192 || migrateAdditionalStructures(json, source);
     }

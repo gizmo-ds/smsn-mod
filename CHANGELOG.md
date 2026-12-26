@@ -28,6 +28,7 @@ Combines 1.20.1 (Fabric/Forge) and 1.21.1 (Fabric/NeoForge) releases from 1.2.7 
 - Settings screen requires Cloth Config >= 6.3.81 (1.18.2) and >= 8.1.77 (1.19.2).
 - Minecraft 1.20.1: Renamed `vazkiiModsSpamLogs` to `zetaSpamLogs` without changing your saved preference.
 - Forge 1.19.2: The Additional Structures supporter check setting migrates to `XxRexRaptorxXModsSupporterCheck` without changing which requests are blocked.
+- Tram Additions: If text-to-speech was disabled at startup, restart after enabling it to reconnect.
 - FancyToasts: Always use local credits without network requests.
 - Aquamirae: Fall back to cached keepsake data when online checks are disabled.
 - Fabric: Inventory Profiles Next skips update/tracking timers and blocks manual update checks when disabled.
@@ -35,6 +36,9 @@ Combines 1.20.1 (Fabric/Forge) and 1.21.1 (Fabric/NeoForge) releases from 1.2.7 
 ### Fixed
 
 - Nitrogen patch not applying when registered as `nitrogen_internals`.
+- Tram Additions no longer sends announcement text to the speech service when text-to-speech is disabled.
+- Disabling text-to-speech in Tram Additions no longer interrupts train processing.
+- Tram Additions now saves its data on shutdown even if the text-to-speech setting changed during play.
 - Invalid Quark celebration settings now fall back to the default.
 - Unreadable configuration files are preserved when the game starts with default settings.
 

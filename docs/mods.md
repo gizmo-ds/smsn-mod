@@ -45,7 +45,7 @@ This list covers all builds. Available patches depend on Minecraft, the loader a
 | Supplementaries | [CurseForge](<https://www.curseforge.com/minecraft/mc-mods/supplementaries>) | Skips downloading supporter credits. | 1 |
 | TenshiLib | [CurseForge](<https://www.curseforge.com/minecraft/mc-mods/tenshilib>) · [GitHub](<https://github.com/Flemmli97/TenshiLib>) | Skips downloading Patreon supporter data. | 1 |
 | Titanium | [CurseForge](<https://www.curseforge.com/minecraft/mc-mods/titanium>) | Skips fetching the list of players eligible for rewards. | 1 |
-| Tram Additions | [GitHub](<https://github.com/neebooo/Create-Tram-Additions>) | Blocks the connection and text submissions to the online text-to-speech service. | 2 |
+| Tram Additions | [GitHub](<https://github.com/neebooo/Create-Tram-Additions>) | Blocks the connection and text submissions to the online text-to-speech service. | 3 |
 | UnionLib | [CurseForge](<https://www.curseforge.com/minecraft/mc-mods/unionlib>) | Disables online supporter checks and cosmetic downloads and syncing. | 8 |
 | Voidscape | [CurseForge](<https://www.curseforge.com/minecraft/mc-mods/voidscape>) | Skips online donor checks. | 1 |
 | Xaero's Minimap | [CurseForge](<https://www.curseforge.com/minecraft/mc-mods/xaeros-minimap>) | Disables update checks and Patreon supporter checks. | 2 |

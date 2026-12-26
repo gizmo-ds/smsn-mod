@@ -1,5 +1,6 @@
 package dev.aika.smsn.patch;
 
+import dev.aika.smsn.SMSN;
 import org.slf4j.LoggerFactory;
 
 import java.util.concurrent.atomic.AtomicBoolean;
@@ -12,6 +13,11 @@ public final class RulePredicates {
 
     private static final AtomicBoolean blueprintWarningLogged = new AtomicBoolean();
     private static volatile Supplier<?> slabfishEnabled;
+
+    public static boolean tramSocketEnabled() {
+        // Enabling TTS in the menu cannot connect an already constructed, offline client.
+        return SMSN.CONFIG.isTramSocketEnabledAtStartup() && SMSN.CONFIG.isCreateTramAdditionsTTS();
+    }
 
     public static boolean blueprintSlabfishEnabled() {
         try {

@@ -45,7 +45,7 @@
 | 锦致装饰<br>Supplementaries | [CurseForge](<https://www.curseforge.com/minecraft/mc-mods/supplementaries>) | 跳过赞助者致谢名单的下载。 | 1 |
 | TenshiLib | [CurseForge](<https://www.curseforge.com/minecraft/mc-mods/tenshilib>) · [GitHub](<https://github.com/Flemmli97/TenshiLib>) | 跳过 Patreon 赞助者数据的下载。 | 1 |
 | 钛<br>Titanium | [CurseForge](<https://www.curseforge.com/minecraft/mc-mods/titanium>) | 跳过奖励资格名单的下载。 | 1 |
-| Tram Additions | [GitHub](<https://github.com/neebooo/Create-Tram-Additions>) | 阻止连接在线语音合成服务及向其发送文本。 | 2 |
+| Tram Additions | [GitHub](<https://github.com/neebooo/Create-Tram-Additions>) | 阻止连接在线语音合成服务及向其发送文本。 | 3 |
 | UnionLib | [CurseForge](<https://www.curseforge.com/minecraft/mc-mods/unionlib>) | 禁用赞助者在线检查以及装饰品的下载和同步。 | 8 |
 | 虚空工艺<br>Voidscape | [CurseForge](<https://www.curseforge.com/minecraft/mc-mods/voidscape>) | 跳过捐赠者在线检查。 | 1 |
 | Xaero的小地图<br>Xaero's Minimap | [CurseForge](<https://www.curseforge.com/minecraft/mc-mods/xaeros-minimap>) | 禁用更新检查和 Patreon 赞助者检查。 | 2 |

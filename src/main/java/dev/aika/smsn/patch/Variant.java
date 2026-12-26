@@ -17,6 +17,11 @@ record Variant(String method, String desc, String returns, Boolean isStatic,
     enum Action { RETURN_VOID, RETURN_VALUE, SKIP_INVOKE }
 
     Variant {
+        // A bridge can replace a normal void call without returning from the constructor.
+        if (method.equals("<init>") && (action != Action.SKIP_INVOKE || invoke == null || desc == null
+                || !desc.endsWith(")V") || Boolean.TRUE.equals(isStatic))) {
+            throw new IllegalArgumentException("Constructors require an exact void descriptor and SKIP_INVOKE");
+        }
         if (writes != null && (action != Action.RETURN_VOID || invoke != null)) {
             throw new IllegalArgumentException("setFields requires RETURN_VOID at HEAD");
         }
@@ -71,7 +76,7 @@ record Variant(String method, String desc, String returns, Boolean isStatic,
     }
 
     boolean matches(MethodNode candidate) {
-        if (!method.equals(candidate.name) || method.startsWith("<")
+        if (!method.equals(candidate.name) || (method.startsWith("<") && !method.equals("<init>"))
                 || (candidate.access & (Opcodes.ACC_ABSTRACT | Opcodes.ACC_NATIVE)) != 0
                 || (isStatic != null && isStatic != ((candidate.access & Opcodes.ACC_STATIC) != 0))
                 || (desc != null && !desc.equals(candidate.desc))

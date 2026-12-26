@@ -247,7 +247,13 @@ private class RuleCompiler(private val warn: (String) -> Unit) {
             require(!at.isObject) { "when.testArgument requires HEAD" }
             require(descReturn != null) { "when.testArgument requires match.desc" }
         }
-        when (if (action.isString) action.asString() else action.text("type")) {
+        val type = if (action.isString) action.asString() else action.text("type")
+        if (match.text("method") == "<init>") {
+            require(type == "SKIP_INVOKE" && descReturn == "V" && !match.path("static").asBoolean(false)) {
+                "Constructors require an exact void descriptor and SKIP_INVOKE"
+            }
+        }
+        when (type) {
             "SKIP_INVOKE" -> require(at.isObject && at.text("desc").endsWith(")V")) {
                 "SKIP_INVOKE requires a void invocation"
             }
@@ -377,7 +383,8 @@ private fun validateClassMatch(node: JsonNode): ObjectNode {
 private fun validateMatch(node: JsonNode): ObjectNode {
     val match = node.keys(setOf("method", "desc", "returns", "static", "contains", "absent"))
     if (match.has("method")) {
-        require(match.text("method").matches(methodName)) { "Expected exact method name" }
+        val name = match.text("method")
+        require(name == "<init>" || name.matches(methodName)) { "Expected exact method name" }
     }
     if (match.has("static")) {
         require(match.path("static").isBoolean) { "Expected boolean match.static" }
