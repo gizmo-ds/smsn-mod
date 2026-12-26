@@ -3,7 +3,7 @@ mod:
   id: "smsn"
   name: "Save My Shit Network"
   group: "dev.aika.smsn"
-  version: "1.4.5"
+  version: "2.0.0"
   license: "MIT" # https://spdx.org/licenses/
   authors: [ "Gizmo" ]
   contributors: [ ]
