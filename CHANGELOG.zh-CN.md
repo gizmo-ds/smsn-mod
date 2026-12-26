@@ -9,29 +9,31 @@
 
 ### 新增
 
+- 新增基于 YAML 的补丁规则系统，按目标模组的字节码结构匹配补丁，提升跨版本兼容性。
 - 新增对 Minecraft 1.21.11、26.1–26.1.2、26.2、26.3 和 26.4 的支持（Fabric/NeoForge）。
 - 默认阻止 KubeJS 启动时的自动更新检查。
 - 默认阻止粉笔（Chalk）2.0.x 内嵌的 Mortaar 下载赞助者名单（[#21](https://github.com/gizmo-ds/smsn-mod/issues/21)）。
 - 展开“未加载模组”即可提前配置未安装的模组。
+- 支持按模组 ID 搜索配置项。
+- “高级 · 补丁”页支持按补丁 ID、模组名称或模组 ID 搜索补丁。
 - `disabledMixins` 中有需要手动迁移的条目时，SMSN 会在启动时记录警告，并在进入主菜单前显示迁移提醒。
 - “高级 · 补丁”页区分本次启动已应用的补丁和下次启动将启用的补丁。
 - “高级 · 补丁”页用金色 `[Mixin]` 标签区分手写 Mixin 和规则补丁。
 - “高级 · 补丁”页将当前版本无需应用的可选补丁标为“不适用”，并从应用统计中排除。
-- YAML 补丁规则系统，附带 [JSON Schema](src/main/rules/schema.json) 与 Gradle 任务（`inspectMod`、`validateRules`、`verifyRules`）。
 
 ### 变更
 
 - “一般”页更名为“网络请求”，“QoL”页更名为“体验优化”。
 - **破坏性变更** — `disabledPatches` 取代了 `disabledMixins`，请在保存前到“高级 · 补丁”重新禁用对应补丁，保存后重启游戏。
-- 构建迁移至 Stonecutter，在同一套源码中统一维护 Minecraft 1.18.2、1.19.2、1.20.1、1.21.1 与 1.21.6–1.21.8 各加载器版本。
-- Fabric：收紧 MC 版本限制（1.20.1 仅限 `1.20.1`，1.21.1 仅限 `1.21`–`1.21.1`）。
-- 设置界面最低 Cloth Config 版本：1.18.2 需 6.3.81+，1.19.2 需 8.1.77+。
+- 迁移至 Stonecutter，所有受支持的 Minecraft 版本和加载器现共用一套源码。
+- Fabric 的 1.20.1 版仅支持 Minecraft 1.20.1，1.21.1 版仅支持 Minecraft 1.21–1.21.1。
+- 设置界面所需的最低 Cloth Config 版本提高至 6.3.81（1.18.2）、8.1.77（1.19.2）和 15.0.130（Fabric 1.21.1）。
 - Minecraft 1.20.1：`vazkiiModsSpamLogs` 更名为 `zetaSpamLogs`，原有设置自动保留。
 - Forge 1.19.2：Additional Structures 的赞助者检查设置自动迁移至 `XxRexRaptorxXModsSupporterCheck`，原有拦截行为不变。
 - Tram Additions：若启动时已关闭语音合成，重新启用后需重启才能恢复连接。
 - FancyToasts：致谢界面直接显示本地名单，不再联网。
 - Aquamirae：禁用在线检查时使用本地缓存的纪念品数据。
-- Fabric：禁用 Inventory Profiles Next 更新检查和追踪后不再启动定时器，并阻止手动检查更新。
+- Fabric：改进对 Inventory Profiles Next 更新检查和用户追踪的拦截，涵盖手动更新检查。
 
 ### 修复
 

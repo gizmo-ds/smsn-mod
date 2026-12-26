@@ -9,29 +9,31 @@ Combines 1.20.1 (Fabric/Forge) and 1.21.1 (Fabric/NeoForge) releases from 1.2.7 
 
 ### Added
 
+- Added a YAML-based patch rule system that matches bytecode patterns to improve compatibility across mod versions.
 - Support for Minecraft 1.21.11, 26.1–26.1.2, 26.2, 26.3, and 26.4 on Fabric and NeoForge.
 - KubeJS startup update checks are blocked by default.
 - Mortaar (bundled with Chalk 2.0.x) supporter checks are blocked by default ([#21](https://github.com/gizmo-ds/smsn-mod/issues/21)).
 - Expand **Unloaded Mods** to configure mods before installing them.
+- Search settings by mod ID.
+- Search **Advanced · Patches** by patch ID, mod name, or mod ID.
 - When `disabledMixins` contains entries that need manual migration, SMSN logs a warning and shows a warning screen at startup.
 - **Advanced · Patches** distinguishes patches applied in the current session from those enabled for the next launch.
 - **Advanced · Patches** marks handwritten Mixins with a gold `[Mixin]` label.
 - **Advanced · Patches** shows unavailable optional patches as **Not applicable** and excludes them from the applied count.
-- YAML patch rules with [JSON Schema](src/main/rules/schema.json) and Gradle tasks (`inspectMod`, `validateRules`, `verifyRules`).
 
 ### Changed
 
 - Renamed **General** to **Network Requests** and **QoL** to **Quality of Life**.
 - **Breaking change** — `disabledPatches` replaces `disabledMixins`, so disable the corresponding patches again under **Advanced · Patches** before saving and restart the game.
-- Migrated builds to Stonecutter, unifying Minecraft 1.18.2, 1.19.2, 1.20.1, 1.21.1, and 1.21.6–1.21.8 across loaders in one codebase.
-- Fabric: Tightened MC constraints (1.20.1 → `1.20.1` only; 1.21.1 → `1.21`–`1.21.1`).
-- Settings screen requires Cloth Config >= 6.3.81 (1.18.2) and >= 8.1.77 (1.19.2).
+- Migrated to Stonecutter so all supported Minecraft versions and mod loaders share one codebase.
+- Fabric builds for 1.20.1 and 1.21.1 now require Minecraft 1.20.1 and 1.21–1.21.1 respectively.
+- Raised the minimum Cloth Config version for the settings screen to 6.3.81 (1.18.2), 8.1.77 (1.19.2), and 15.0.130 (Fabric 1.21.1).
 - Minecraft 1.20.1: Renamed `vazkiiModsSpamLogs` to `zetaSpamLogs` without changing your saved preference.
 - Forge 1.19.2: The Additional Structures supporter check setting migrates to `XxRexRaptorxXModsSupporterCheck` without changing which requests are blocked.
 - Tram Additions: If text-to-speech was disabled at startup, restart after enabling it to reconnect.
 - FancyToasts: Always use local credits without network requests.
 - Aquamirae: Fall back to cached keepsake data when online checks are disabled.
-- Fabric: Inventory Profiles Next skips update/tracking timers and blocks manual update checks when disabled.
+- Fabric: Improved blocking of Inventory Profiles Next update checks and user tracking, including manual update checks.
 
 ### Fixed
 
