@@ -44,8 +44,10 @@ val toolIndex = if (rulesDir == null) generateRules else tasks.register<Generate
     resourceDirectory.set(layout.buildDirectory.dir("generated/smsn/toolRules/resources"))
 }
 
-fun registerRuleTool(name: String, verify: Boolean) = tasks.register<JavaExec>(name) {
-    val index = toolIndex.flatMap { it.resourceDirectory.file(RULE_INDEX) }
+fun registerRuleTool(
+    name: String, verify: Boolean, rules: TaskProvider<GenerateRules> = toolIndex
+) = tasks.register<JavaExec>(name) {
+    val index = rules.flatMap { it.resourceDirectory.file(RULE_INDEX) }
     inputs.file(index)
     classpath = ruleTools.runtimeClasspath
     mainClass.set("dev.aika.smsn.patch.RuleTool")
@@ -55,14 +57,18 @@ fun registerRuleTool(name: String, verify: Boolean) = tasks.register<JavaExec>(n
         args(project.name, index.get().asFile.absolutePath)
         if (verify) {
             val mod = project.modInput()
-            verifySource(mod, toolIndex.get().rules.files, index.get().asFile, strictSource.get(), logger)
+            verifySource(mod, rules.get().rules.files, index.get().asFile, strictSource.get(), logger)
             args(mod.file.absolutePath, mod.id, side.get().uppercase())
         }
     }
 }
 
-registerRuleTool("validateRuleIndex", false)
+val validateRuleIndex = registerRuleTool("validateRuleIndex", false)
 registerRuleTool("verifyRuleIndex", true)
+
+// Tests always exercise the bundled index, even when -PrulesDir points the tools at drafts.
+val validateBundledRules = if (rulesDir == null) validateRuleIndex
+    else registerRuleTool("validateBundledRules", false, generateRules)
 
 dependencies {
     add(ruleTools.implementationConfigurationName, sourceSets.main.get().output)
@@ -89,7 +95,10 @@ dependencies {
 }
 
 tasks {
-    test { useJUnitPlatform() }
+    test {
+        dependsOn(validateBundledRules)
+        useJUnitPlatform()
+    }
     withType<Jar> {
         inputs.property("mod_id", "mod.id"())
 

@@ -1,17 +1,9 @@
 package dev.aika.smsn.patch;
 
-import com.google.gson.JsonArray;
-import com.google.gson.JsonElement;
 import com.google.gson.JsonParser;
 import org.junit.jupiter.api.Test;
-import org.objectweb.asm.Opcodes;
-import org.objectweb.asm.Type;
-import org.objectweb.asm.tree.InsnList;
 
-import java.io.BufferedReader;
 import java.io.IOException;
-import java.io.InputStreamReader;
-import java.nio.charset.StandardCharsets;
 import java.util.List;
 
 import static dev.aika.smsn.patch.PatchTestSupport.*;
@@ -109,33 +101,6 @@ class PatchEngineTest {
             assertEquals("original", type.getMethod("text").invoke(target));
             assertEquals(42, type.getMethod("number").invoke(target));
             assertEquals(-1L, type.getMethod("wide").invoke(target));
-        }
-    }
-
-    @Test
-    void generatedRulesResolveConfigFieldsAndReturnTypes() throws IOException {
-        JsonArray index;
-        try (var input = new InputStreamReader(getClass().getResourceAsStream("/META-INF/smsn/patches.json"),
-                StandardCharsets.UTF_8)) {
-            index = JsonParser.parseReader(input).getAsJsonArray();
-        }
-        for (JsonElement entry : index) {
-            var json = entry.getAsJsonObject();
-            for (JsonElement element : json.getAsJsonArray("variants")) {
-                Variant variant = Variant.parse(element.getAsJsonObject());
-                if (variant.value() == null || (variant.desc() == null && variant.returns() == null)) continue;
-                var type = variant.desc() == null
-                        ? Type.getType(variant.returns())
-                        : Type.getReturnType(variant.desc());
-                if (ResourceReader.matches(variant.value())) {
-                    assertEquals(Type.getType(BufferedReader.class), type);
-                    continue;
-                }
-                var instructions = new InsnList();
-                ReturnValue.emit(instructions, type, variant.value());
-                assertEquals(type.getOpcode(Opcodes.IRETURN), instructions.getLast().getOpcode(),
-                        json.get("id").getAsString());
-            }
         }
     }
 }
