@@ -28,7 +28,7 @@ val generateRules = tasks.register<GenerateRules>("generateRules") {
 val hasVersionWarning = sc(project).current.parsed >= "1.20.1"
 sourceSets.main {
     if (!hasVersionWarning) {
-        java.exclude("**/VersionCheckWarningScreen.java", "**/SMSNClientEvents.java", "**/mixin/client/ScreenMixin.java")
+        java.exclude("**/VersionCheckWarningScreen.java")
     }
     java.srcDir(generateRules.flatMap { it.javaDirectory })
     resources.srcDir(generateRules.flatMap { it.resourceDirectory })
@@ -138,10 +138,8 @@ tasks {
             expand(props) { escapeBackslash = true }
         }
 
-        inputs.property("hasVersionWarning", hasVersionWarning)
         filesMatching("*.mixins.json") {
             expand("java" to "JAVA_${requiredJava.majorVersion}")
-            if (!hasVersionWarning) filter { line -> line.replace("\"client.ScreenMixin\"", "") }
         }
     }
 

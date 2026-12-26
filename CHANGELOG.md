@@ -13,6 +13,7 @@ Combines 1.20.1 (Fabric/Forge) and 1.21.1 (Fabric/NeoForge) releases from 1.2.7 
 - KubeJS startup update checks are blocked by default.
 - Mortaar (bundled with Chalk 2.0.x) supporter checks are blocked by default ([#21](https://github.com/gizmo-ds/smsn-mod/issues/21)).
 - Expand **Unloaded Mods** to configure mods before installing them.
+- When `disabledMixins` contains entries that need manual migration, SMSN logs a warning and shows a warning screen at startup.
 - **Advanced · Patches** distinguishes patches applied in the current session from those enabled for the next launch.
 - **Advanced · Patches** marks handwritten Mixins with a gold `[Mixin]` label.
 - YAML patch rules with [JSON Schema](src/main/rules/schema.json) and Gradle tasks (`inspectMod`, `validateRules`, `verifyRules`).
@@ -20,7 +21,7 @@ Combines 1.20.1 (Fabric/Forge) and 1.21.1 (Fabric/NeoForge) releases from 1.2.7 
 ### Changed
 
 - Renamed **General** to **Network Requests** and **QoL** to **Quality of Life**.
-- **Breaking:** **Advanced · Patches** replaces **Mixins** and uses `disabledPatches` instead of `disabledMixins`; re-disable any previously disabled Mixins and restart.
+- **Breaking change** — `disabledPatches` replaces `disabledMixins`, so disable the corresponding patches again under **Advanced · Patches** before saving and restart the game.
 - Migrated builds to Stonecutter, unifying Minecraft 1.18.2, 1.19.2, 1.20.1, 1.21.1, and 1.21.6–1.21.8 across loaders in one codebase.
 - Fabric: Tightened MC constraints (1.20.1 → `1.20.1` only; 1.21.1 → `1.21`–`1.21.1`).
 - Settings screen requires Cloth Config >= 6.3.81 (1.18.2) and >= 8.1.77 (1.19.2).

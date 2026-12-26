@@ -31,6 +31,38 @@ class SMSNConfigTest {
     }
 
     @Test
+    void warnsAboutLegacyMixinsWithoutApplyingOrOverwritingThemOnLoad() throws IOException {
+        var file = directory.resolve("smsn.json");
+        var text = """
+                {"disabledMixins":[null,"dev.aika.smsn.mixin.create_tram_additions.TramAdditionsMixin","other.Mixin"],
+                 "disabledPatches":["example:patch"]}
+                """;
+        Files.writeString(file, text);
+        var config = SMSNConfig.load(directory, false);
+        assertTrue(config.isMixinMigrationRequired());
+        assertEquals(Set.of("example:patch"), config.disabledPatches);
+        assertEquals(text, Files.readString(file));
+
+        config.save();
+        assertFalse(config.isMixinMigrationRequired());
+        assertFalse(Files.readString(file).contains("mixinMigrationRequired"));
+        assertFalse(Files.readString(file).contains("disabledMixins"));
+        assertFalse(SMSNConfig.load(directory, false).isMixinMigrationRequired());
+    }
+
+    @Test
+    void ignoresMissingEmptyAndMalformedLegacyMixins() throws IOException {
+        assertFalse(SMSNConfig.load(directory, false).isMixinMigrationRequired());
+        var file = directory.resolve("smsn.json");
+        for (var value : new String[]{"null", "[]", "[null,\"  \"]", "{}", "false", "\"bad\"", "[{},false,1]"}) {
+            Files.writeString(file, "{\"disabledMixins\":" + value + ",\"irisUpdateCheck\":true}");
+            var config = SMSNConfig.load(directory, false);
+            assertFalse(config.isMixinMigrationRequired(), value);
+            assertTrue(config.irisUpdateCheck);
+        }
+    }
+
+    @Test
     void restoresNullAndUnknownValuesWithoutResettingOtherFields() throws IOException {
         for (var value : new String[]{"null", "\"unknown\""}) {
             Files.writeString(directory.resolve("smsn.json"), "{\"quarkCelebration\":" + value
@@ -95,10 +127,28 @@ class SMSNConfigTest {
 
         var config = SMSNConfig.load(directory, false);
         assertTrue(config.irisUpdateCheck);
+        assertFalse(config.isMixinMigrationRequired());
         config.irisUpdateCheck = false;
         config.save();
         assertFalse(SMSNConfig.load(directory, false).irisUpdateCheck);
         assertEquals(legacy, Files.readString(old));
+    }
+
+    @Test
+    void failedMigrationKeepsLegacyFileAndWarning() throws IOException {
+        var old = directory.resolve("smsn.json5");
+        var text = """
+                {"irisUpdateCheck":true,"additionalStructuresSupporterCheck":"false","disabledMixins":["legacy.Mixin"]}
+                """;
+        Files.writeString(old, text);
+
+        var config = SMSNConfig.load(directory, true);
+        assertTrue(config.irisUpdateCheck);
+        assertTrue(config.isMixinMigrationRequired());
+        config.save();
+        assertTrue(config.isMixinMigrationRequired());
+        assertOnlyFile(old);
+        assertEquals(text, Files.readString(old));
     }
 
     @Test
@@ -133,12 +183,14 @@ class SMSNConfigTest {
     void failedReplacementCleansUpTempFile() throws IOException {
         Files.writeString(directory.resolve("smsn.json5"), "{\"disabledMixins\":[\"legacy.Mixin\"]}");
         var config = SMSNConfig.load(directory, false);
+        assertTrue(config.isMixinMigrationRequired());
         assertTrue(config.disabledPatches.isEmpty());
         var file = directory.resolve("smsn.json");
         Files.delete(file);
         Files.createDirectory(file);
         Files.writeString(file.resolve("keep"), "original");
         config.save();
+        assertTrue(config.isMixinMigrationRequired());
         assertEquals("original", Files.readString(file.resolve("keep")));
         assertOnlyFile(file);
     }

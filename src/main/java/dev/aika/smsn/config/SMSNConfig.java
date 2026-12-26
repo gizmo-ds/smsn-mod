@@ -80,6 +80,7 @@ public class SMSNConfig extends ModConfig {
     public boolean stopModRepostsMessages = true;
 
     public Set<String> disabledPatches = new HashSet<>();
+    private transient boolean mixinMigrationRequired;
 
     public static SMSNConfig load() {
         return load(SMSNPlatform.getConfigDir(), /*? if 1.19.2 && forge {*//*true*//*?} else {*/false/*?}*/);
@@ -90,8 +91,14 @@ public class SMSNConfig extends ModConfig {
                 (config, json, source) -> config.onLoaded(json, source, forge1192));
     }
 
+    @Override
+    void onSaved() {
+        mixinMigrationRequired = false;
+    }
+
     private boolean onLoaded(JsonObject json, Path source, boolean forge1192) {
         normalize();
+        warnAboutLegacyMixins(json, source);
         return !forge1192 || migrateAdditionalStructures(json, source);
     }
 
@@ -111,6 +118,18 @@ public class SMSNConfig extends ModConfig {
         // The old switch enabled blocking, whereas the shared switch allows the request.
         XxRexRaptorxXModsSupporterCheck = !old.getAsBoolean();
         return true;
+    }
+
+    private void warnAboutLegacyMixins(JsonObject json, Path source) {
+        var legacy = json.get("disabledMixins");
+        if (legacy == null || !legacy.isJsonArray()) return;
+        for (var entry : legacy.getAsJsonArray()) {
+            if (!entry.isJsonPrimitive() || !entry.getAsJsonPrimitive().isString() || entry.getAsString().isBlank()) continue;
+            mixinMigrationRequired = true;
+            log.warn(marker, "The disabledMixins list in {} no longer applies and will be removed on save. "
+                    + "Manually migrate your exclusions to disabledPatches in Advanced · Patches, then restart.", source);
+            return;
+        }
     }
 
     public enum QuarkCelebration implements java.util.function.Predicate<String> {

@@ -5,6 +5,8 @@
   "gui.smsn.missing_cloth_config.message": "你需要安装 Cloth Config API 才能使用游戏内配置功能。\n点击下方按钮跳转到下载页面",
   "gui.smsn.missing_cloth_config.modrinth_download": "Modrinth",
   "gui.smsn.missing_cloth_config.curseforge_download": "CurseForge",
+  "gui.smsn.mixin_migration_warning.title": "SMSN：需要迁移补丁设置",
+  "gui.smsn.mixin_migration_warning.message": "旧列表 disabledMixins 已失效，下次保存 SMSN 设置时会被移除。\n\n请打开 SMSN 设置中的“%s”，\n重新禁用对应补丁，保存后重启游戏。",
   "gui.smsn.version_check_warning.title": "版本检查警告",
   "gui.smsn.version_check_warning.forge_warn": "Forge 全局版本检查功能似乎处于开启状态。\n\n你可以点击下方的 §l禁用版本检查§r 按钮将其关闭。\n\n此警告可在 §l救救我的答辩网络§r 的设置中关闭。",
   "gui.smsn.version_check_warning.neoforge_warn": "NeoForge 全局版本检查功能似乎处于开启状态。\n\n你可以点击下方的 §l禁用版本检查§r 按钮将其关闭。\n\n此警告可在 §l救救我的答辩网络§r 的设置中关闭。",

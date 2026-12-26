@@ -2,6 +2,7 @@ package dev.aika.smsn.client.gui.screen;
 
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.components.Button;
 //? if <1.20.1 {
 /*import net.minecraft.client.gui.components.MultiLineLabel;
 *///?} else {
@@ -69,6 +70,14 @@ public abstract class WarningScreen extends Screen {
 
     public static void show(Screen screen) {
         Minecraft.getInstance().setScreen(screen);
+    }
+
+    protected void addButton(int x, int y, int width, Component label, Button.OnPress onPress) {
+        //? if <1.20.1 {
+        /*this.addRenderableWidget(new Button(x, y, width, 20, label, onPress));
+        *///?} else {
+        this.addRenderableWidget(Button.builder(label, onPress).bounds(x, y, width, 20).build());
+        //?}
     }
 
     protected abstract void addButtons(int y);

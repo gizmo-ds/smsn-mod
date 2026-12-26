@@ -73,6 +73,9 @@ public class ModConfig {
         }
     }
 
+    void onSaved() {
+    }
+
     public void save() {
         if (configFile == null) {
             log.warn(marker, "Skipping save of a config without a writable target");
@@ -83,6 +86,7 @@ public class ModConfig {
             try {
                 Files.writeString(temp, GSON.toJson(this));
                 Files.move(temp, configFile, StandardCopyOption.ATOMIC_MOVE, StandardCopyOption.REPLACE_EXISTING);
+                onSaved();
             } finally {
                 Files.deleteIfExists(temp);
             }

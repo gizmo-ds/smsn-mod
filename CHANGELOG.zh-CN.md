@@ -13,6 +13,7 @@
 - 默认阻止 KubeJS 启动时的自动更新检查。
 - 默认阻止粉笔（Chalk）2.0.x 内嵌的 Mortaar 下载赞助者名单（[#21](https://github.com/gizmo-ds/smsn-mod/issues/21)）。
 - 展开“未加载模组”即可提前配置未安装的模组。
+- `disabledMixins` 中有需要手动迁移的条目时，SMSN 会在启动时记录警告，并在进入主菜单前显示迁移提醒。
 - “高级 · 补丁”页区分本次启动已应用的补丁和下次启动将启用的补丁。
 - “高级 · 补丁”页用金色 `[Mixin]` 标签区分手写 Mixin 和规则补丁。
 - YAML 补丁规则系统，附带 [JSON Schema](src/main/rules/schema.json) 与 Gradle 任务（`inspectMod`、`validateRules`、`verifyRules`）。
@@ -20,7 +21,7 @@
 ### 变更
 
 - “一般”页更名为“网络请求”，“QoL”页更名为“体验优化”。
-- **破坏性变更**：“高级 · 补丁”页取代“Mixins”页，改用 `disabledPatches`，不再读取 `disabledMixins`；此前禁用过的 Mixin 需重新禁用并重启游戏。
+- **破坏性变更** — `disabledPatches` 取代了 `disabledMixins`，请在保存前到“高级 · 补丁”重新禁用对应补丁，保存后重启游戏。
 - 构建迁移至 Stonecutter，在同一套源码中统一维护 Minecraft 1.18.2、1.19.2、1.20.1、1.21.1 与 1.21.6–1.21.8 各加载器版本。
 - Fabric：收紧 MC 版本限制（1.20.1 仅限 `1.20.1`，1.21.1 仅限 `1.21`–`1.21.1`）。
 - 设置界面最低 Cloth Config 版本：1.18.2 需 6.3.81+，1.19.2 需 8.1.77+。

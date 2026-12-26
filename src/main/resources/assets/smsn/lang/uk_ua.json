@@ -5,6 +5,8 @@
   "gui.smsn.missing_cloth_config.message": "Вам потрібно встановити мод Cloth Config, щоб використовувати функцію налаштування в грі.\nНатисніть кнопку нижче, щоб перейти на сторінку завантаження",
   "gui.smsn.missing_cloth_config.modrinth_download": "Modrinth",
   "gui.smsn.missing_cloth_config.curseforge_download": "CurseForge",
+  "gui.smsn.mixin_migration_warning.title": "SMSN: перенесіть налаштування патчів",
+  "gui.smsn.mixin_migration_warning.message": "Список disabledMixins більше не діє. SMSN видалить його під час наступного збереження налаштувань.\n\nУ налаштуваннях SMSN знову вимкніть потрібні патчі в розділі «%s», збережіть зміни й перезапустіть гру.",
   "config.smsn.@title": "Налаштування Save My Shit Network",
   "config.smsn.@switch.true": "§aТак",
   "config.smsn.@switch.false": "§cНі",

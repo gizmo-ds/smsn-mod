@@ -5,6 +5,8 @@
   "gui.smsn.missing_cloth_config.message": "You'll need to install the Cloth Config mod to use the in-game configuration feature.\nClick the button below to jump to the download page",
   "gui.smsn.missing_cloth_config.modrinth_download": "Modrinth",
   "gui.smsn.missing_cloth_config.curseforge_download": "CurseForge",
+  "gui.smsn.mixin_migration_warning.title": "SMSN: Patch migration required",
+  "gui.smsn.mixin_migration_warning.message": "SMSN no longer applies disabledMixins and will remove the list the next time you save its settings.\n\nIn SMSN settings, disable the affected patches again under “%s”, then save and restart the game.",
   "gui.smsn.version_check_warning.title": "Version Check Warning",
   "gui.smsn.version_check_warning.forge_warn": "Forge global version checking appears to be enabled.\n\nClick §lDisable Version Check§r button below to turn it off.\n\nThis warning can be turned off in the §lSave My Shit Network§r settings.",
   "gui.smsn.version_check_warning.neoforge_warn": "NeoForge global version checking appears to be enabled.\n\nClick §lDisable Version Check§r button below to turn it off.\n\nThis warning can be turned off in the §lSave My Shit Network§r settings.",

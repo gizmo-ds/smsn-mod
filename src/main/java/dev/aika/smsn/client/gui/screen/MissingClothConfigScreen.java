@@ -28,14 +28,6 @@ public final class MissingClothConfigScreen extends WarningScreen {
         addButton(left, y + 24, 300, CommonComponents.GUI_BACK, b -> onClose());
     }
 
-    private void addButton(int x, int y, int width, Component label, Button.OnPress onPress) {
-        //? if <1.20.1 {
-        /*this.addRenderableWidget(new Button(x, y, width, 20, label, onPress));
-        *///?} else {
-        this.addRenderableWidget(Button.builder(label, onPress).bounds(x, y, width, 20).build());
-        //?}
-    }
-
     private Button.OnPress openLink(String link) {
         //? if <1.20.1 {
         /*return button -> show(new ConfirmLinkScreen(confirmed -> {
