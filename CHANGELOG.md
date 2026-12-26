@@ -7,6 +7,8 @@ Combines 1.20.1 (Fabric/Forge) and 1.21.1 (Fabric/NeoForge) releases from 1.2.7 
 
 ## [Unreleased]
 
+## [2.0.1] - 2026-12-27
+
 ### Fixed
 
 - Fixed unresponsive buttons on SMSN warning screens, including the missing Cloth Config prompt ([#22](https://github.com/gizmo-ds/smsn-mod/issues/22)).
@@ -214,7 +216,8 @@ Combines 1.20.1 (Fabric/Forge) and 1.21.1 (Fabric/NeoForge) releases from 1.2.7 
 - Refactored config API (Fabric/Forge/NeoForge).
 - 1.21.1 (Fabric/NeoForge): Updated missing Cloth Config screen.
 
-[Unreleased]: https://github.com/gizmo-ds/smsn-mod/compare/v2.0.0...HEAD
+[Unreleased]: https://github.com/gizmo-ds/smsn-mod/compare/v2.0.1...HEAD
+[2.0.1]: https://github.com/gizmo-ds/smsn-mod/compare/v2.0.0...v2.0.1
 [2.0.0]: https://github.com/gizmo-ds/smsn-mod/compare/918aaeed3b6038d2b753e6de3dc77675100c5952...v2.0.0
 [1.4.5]: https://github.com/gizmo-ds/smsn-mod/compare/dd22b3c0bd08f4fa08a8c85d99e22e4e9a5dcb5f...e831547f0c330bb1ee00fff87e5baacb968bae2b
 [1.4.4]: https://github.com/gizmo-ds/smsn-mod/compare/163c577ae6e4daecf9649dbedab3ad7d46bd505b...dd22b3c0bd08f4fa08a8c85d99e22e4e9a5dcb5f
