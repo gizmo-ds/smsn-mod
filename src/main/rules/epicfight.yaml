@@ -1,0 +1,33 @@
+schemaVersion: 1
+modId: epicfight
+side: CLIENT
+sources:
+  forge_20_15_5:
+    version: "20.15.5"
+    artifact: epic-fight-20.15.5-mc1.20.1-forge.jar
+    sha256: "5d57c01ca676bcede98421e2c5cdd11027d4924e5fe9b5b5fcba23ce6084ef9e"
+  neoforge_21_18_0:
+    version: "21.18.0"
+    artifact: epic-fight-21.18.0-mc1.21.1-neoforge.jar
+    sha256: "b6437157657c6f2b1152acd5ea002b2324960156f6e55e157ff6aa53fe2578dd"
+
+patches:
+  # Return false from supported() instead of init(String) so AuthenticationHelperImpl still initializes
+  # and opening the Cosmetics screen does not fail, while skipping autoLogin and remote skin lookups.
+  - id: online_cosmetics
+    source: [forge_20_15_5, neoforge_21_18_0]
+    target: yesman.epicfight.client.online.EpicFightServerConnectionHelper
+    classMatch:
+      fields:
+        - name: SUPPORTED
+          desc: "Z"
+          static: true
+      methods:
+        - name: init
+          desc: "(Ljava/lang/String;)Z"
+          static: true
+    match: { method: supported, desc: "()Z", static: true }
+    when: { config: epicFightCosmetics, equals: false }
+    action:
+      type: RETURN_VALUE
+      value: false

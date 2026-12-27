@@ -30,6 +30,7 @@ public class SMSNConfig extends ModConfig {
     public boolean petrolparkBadgeCheck = false;
     public boolean bagusLibSupportersCheck = false;
     public boolean exposureGoldenCameraSkin = false;
+    public boolean epicFightCosmetics = true;
     public boolean mortaarSupporterCheck = false;
     public boolean ribbitsSupporterHat = false;
     public boolean projecteUUIDCheck = false;

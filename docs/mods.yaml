@@ -87,6 +87,14 @@ enigmaticlegacy:
     en_us: Skips update checks and downloading the Devoted Believers list.
     zh_cn: 跳过更新检查和虔诚信徒名单的下载。
 
+epicfight:
+  links:
+    CurseForge: https://www.curseforge.com/minecraft/mc-mods/epic-fight-mod
+    Modrinth: https://modrinth.com/mod/epic-fight
+  description:
+    en_us: Skips automatic login and online cosmetic lookups while keeping local cape physics working.
+    zh_cn: 跳过自动登录和在线饰品查询，同时保留本地披风物理模拟。
+
 exposure:
   links:
     CurseForge: https://www.curseforge.com/minecraft/mc-mods/exposure

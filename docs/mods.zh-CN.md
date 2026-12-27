@@ -18,6 +18,7 @@
 | 植物魔法<br>Botania | [CurseForge (Fabric)](<https://www.curseforge.com/minecraft/mc-mods/botania-fabric>) · [CurseForge (Forge)](<https://www.curseforge.com/minecraft/mc-mods/botania>) | 跳过贡献者名单的下载。 | 1 |
 | Citadel | [CurseForge](<https://www.curseforge.com/minecraft/mc-mods/citadel>) | 跳过贡献者在线检查，并禁用愚人节效果。 | 2 |
 | 神秘遗物<br>Enigmatic Legacy | [CurseForge](<https://www.curseforge.com/minecraft/mc-mods/enigmatic-legacy>) | 跳过更新检查和虔诚信徒名单的下载。 | 2 |
+| 史诗战斗<br>Epic Fight | [CurseForge](<https://www.curseforge.com/minecraft/mc-mods/epic-fight-mod>) · [Modrinth](<https://modrinth.com/mod/epic-fight>) | 跳过自动登录和在线饰品查询，同时保留本地披风物理模拟。 | 1 |
 | 拾光定影<br>Exposure | [CurseForge](<https://www.curseforge.com/minecraft/mc-mods/exposure>) | 跳过金色相机皮肤的赞助者检查。 | 2 |
 | Fancy Toasts \| Better Advancements<br>FancyToasts | [CurseForge](<https://www.curseforge.com/minecraft/mc-mods/fancy-toasts>) | 使用模组自带的致谢名单，不再联网下载。 | 1 |
 | 魔法巫师<br>Hexerei | [CurseForge](<https://www.curseforge.com/minecraft/mc-mods/hexerei>) | 禁用赞助者福利的在线检查。 | 2 |

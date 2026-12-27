@@ -7,6 +7,10 @@
 
 ## [未发布][Unreleased]
 
+### 新增
+
+- 新增阻止史诗战斗（Epic Fight）自动登录和在线饰品请求的选项，默认允许（[#23](https://github.com/gizmo-ds/smsn-mod/issues/23)）。
+
 ## [2.0.1] - 2026-12-27
 
 ### 修复

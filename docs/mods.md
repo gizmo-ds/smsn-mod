@@ -18,6 +18,7 @@ This list covers all builds. Available patches depend on Minecraft, the loader a
 | Botania | [CurseForge (Fabric)](<https://www.curseforge.com/minecraft/mc-mods/botania-fabric>) · [CurseForge (Forge)](<https://www.curseforge.com/minecraft/mc-mods/botania>) | Skips downloading the contributor list. | 1 |
 | Citadel | [CurseForge](<https://www.curseforge.com/minecraft/mc-mods/citadel>) | Skips online contributor checks and disables April Fools’ effects. | 2 |
 | Enigmatic Legacy | [CurseForge](<https://www.curseforge.com/minecraft/mc-mods/enigmatic-legacy>) | Skips update checks and downloading the Devoted Believers list. | 2 |
+| Epic Fight | [CurseForge](<https://www.curseforge.com/minecraft/mc-mods/epic-fight-mod>) · [Modrinth](<https://modrinth.com/mod/epic-fight>) | Skips automatic login and online cosmetic lookups while keeping local cape physics working. | 1 |
 | Exposure | [CurseForge](<https://www.curseforge.com/minecraft/mc-mods/exposure>) | Skips supporter checks for the golden camera skin. | 2 |
 | FancyToasts | [CurseForge](<https://www.curseforge.com/minecraft/mc-mods/fancy-toasts>) | Shows built-in credits instead of downloading them. | 1 |
 | Hexerei | [CurseForge](<https://www.curseforge.com/minecraft/mc-mods/hexerei>) | Disables online checks for supporter benefits. | 2 |
