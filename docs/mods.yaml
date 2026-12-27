@@ -109,6 +109,14 @@ fancytoasts:
     en_us: Shows built-in credits instead of downloading them.
     zh_cn: 使用模组自带的致谢名单，不再联网下载。
 
+hammerlib:
+  links:
+    CurseForge: https://www.curseforge.com/minecraft/mc-mods/hammer-lib
+    Modrinth: https://modrinth.com/mod/hammer-lib
+  description:
+    en_us: Skips startup Stop Mod Reposts checks, remote link repository fetches, and online emissive skin lookups.
+    zh_cn: 跳过启动时的 Stop Mod Reposts 检查、远程链接库拉取和在线发光皮肤查询。
+
 hexerei:
   links:
     CurseForge: https://www.curseforge.com/minecraft/mc-mods/hexerei

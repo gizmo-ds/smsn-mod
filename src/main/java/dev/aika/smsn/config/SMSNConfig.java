@@ -31,6 +31,9 @@ public class SMSNConfig extends ModConfig {
     public boolean bagusLibSupportersCheck = false;
     public boolean exposureGoldenCameraSkin = false;
     public boolean epicFightCosmetics = true;
+    @RequiresRestart
+    public boolean hammerLibOnlineChecks = false;
+    public boolean hammerLibEmissiveSkins = false;
     public boolean mortaarSupporterCheck = false;
     public boolean ribbitsSupporterHat = false;
     public boolean projecteUUIDCheck = false;

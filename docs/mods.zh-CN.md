@@ -21,6 +21,7 @@
 | 史诗战斗<br>Epic Fight | [CurseForge](<https://www.curseforge.com/minecraft/mc-mods/epic-fight-mod>) · [Modrinth](<https://modrinth.com/mod/epic-fight>) | 跳过自动登录和在线饰品查询，同时保留本地披风物理模拟。 | 1 |
 | 拾光定影<br>Exposure | [CurseForge](<https://www.curseforge.com/minecraft/mc-mods/exposure>) | 跳过金色相机皮肤的赞助者检查。 | 2 |
 | Fancy Toasts \| Better Advancements<br>FancyToasts | [CurseForge](<https://www.curseforge.com/minecraft/mc-mods/fancy-toasts>) | 使用模组自带的致谢名单，不再联网下载。 | 1 |
+| 锤子核心<br>HammerLib | [CurseForge](<https://www.curseforge.com/minecraft/mc-mods/hammer-lib>) · [Modrinth](<https://modrinth.com/mod/hammer-lib>) | 跳过启动时的 Stop Mod Reposts 检查、远程链接库拉取和在线发光皮肤查询。 | 4 |
 | 魔法巫师<br>Hexerei | [CurseForge](<https://www.curseforge.com/minecraft/mc-mods/hexerei>) | 禁用赞助者福利的在线检查。 | 2 |
 | Illager Revolution | [CurseForge](<https://www.curseforge.com/minecraft/mc-mods/illager-revolution>) | 跳过特殊皮肤的 Patreon 赞助者检查。 | 1 |
 | Immersive Caves | [CurseForge](<https://www.curseforge.com/minecraft/mc-mods/immersive-caves>) | 隐藏进入世界时的 Discord 邀请。 | 1 |

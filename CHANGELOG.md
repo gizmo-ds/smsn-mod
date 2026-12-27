@@ -10,6 +10,7 @@ Combines 1.20.1 (Fabric/Forge) and 1.21.1 (Fabric/NeoForge) releases from 1.2.7 
 ### Added
 
 - Added an option to block Epic Fight online cosmetics and automatic login requests, allowed by default ([#23](https://github.com/gizmo-ds/smsn-mod/issues/23)).
+- HammerLib startup repost checks, remote link repository fetches, and online emissive skin lookups are blocked by default ([#24](https://github.com/gizmo-ds/smsn-mod/issues/24)).
 
 ### Changed
 

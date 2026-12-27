@@ -1,0 +1,116 @@
+schemaVersion: 1
+modId: hammerlib
+sources:
+  forge_19_3_82:
+    version: "19.3.82"
+    artifact: HammerLib-1.19.2-19.3.82.jar
+    sha256: "a33ee9d4822cc281c9920d8e46b41717f7c33ddc03ec934fbe86c0a56fdb399d"
+  forge_20_1_50:
+    version: "20.1.50"
+    artifact: HammerLib-1.20.1-20.1.50.jar
+    sha256: "118a192c8c215436d75bb7c64120dba7db37695ed0d823f6b4c0ba08d09325bf"
+  neoforge_21_1_44:
+    version: "21.1.44"
+    artifact: HammerLib-1.21.1-21.1.44.jar
+    sha256: "124bb42041f8abf7611892541792c467c2b9b9147608afc1b91730f11173a6d6"
+  neoforge_21_1_45:
+    version: "21.1.45"
+    artifact: HammerLib-1.21.1-21.1.45.jar
+    sha256: "dfa321c42729a28bc79cc6a4b666be2a9a08a1b45781977bb2f2b61775c3674a"
+
+patches:
+  # Skip the background link_repository.json fetches while keeping the bundled DEFAULT_JSON entries.
+  - id: link_repository
+    source: [forge_19_3_82, forge_20_1_50, neoforge_21_1_44, neoforge_21_1_45]
+    target: org.zeith.hammerlib.util.ZeithLinkRepository$Storage$1
+    match:
+      method: lambda$new$1
+      desc: "(Ljava/util/List;Ljava/util/function/Consumer;)V"
+      static: true
+      contains:
+        - type: INVOKE
+          owner: org/zeith/hammerlib/util/java/net/HttpRequest
+          name: get
+          desc: "(Ljava/lang/CharSequence;)Lorg/zeith/hammerlib/util/java/net/HttpRequest;"
+    when: { config: hammerLibOnlineChecks, equals: false }
+    action: RETURN_VOID
+
+  # Keep the initial List.of() and the original final field assignment after the catch.
+  - id: repost_sites
+    source: [forge_19_3_82, forge_20_1_50, neoforge_21_1_44, neoforge_21_1_45]
+    target: org.zeith.hammerlib.core.adapter.ModSourceAdapter
+    classMatch:
+      fields:
+        - { name: ILLEGAL_SITES, desc: "Ljava/util/List;", static: true }
+    match:
+      method: "<clinit>"
+      desc: "()V"
+      static: true
+      contains:
+        - { type: INVOKE, owner: java/util/List, name: of, desc: "()Ljava/util/List;" }
+        - type: INVOKE
+          owner: org/zeith/hammerlib/util/java/net/HttpRequest
+          name: get
+          desc: "(Ljava/lang/CharSequence;)Lorg/zeith/hammerlib/util/java/net/HttpRequest;"
+        - type: INVOKE
+          owner: org/zeith/hammerlib/util/java/net/HttpRequest
+          name: userAgent
+          desc: "(Ljava/lang/String;)Lorg/zeith/hammerlib/util/java/net/HttpRequest;"
+        - type: INVOKE
+          owner: org/zeith/hammerlib/util/java/net/HttpRequest
+          name: body
+          desc: "()Ljava/lang/String;"
+        - type: INVOKE
+          owner: org/zeith/hammerlib/util/shaded/json/JSONTokener
+          name: "<init>"
+          desc: "(Ljava/lang/String;)V"
+        - type: INVOKE
+          owner: org/zeith/hammerlib/util/shaded/json/JSONTokener
+          name: nextValueARR
+          desc: "()Ljava/util/Optional;"
+        - { type: INVOKE, owner: java/util/Optional, name: stream, desc: "()Ljava/util/stream/Stream;" }
+        - type: INVOKE
+          owner: java/util/stream/Stream
+          name: flatMap
+          desc: "(Ljava/util/function/Function;)Ljava/util/stream/Stream;"
+        - { type: INVOKE, owner: java/util/stream/Stream, name: toList, desc: "()Ljava/util/List;" }
+    when: { config: hammerLibOnlineChecks, equals: false }
+    action: SKIP_STATIC_REFRESH
+
+  - id: emissive_profile
+    source: [forge_19_3_82, forge_20_1_50, neoforge_21_1_44, neoforge_21_1_45]
+    side: CLIENT
+    target: org.zeith.hammerlib.client.render.entity.player.EmissiveSkinHelper
+    match:
+      method: adaptGameProfileToEmissiveTextures
+      desc: "(Lcom/mojang/authlib/GameProfile;)Lcom/mojang/authlib/GameProfile;"
+      static: true
+      contains:
+        - type: INVOKE
+          owner: org/zeith/hammerlib/util/java/net/HttpRequest
+          name: head
+          desc: "(Ljava/lang/CharSequence;)Lorg/zeith/hammerlib/util/java/net/HttpRequest;"
+        - type: INVOKE
+          owner: org/zeith/hammerlib/util/java/net/HttpRequest
+          name: get
+          desc: "(Ljava/lang/CharSequence;)Lorg/zeith/hammerlib/util/java/net/HttpRequest;"
+    when: { config: hammerLibEmissiveSkins, equals: false }
+    action: { type: RETURN_VALUE, value: { preset: ARGUMENT, index: 0 } }
+
+  - id: emissive_types
+    source: [forge_19_3_82, forge_20_1_50, neoforge_21_1_44, neoforge_21_1_45]
+    side: CLIENT
+    target: org.zeith.hammerlib.client.render.entity.player.EmissiveSkinHelper
+    match:
+      method: findEmissiveTextureTypes
+      desc: "(Ljava/lang/String;)Ljava/util/EnumSet;"
+      static: true
+      contains:
+        - type: INVOKE
+          owner: org/zeith/hammerlib/util/java/net/HttpRequest
+          name: get
+          desc: "(Ljava/lang/CharSequence;)Lorg/zeith/hammerlib/util/java/net/HttpRequest;"
+    when: { config: hammerLibEmissiveSkins, equals: false }
+    action:
+      type: RETURN_VALUE
+      value: { preset: EMPTY_ENUM_SET, enumType: com/mojang/authlib/minecraft/MinecraftProfileTexture$Type }

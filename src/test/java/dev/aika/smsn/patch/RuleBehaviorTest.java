@@ -9,21 +9,27 @@ import org.junit.jupiter.api.Test;
 import org.objectweb.asm.ClassReader;
 import org.objectweb.asm.ClassWriter;
 import org.objectweb.asm.Type;
+import org.objectweb.asm.tree.*;
 
 import java.io.IOException;
 import java.io.InputStreamReader;
+import java.lang.reflect.Modifier;
 import java.net.HttpURLConnection;
 import java.net.URI;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
+import java.util.EnumSet;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 import java.util.concurrent.CompletableFuture;
+import java.util.function.Consumer;
 
 import static dev.aika.smsn.patch.PatchTestSupport.*;
 import static org.junit.jupiter.api.Assertions.*;
+import static org.objectweb.asm.Opcodes.*;
 
 class RuleBehaviorTest {
     private final SMSNConfig previous = SMSN.CONFIG;
@@ -53,7 +59,11 @@ class RuleBehaviorTest {
                             .replace("hu/qliqs/WsClient", Type.getInternalName(Socket.class))
                             .replace("net/minecraft/server/MinecraftServer", Type.getInternalName(Socket.class))
                             .replace("org/java_websocket/exceptions/WebsocketNotConnectedException", "java/lang/IllegalStateException")
-                            .replace("net/minecraft/server/level/ServerPlayer", "java/net/HttpURLConnection");
+                            .replace("net/minecraft/server/level/ServerPlayer", "java/net/HttpURLConnection")
+                            .replace("org/zeith/hammerlib/util/java/net/HttpRequest", Type.getInternalName(FakeHttpRequest.class))
+                            .replace("org/zeith/hammerlib/util/shaded/json/JSONTokener", Type.getInternalName(Tokener.class))
+                            .replace("com/mojang/authlib/minecraft/MinecraftProfileTexture$Type", "java/lang/Thread$State")
+                            .replace("com/mojang/authlib/GameProfile", "java/lang/String");
                     variants.add(Variant.parse(JsonParser.parseString(mapped).getAsJsonObject()));
                 }
                 assertFalse(variants.isEmpty(), "Missing target " + target);
@@ -68,6 +78,10 @@ class RuleBehaviorTest {
         var node = readClass(fixture, ClassReader.EXPAND_FRAMES);
         var results = PatchEngine.apply(node, List.of(patches));
         for (var patch : patches) assertEquals(PatchStatus.APPLIED, results.get(patch.id()), patch.id());
+        return define(fixture, node);
+    }
+
+    private static Class<?> define(Class<?> fixture, ClassNode node) {
         var writer = new ClassWriter(0);
         node.accept(writer);
         var bytes = writer.toByteArray();
@@ -236,6 +250,171 @@ class RuleBehaviorTest {
             };
             play.invoke(null, "test", "en", new HttpURLConnection[]{fake});
             assertEquals(enabled ? 1 : 0, requests[0]);
+        }
+    }
+
+    public static class FakeHttpRequest {
+        public static int requests;
+
+        public static FakeHttpRequest get(CharSequence url) {
+            requests++;
+            return new FakeHttpRequest();
+        }
+
+        public static FakeHttpRequest head(CharSequence url) { return get(url); }
+        public FakeHttpRequest userAgent(String name) { return this; }
+        public String body() { return "remote"; }
+    }
+
+    public record Tokener(String body) {
+        public Optional<List<String>> nextValueARR() { return Optional.of(List.of(body)); }
+    }
+
+    public static class RepostSites {
+        public static final List<String> ILLEGAL_SITES;
+
+        static {
+            List<String> sites = List.of();
+            try {
+                sites = new Tokener(FakeHttpRequest.get("sites").userAgent("test").body())
+                        .nextValueARR().stream().flatMap(List::stream).toList();
+            } catch (Throwable error) {
+                error.printStackTrace();
+            }
+            ILLEGAL_SITES = sites;
+        }
+    }
+
+    @Test
+    void hammerLibStaticRefreshKeepsTheOriginalFinalAssignment() throws Exception {
+        var patch = rule("hammerlib:repost_sites", "org.zeith.hammerlib.core.adapter.ModSourceAdapter");
+        for (int flags : FRAME_FLAGS) {
+            for (boolean enabled : new boolean[]{false, true}) {
+                FakeHttpRequest.requests = 0;
+                SMSN.CONFIG.hammerLibOnlineChecks = enabled;
+                var node = readClass(RepostSites.class, flags);
+                assertEquals(PatchStatus.APPLIED, PatchEngine.apply(node, List.of(patch)).get(patch.id()));
+                var sites = define(RepostSites.class, node).getField("ILLEGAL_SITES");
+                assertTrue(Modifier.isFinal(sites.getModifiers()));
+                assertEquals(enabled ? List.of("remote") : List.of(), sites.get(null));
+                assertEquals(enabled ? 1 : 0, FakeHttpRequest.requests);
+            }
+        }
+    }
+
+    @Test
+    void hammerLibRejectsChangedInitializersWithoutPartialRewrites() throws Exception {
+        var patch = rule("hammerlib:repost_sites", "org.zeith.hammerlib.core.adapter.ModSourceAdapter");
+        for (String change : List.of("before", "inside", "after", "registration", "handler", "finally", "call", "field")) {
+            var node = readClass(RepostSites.class, ClassReader.EXPAND_FRAMES);
+            var method = patch.select(node).method();
+            var code = method.instructions;
+            var block = method.tryCatchBlocks.get(0);
+            switch (change) {
+                case "before", "inside", "after" -> {
+                    node.fields.add(new FieldNode(ACC_PUBLIC | ACC_STATIC | ACC_FINAL, "extra", "I", null, null));
+                    var write = new InsnList();
+                    write.add(new InsnNode(ICONST_5));
+                    write.add(new FieldInsnNode(PUTSTATIC, node.name, "extra", "I"));
+                    if (change.equals("before")) code.insert(write);
+                    else if (change.equals("inside")) code.insert(block.start, write);
+                    else {
+                        for (var insn : code) if (insn.getOpcode() == RETURN) code.insertBefore(insn, write);
+                    }
+                }
+                case "registration" -> code.insert(block.start,
+                        new MethodInsnNode(INVOKESTATIC, node.name, "register", "()V", false));
+                case "handler" -> method.tryCatchBlocks.clear();
+                case "finally" -> block.type = null;
+                case "call" -> {
+                    for (var insn : code) {
+                        if (insn instanceof MethodInsnNode call && call.name.equals("get")) call.name = "head";
+                    }
+                }
+                case "field" -> node.fields.get(0).desc = "Ljava/util/Collection;";
+            }
+            var before = code.toArray();
+            var status = PatchEngine.apply(node, List.of(patch)).get(patch.id());
+            boolean unmatched = change.equals("call") || change.equals("field");
+            assertEquals(unmatched ? PatchStatus.UNMATCHED : PatchStatus.SKIPPED, status, change);
+            assertArrayEquals(before, code.toArray(), change);
+            if (!unmatched) assertThrows(IllegalArgumentException.class,
+                    () -> PatchEngine.applyChecked(node, List.of(patch), (p, match) -> {}), change);
+            if (change.equals("before") || change.equals("inside") || change.equals("after")) {
+                var type = define(RepostSites.class, node);
+                assertEquals(5, type.getField("extra").get(null));
+                assertEquals(List.of("remote"), type.getField("ILLEGAL_SITES").get(null));
+            }
+        }
+        assertThrows(IllegalArgumentException.class, () -> variants("unsafe", """
+                {"match":{"method":"<clinit>","desc":"()V","static":true},"action":"RETURN_VOID"}
+                """));
+    }
+
+    public static class EmissiveSkins {
+        public static String adaptGameProfileToEmissiveTextures(String name) {
+            FakeHttpRequest.head(name);
+            return FakeHttpRequest.get(name).body();
+        }
+
+        public static EnumSet<Thread.State> findEmissiveTextureTypes(String id) {
+            if (FakeHttpRequest.get(id) == null) return EnumSet.noneOf(Thread.State.class);
+            return EnumSet.of(Thread.State.NEW);
+        }
+    }
+
+    @Test
+    void hammerLibEmissiveRulesHandleSignatureAndCallSiteChangesIndependently() throws Exception {
+        String target = "org.zeith.hammerlib.client.render.entity.player.EmissiveSkinHelper";
+        var profile = rule("hammerlib:emissive_profile", target);
+        var types = rule("hammerlib:emissive_types", target);
+        var type = apply(EmissiveSkins.class, profile, types);
+        var adapt = type.getMethod("adaptGameProfileToEmissiveTextures", String.class);
+        var find = type.getMethod("findEmissiveTextureTypes", String.class);
+        for (boolean enabled : new boolean[]{false, true, false}) {
+            FakeHttpRequest.requests = 0;
+            SMSN.CONFIG.hammerLibEmissiveSkins = enabled;
+            assertEquals(enabled ? "remote" : "local", adapt.invoke(null, "local"));
+            assertEquals(enabled ? EnumSet.of(Thread.State.NEW) : EnumSet.noneOf(Thread.State.class), find.invoke(null, "id"));
+            assertEquals(enabled ? 3 : 0, FakeHttpRequest.requests);
+        }
+        for (String change : List.of("descriptor", "static", "call")) {
+            var node = readClass(EmissiveSkins.class, 0);
+            var method = profile.select(node).method();
+            if (change.equals("descriptor")) method.desc = "(Ljava/lang/String;)Ljava/lang/Object;";
+            else if (change.equals("static")) method.access &= ~ACC_STATIC;
+            else for (var insn : method.instructions) {
+                if (insn instanceof MethodInsnNode call && call.name.equals("head")) call.name = "get";
+            }
+            var before = method.instructions.toArray();
+            var status = PatchEngine.apply(node, List.of(profile, types));
+            assertEquals(PatchStatus.UNMATCHED, status.get(profile.id()), change);
+            assertArrayEquals(before, method.instructions.toArray());
+            assertEquals(PatchStatus.APPLIED, status.get(types.id()));
+        }
+    }
+
+    public static class LinkStorage {
+        public static void lambda$new$1(List<String> urls, Consumer<String> consumer) {
+            for (String url : urls) {
+                FakeHttpRequest.get(url);
+                consumer.accept("remote");
+            }
+        }
+    }
+
+    @Test
+    void hammerLibLinkRepositoryRespectsOnlineChecksSwitch() throws Exception {
+        var patch = rule("hammerlib:link_repository", "org.zeith.hammerlib.util.ZeithLinkRepository$Storage$1");
+        var type = apply(LinkStorage.class, patch);
+        var fetch = type.getMethod("lambda$new$1", List.class, Consumer.class);
+        for (boolean enabled : new boolean[]{false, true, false}) {
+            FakeHttpRequest.requests = 0;
+            var received = new ArrayList<String>();
+            SMSN.CONFIG.hammerLibOnlineChecks = enabled;
+            fetch.invoke(null, List.of("https://example.invalid/links.json"), (Consumer<String>) received::add);
+            assertEquals(enabled ? 1 : 0, FakeHttpRequest.requests);
+            assertEquals(enabled ? List.of("remote") : List.of(), received);
         }
     }
 
