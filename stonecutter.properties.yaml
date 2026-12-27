@@ -78,15 +78,11 @@ fabric:
     deps:
       fabric_api: "0.92.13+1.20.1"
       modmenu: "7.2.2"
-      integrations:
-        - "maven.modrinth:unionlib:1.20.1-12.0.18-Fabric"
   "1.21.1":
     mod.mc_compat: ">=1.21 <1.21.2"
     deps:
       fabric_api: "0.116.19+1.21.1"
       modmenu: "11.0.5"
-      integrations:
-        - "maven.modrinth:unionlib:1.21.1-12.0.18-Fabric"
   "1.21.6":
     mod.mc_compat: ">=1.21.6 <1.21.9"
     deps:
@@ -139,7 +135,6 @@ forge:
     deps:
       forge: "1.20.1-47.4.5"
       integrations:
-        - "maven.modrinth:unionlib:1.20.1-12.0.18-Forge"
         - "maven.modrinth:illager-revolution:1.2"
 
 neoforge:
@@ -148,8 +143,6 @@ neoforge:
     deps:
       neoforge: "21.1.264"
       neoforge_min: "21"
-      integrations:
-        - "maven.modrinth:unionlib:1.21.1-12.0.18-NeoForge"
   "1.21.6":
     mod.mc_compat: "[1.21.6, 1.21.9)"
     deps:

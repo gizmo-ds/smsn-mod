@@ -5,6 +5,18 @@ sources:
     version: "12.0.18"
     artifact: unionlib-1.20.1-12.0.18-Forge.jar
     sha256: 654bbe77fad3f07be00d95d84e702c6eda0b7c0ce9629381867e198cd8425a1a
+  fabric_1201:
+    version: "12.0.18"
+    artifact: unionlib-1.20.1-12.0.18-Fabric.jar
+    sha256: 3a4d4f5e592edbf81e1a071303d593ce1ca4137a9edacbf9ae3d9392c0c736f8
+  fabric_1211:
+    version: "12.0.18"
+    artifact: unionlib-1.21.1-12.0.18-Fabric.jar
+    sha256: 5aa6e1268eb54163999c94cb63da454a9c1f167675d035f58c006b04db2fd322
+  neoforge:
+    version: "12.0.18"
+    artifact: unionlib-1.21.1-12.0.18-NeoForge.jar
+    sha256: c17d45e053844b1a5f6fa847f2658c0476a0770d476d3ffd3808ed877f8b6a96
 
 defaults:
   target: com.stereowalker.unionlib.supporter.Cosmetics
@@ -14,23 +26,55 @@ defaults:
 
 patches:
   - id: connect_to_cosmetic_db
+    source: [forge, fabric_1201, fabric_1211, neoforge]
     match: { method: onConnectToCosmeticDB, desc: "(Ljava/lang/Runnable;)V" }
 
   - id: fetch_owned_cosmetics
+    source: [forge, fabric_1201, fabric_1211, neoforge]
     match: { method: fetchOwnedCosmetics, desc: "(Ljava/util/UUID;Ljava/lang/Runnable;)V" }
 
   - id: poll_cosmetics
+    source: [forge, fabric_1201, fabric_1211, neoforge]
     match: { method: pollCosmetics, desc: "()V" }
 
   - id: obtain_cosmetics
+    source: [forge, fabric_1201, fabric_1211, neoforge]
     match: { method: obtainCosmetics, desc: "(Ljava/io/File;Z)V" }
 
+  - id: obtain_all_cosmetics
+    source: [forge, fabric_1201, fabric_1211, neoforge]
+    classMatch:
+      fields:
+        - { name: ALL_COSMETICS, desc: "Ljava/util/Map;", static: true }
+        - { name: NONE, desc: "Lcom/stereowalker/unionlib/supporter/Cosmetic;", static: true }
+    match:
+      method: obtainAllCosmetics
+      desc: "(Ljava/io/File;Ljava/io/File;Ljava/io/File;Z)V"
+      contains:
+        - type: INVOKE
+          owner: java/util/concurrent/CompletableFuture
+          name: runAsync
+          desc: "(Ljava/lang/Runnable;)Ljava/util/concurrent/CompletableFuture;"
+        - type: INVOKE
+          owner: java/util/concurrent/CompletableFuture
+          name: whenComplete
+          desc: "(Ljava/util/function/BiConsumer;)Ljava/util/concurrent/CompletableFuture;"
+    action:
+      type: RETURN_VOID
+      # Keep cached cosmetics, or supply the default entry before skipping the download.
+      ifEmpty: ALL_COSMETICS
+      setFields:
+        - name: ALL_COSMETICS
+          value: { preset: SINGLETON_MAP, key: "", value: { field: NONE } }
+
   - id: update_cosmetic
+    source: [forge, fabric_1201, fabric_1211, neoforge]
     match:
       method: updateCosmetic
       desc: "(Ljava/util/UUID;Lcom/stereowalker/unionlib/supporter/CosmeticSelection;Ljava/lang/Runnable;)V"
 
   - id: update_cosmetic_colors
+    source: [forge, fabric_1201, fabric_1211, neoforge]
     match:
       method: updateCosmeticColors
       desc: "(Ljava/util/UUID;Lcom/stereowalker/unionlib/supporter/CosmeticSelection;)Z"
@@ -39,6 +83,7 @@ patches:
       value: false
 
   - id: populate_supporters
+    source: [forge, fabric_1201, fabric_1211, neoforge]
     target: com.stereowalker.unionlib.supporter.Supporters
     match: { method: populateSupporters, desc: "(Ljava/io/File;Z)V" }
     when: { config: unionLibSupporterCheck, equals: false }

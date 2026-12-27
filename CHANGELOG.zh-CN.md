@@ -15,6 +15,7 @@
 ### 变更
 
 - 启动时若旧版 `smsn.json` 缺少新增配置项，会自动备份为 `smsn.json.bak` 并写入新增项的默认值。
+- UnionLib 装饰品缓存补丁在 `disabledPatches` 中的 ID 改为 `unionlib:obtain_all_cosmetics`，原有禁用设置继续生效。
 
 ## [2.0.1] - 2026-12-27
 

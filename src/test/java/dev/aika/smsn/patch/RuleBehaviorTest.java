@@ -11,6 +11,7 @@ import org.objectweb.asm.ClassWriter;
 import org.objectweb.asm.Type;
 import org.objectweb.asm.tree.*;
 
+import java.io.File;
 import java.io.IOException;
 import java.io.InputStreamReader;
 import java.lang.reflect.Modifier;
@@ -56,6 +57,7 @@ class RuleBehaviorTest {
                     var spec = candidate.getAsJsonObject();
                     if (!spec.getAsJsonObject("targets").has(target)) continue;
                     var mapped = spec.toString()
+                            .replace("Lcom/stereowalker/unionlib/supporter/Cosmetic;", "Ljava/lang/Object;")
                             .replace("hu/qliqs/WsClient", Type.getInternalName(Socket.class))
                             .replace("net/minecraft/server/MinecraftServer", Type.getInternalName(Socket.class))
                             .replace("org/java_websocket/exceptions/WebsocketNotConnectedException", "java/lang/IllegalStateException")
@@ -149,6 +151,64 @@ class RuleBehaviorTest {
         assertEquals(Map.of(), result);
         type.getMethod("refresh").invoke(obj);
         assertEquals(Map.of("tier", "new"), result);
+    }
+
+    public static class Cosmetics {
+        public static final Object NONE = new Object();
+        public static Map<String, Object> ALL_COSMETICS = Map.of();
+        public static int calls;
+
+        public static void obtainAllCosmetics(File root, File cache, File assets, boolean async) {
+            calls++;
+            if (async) CompletableFuture.runAsync(() -> {}).whenComplete((result, error) -> {}).join();
+        }
+    }
+
+    @Test
+    void unionLibSeedsOnlyAnEmptyCacheWhenCosmeticsAreDisabled() throws Exception {
+        var patch = rule("unionlib:obtain_all_cosmetics", "com.stereowalker.unionlib.supporter.Cosmetics");
+        var type = apply(Cosmetics.class, patch);
+        var obtain = type.getMethod("obtainAllCosmetics", File.class, File.class, File.class, boolean.class);
+        var cache = type.getField("ALL_COSMETICS");
+        var calls = type.getField("calls");
+        obtain.invoke(null, null, null, null, false);
+        assertEquals(1, calls.getInt(null));
+        assertEquals(Map.of(), cache.get(null));
+
+        SMSN.CONFIG.unionLibCosmeticsFeature = false;
+        obtain.invoke(null, null, null, null, false);
+        assertEquals(Map.of("", type.getField("NONE").get(null)), cache.get(null));
+        var saved = Map.of("saved", new Object());
+        cache.set(null, saved);
+        obtain.invoke(null, null, null, null, false);
+        assertSame(saved, cache.get(null));
+        assertEquals(1, calls.getInt(null));
+    }
+
+    @Test
+    void unionLibRejectsCosmeticsSignatureCallAndFieldDrift() throws Exception {
+        var patch = rule("unionlib:obtain_all_cosmetics", "com.stereowalker.unionlib.supporter.Cosmetics");
+        for (String change : List.of("descriptor", "static", "runAsync", "whenComplete", "ALL_COSMETICS", "NONE")) {
+            var node = readClass(Cosmetics.class, 0);
+            var method = patch.select(node).method();
+            switch (change) {
+                case "descriptor" -> method.desc = "(Ljava/io/File;Z)V";
+                case "static" -> method.access &= ~ACC_STATIC;
+                case "runAsync", "whenComplete" -> {
+                    for (var insn : method.instructions) {
+                        if (insn instanceof MethodInsnNode call && call.name.equals(change)) call.name = "other";
+                    }
+                }
+                case "ALL_COSMETICS", "NONE" -> {
+                    var field = node.fields.stream().filter(f -> f.name.equals(change)).findFirst().orElseThrow();
+                    if (change.equals("ALL_COSMETICS")) field.access &= ~ACC_STATIC;
+                    else field.desc = "Ljava/lang/String;";
+                }
+            }
+            var before = method.instructions.toArray();
+            assertEquals(PatchStatus.UNMATCHED, PatchEngine.apply(node, List.of(patch)).get(patch.id()), change);
+            assertArrayEquals(before, method.instructions.toArray(), change);
+        }
     }
 
     public static class RepostWarning {

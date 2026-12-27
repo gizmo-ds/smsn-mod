@@ -118,6 +118,9 @@ public class SMSNConfig extends ModConfig {
         if (quarkCelebration == null) quarkCelebration = QuarkCelebration.HideLGBTQIA;
         if (disabledPatches == null) disabledPatches = new HashSet<>();
         disabledPatches.remove(null);
+        if (disabledPatches.remove("dev.aika.smsn.mixin.unionlib.CosmeticCacheMixin")) {
+            disabledPatches.add("unionlib:obtain_all_cosmetics");
+        }
     }
 
     private boolean migrateAdditionalStructures(JsonObject json, Path source) {

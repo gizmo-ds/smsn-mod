@@ -187,6 +187,25 @@ class SMSNConfigTest {
     }
 
     @Test
+    void preservesTheUnionLibCacheExclusionUntilExplicitlyReenabled() throws IOException {
+        var file = directory.resolve("smsn.json");
+        Files.writeString(file, """
+                {"disabledPatches":["dev.aika.smsn.mixin.unionlib.CosmeticCacheMixin","unionlib:obtain_cosmetics"]}
+                """);
+        var config = SMSNConfig.load(directory, false);
+        var ids = Set.of("unionlib:obtain_all_cosmetics", "unionlib:obtain_cosmetics");
+        assertEquals(ids, config.disabledPatches);
+        assertFalse(config.isMixinMigrationRequired());
+        config.save();
+        assertFalse(Files.readString(file).contains("CosmeticCacheMixin"));
+        var reloaded = SMSNConfig.load(directory, false);
+        assertEquals(ids, reloaded.disabledPatches);
+        reloaded.disabledPatches.remove("unionlib:obtain_all_cosmetics");
+        reloaded.save();
+        assertEquals(Set.of("unionlib:obtain_cosmetics"), SMSNConfig.load(directory, false).disabledPatches);
+    }
+
+    @Test
     void currentFileTakesPrecedenceWithoutChangingLegacyFile() throws IOException {
         var file = directory.resolve("smsn.json");
         var old = directory.resolve("smsn.json5");

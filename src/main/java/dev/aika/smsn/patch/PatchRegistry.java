@@ -15,7 +15,6 @@ import java.util.*;
 import java.util.concurrent.ConcurrentHashMap;
 
 public final class PatchRegistry {
-    public static final String COSMETICS_TARGET = "com.stereowalker.unionlib.supporter.Cosmetics";
     public static final String ILLAGER_REVOLUTION_TARGET = "net.BKTeam.illagerrevolutionmod.IllagerRevolutionMod";
 
     // The settings screen includes disabled patches and mods that are not installed.
@@ -91,10 +90,6 @@ public final class PatchRegistry {
     }
 
     private void registerMixins(Set<String> disabled) {
-        //? if >=1.20.1 <=1.21.1 {
-        /*registerMixin(disabled, "unionlib", "unionlib.CosmeticCacheMixin", COSMETICS_TARGET,
-                "unionLibCosmeticsFeature");
-        *///?}
         //? if 1.20.1 && forge {
         /*registerMixin(disabled, "illagerrevolutionmod", "illagerrevolution.IllagerRevolutionModMixin",
                 ILLAGER_REVOLUTION_TARGET, "illagerRevolutionPatreon");
