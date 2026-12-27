@@ -258,7 +258,7 @@
         }
       }
     },
-    "simpleAction": { "enum": ["SKIP_INVOKE", "RETURN_VOID"] },
+    "simpleAction": { "enum": ["SKIP_INVOKE", "SKIP_STATIC_REFRESH", "RETURN_VOID"] },
     "action": {
       "oneOf": [
         { "$ref": "#/definitions/simpleAction" },
@@ -302,15 +302,19 @@
             "value": {
               "type": "object",
               "additionalProperties": false,
-              "required": ["preset", "pathArgument"],
+              "required": ["preset"],
               "properties": {
-                "preset": { "const": "RESOURCE_READER" },
-                "pathArgument": {
-                  "type": "integer",
-                  "minimum": 0,
-                  "maximum": 254
-                }
-              }
+                "preset": { "enum": ["RESOURCE_READER", "ARGUMENT", "EMPTY_ENUM_SET"] },
+                "pathArgument": { "type": "integer", "minimum": 0, "maximum": 254 },
+                "index": { "type": "integer", "minimum": 0, "maximum": 254 },
+                "enumType": { "type": "string", "pattern": "^[A-Za-z0-9_$]+(/[A-Za-z0-9_$]+)*$" }
+              },
+              "maxProperties": 2,
+              "oneOf": [
+                { "properties": { "preset": { "const": "RESOURCE_READER" } }, "required": ["pathArgument"] },
+                { "properties": { "preset": { "const": "ARGUMENT" } }, "required": ["index"] },
+                { "properties": { "preset": { "const": "EMPTY_ENUM_SET" } }, "required": ["enumType"] }
+              ]
             }
           }
         }

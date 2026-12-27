@@ -124,6 +124,9 @@ private val descriptor = Regex("\\((?:$FIELD)*\\)(?:V|$FIELD)")
 internal fun validRuleMethod(target: String, method: String, desc: String): Boolean =
     className.matches(target) && methodName.matches(method) && descriptor.matches(desc)
 
+private fun validCallName(name: String, desc: String, allowConstructor: Boolean): Boolean =
+    methodName.matches(name) || (allowConstructor && name == "<init>" && desc.endsWith(")V"))
+
 private class RuleCompiler(private val warn: (String) -> Unit) {
     private val ids = mutableSetOf<String>()
     private val modIds = mutableSetOf<String>()
@@ -253,6 +256,15 @@ private class RuleCompiler(private val warn: (String) -> Unit) {
                 "Constructors require an exact void descriptor and SKIP_INVOKE"
             }
         }
+        if (match.text("method") == "<clinit>" || type == "SKIP_STATIC_REFRESH") {
+            val members = fields.classMatch?.path("fields")
+            require(type == "SKIP_STATIC_REFRESH" && match.text("method") == "<clinit>"
+                    && match.path("desc").asString("") == "()V" && match.path("static").asBoolean(false)
+                    && !at.isObject && match.path("contains").size() >= 2
+                    && members?.size() == 1 && members[0].path("static").asBoolean(false) && members[0].has("desc")) {
+                "SKIP_STATIC_REFRESH requires static <clinit>()V, a single declared static field and ordered calls"
+            }
+        }
         when (type) {
             "SKIP_INVOKE" -> require(at.isObject && at.text("desc").endsWith(")V")) {
                 "SKIP_INVOKE requires a void invocation"
@@ -265,6 +277,17 @@ private class RuleCompiler(private val warn: (String) -> Unit) {
                 require(returns != null) { "RETURN_VALUE requires match.desc or match.returns" }
                 require(returns != "V") { "Expected non-void method" }
                 val value = action.path("value")
+                when (value.path("preset").asString("")) {
+                    "ARGUMENT" -> {
+                        require(!at.isObject && descReturn != null) { "ARGUMENT requires HEAD and match.desc" }
+                        val parameters = match.text("desc").substringBefore(')')
+                        val argument = fieldDescriptor.findAll(parameters).elementAtOrNull(value.path("index").asInt())
+                        require(argument?.value == descReturn) { "ARGUMENT must have the exact return type" }
+                    }
+                    "EMPTY_ENUM_SET" -> require(!at.isObject && descReturn == "Ljava/util/EnumSet;") {
+                        "EMPTY_ENUM_SET requires HEAD and match.desc returning EnumSet"
+                    }
+                }
                 if (value.has("pathArgument")) {
                     require(at.path("catch").asString("") == "java/lang/Exception") {
                         "RESOURCE_READER requires INVOKE with catch: java/lang/Exception"
@@ -343,11 +366,13 @@ private class PatchFields(entry: ObjectNode, parent: PatchFields? = null) {
     } ?: parent?.action
 }
 
-private fun validateInvoke(invoke: JsonNode, allowCatch: Boolean = false) {
+private fun validateInvoke(invoke: JsonNode, allowCatch: Boolean = false, allowConstructor: Boolean = false) {
     invoke.keys(if (allowCatch) invokeKeys + "catch" else invokeKeys)
     require(invoke.text("type") == "INVOKE") { "Expected INVOKE" }
     require(invoke.text("owner").matches(internalName)) { "Expected internal class name" }
-    require(invoke.text("name").matches(methodName)) { "Expected exact invocation name" }
+    require(validCallName(invoke.text("name"), invoke.text("desc"), allowConstructor)) {
+        "Expected exact invocation name"
+    }
     require(invoke.text("desc").matches(descriptor)) { "Expected invocation descriptor" }
     if (invoke.has("catch")) {
         val exception = invoke.text("catch")
@@ -384,7 +409,7 @@ private fun validateMatch(node: JsonNode): ObjectNode {
     val match = node.keys(setOf("method", "desc", "returns", "static", "contains", "absent"))
     if (match.has("method")) {
         val name = match.text("method")
-        require(name == "<init>" || name.matches(methodName)) { "Expected exact method name" }
+        require(name == "<init>" || name == "<clinit>" || name.matches(methodName)) { "Expected exact method name" }
     }
     if (match.has("static")) {
         require(match.path("static").isBoolean) { "Expected boolean match.static" }
@@ -398,7 +423,9 @@ private fun validateMatch(node: JsonNode): ObjectNode {
     for (key in listOf("contains", "absent")) {
         if (!match.has(key)) continue
         for ((index, invoke) in match.array(key).withIndex()) {
-            atPath("$key[$index]") { validateInvoke(invoke) }
+            atPath("$key[$index]") {
+                validateInvoke(invoke, allowConstructor = key == "contains" && match.path("method").asString("") == "<clinit>")
+            }
         }
     }
     return match
@@ -433,7 +460,7 @@ private fun validateCondition(node: JsonNode): ObjectNode {
 private fun validateAction(action: JsonNode) {
     val type = if (action.isString) action.asString() else action.text("type")
     when (type) {
-        "SKIP_INVOKE" -> if (action.isObject) action.keys(setOf("type"))
+        "SKIP_INVOKE", "SKIP_STATIC_REFRESH" -> if (action.isObject) action.keys(setOf("type"))
         "RETURN_VOID" -> if (action.isObject) {
             action.keys(setOf("type", "setFields", "ifNull"))
             if (action.has("ifNull")) {
@@ -450,12 +477,19 @@ private fun validateAction(action: JsonNode) {
                 }
             }
             val value = action.path("value")
-            if (value.path("preset").asString("") == "RESOURCE_READER") {
-                require(!action.has("storeField")) { "RESOURCE_READER cannot use storeField" }
-                value.keys(setOf("preset", "pathArgument"))
-                value.validateArgument("pathArgument")
-            } else {
-                validateValue(value)
+            when (val preset = value.path("preset").asString("")) {
+                "RESOURCE_READER", "ARGUMENT", "EMPTY_ENUM_SET" -> {
+                    require(!action.has("storeField")) { "$preset cannot use storeField" }
+                    if (preset == "EMPTY_ENUM_SET") {
+                        value.keys(setOf("preset", "enumType"))
+                        require(value.text("enumType").matches(internalName)) { "Expected internal enum class name" }
+                    } else {
+                        val key = if (preset == "ARGUMENT") "index" else "pathArgument"
+                        value.keys(setOf("preset", key))
+                        value.validateArgument(key)
+                    }
+                }
+                else -> validateValue(value)
             }
         }
         else -> throw IllegalArgumentException("Unknown action $type")

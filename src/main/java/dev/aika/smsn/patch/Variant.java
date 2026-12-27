@@ -14,9 +14,16 @@ record Variant(String method, String desc, String returns, Boolean isStatic,
                List<InvokePoint> contains, List<InvokePoint> absent, InvokePoint invoke,
                PatchCondition condition, Action action, JsonElement value, String storeField, ClassMatch classMatch,
                FieldWrites writes) {
-    enum Action { RETURN_VOID, RETURN_VALUE, SKIP_INVOKE }
+    enum Action { RETURN_VOID, RETURN_VALUE, SKIP_INVOKE, SKIP_STATIC_REFRESH }
 
     Variant {
+        if (method.equals("<clinit>") || action == Action.SKIP_STATIC_REFRESH) {
+            if (!method.equals("<clinit>") || action != Action.SKIP_STATIC_REFRESH || !"()V".equals(desc)
+                    || !Boolean.TRUE.equals(isStatic) || invoke != null || condition.argument() != null
+                    || contains.size() < 2 || classMatch == null || !classMatch.hasStaticDestination()) {
+                throw new IllegalArgumentException("Expected a guarded static refresh in <clinit>()V");
+            }
+        }
         // A bridge can replace a normal void call without returning from the constructor.
         if (method.equals("<init>") && (action != Action.SKIP_INVOKE || invoke == null || desc == null
                 || !desc.endsWith(")V") || Boolean.TRUE.equals(isStatic))) {
@@ -28,6 +35,7 @@ record Variant(String method, String desc, String returns, Boolean isStatic,
         if (ResourceReader.matches(value)) {
             ResourceReader.validate(value.getAsJsonObject(), desc, invoke);
         }
+        ReturnValue.validateHead(value, desc, action, invoke, storeField);
         if (storeField != null) {
             if (action != Action.RETURN_VALUE || invoke != null || Boolean.TRUE.equals(isStatic)) {
                 throw new IllegalArgumentException("storeField requires RETURN_VALUE at HEAD of an instance method");
@@ -76,7 +84,8 @@ record Variant(String method, String desc, String returns, Boolean isStatic,
     }
 
     boolean matches(MethodNode candidate) {
-        if (!method.equals(candidate.name) || (method.startsWith("<") && !method.equals("<init>"))
+        if (!method.equals(candidate.name) || (method.startsWith("<") && !method.equals("<init>")
+                && action != Action.SKIP_STATIC_REFRESH)
                 || (candidate.access & (Opcodes.ACC_ABSTRACT | Opcodes.ACC_NATIVE)) != 0
                 || (isStatic != null && isStatic != ((candidate.access & Opcodes.ACC_STATIC) != 0))
                 || (desc != null && !desc.equals(candidate.desc))

@@ -89,7 +89,10 @@ public final class RuleTool {
                 throw new IllegalArgumentException("RETURN_VALUE requires match.desc or match.returns");
             }
             Type result = desc == null ? Type.getType(variant.returns()) : Type.getReturnType(desc);
-            ReturnValue.emit(new InsnList(), result, variant.value());
+            // Method-dependent presets were validated by Variant and need real instructions to emit.
+            if (!ReturnValue.requiresMethod(variant.value())) {
+                ReturnValue.push(new InsnList(), result, variant.value(), 0);
+            }
         }
         Integer index = variant.condition().argument();
         if (index != null) {

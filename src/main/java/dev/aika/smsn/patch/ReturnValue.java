@@ -11,9 +11,11 @@ import org.objectweb.asm.tree.InsnNode;
 import org.objectweb.asm.tree.IntInsnNode;
 import org.objectweb.asm.tree.LdcInsnNode;
 import org.objectweb.asm.tree.MethodInsnNode;
+import org.objectweb.asm.tree.MethodNode;
 import org.objectweb.asm.tree.TypeInsnNode;
 import org.objectweb.asm.tree.VarInsnNode;
 
+import java.lang.constant.MethodTypeDesc;
 import java.math.BigDecimal;
 
 import static org.objectweb.asm.Opcodes.*;
@@ -21,17 +23,96 @@ import static org.objectweb.asm.Opcodes.*;
 final class ReturnValue {
     private static final String FUTURE = "java/util/concurrent/CompletableFuture";
     private static final Type OBJECT_TYPE = Type.getObjectType("java/lang/Object");
+    private static final String ENUM_SET = "java/util/EnumSet";
+    private static final String NONE_OF = "(Ljava/lang/Class;)Ljava/util/EnumSet;";
 
     private ReturnValue() {
     }
 
-    static int emit(InsnList out, Type returnType, JsonElement value) {
+    private static String preset(JsonElement value) {
+        return value instanceof JsonObject spec && spec.get("preset") instanceof JsonPrimitive name && name.isString()
+                ? name.getAsString() : "";
+    }
+
+    static boolean requiresMethod(JsonElement value) {
+        String preset = preset(value);
+        return preset.equals("ARGUMENT") || preset.equals("EMPTY_ENUM_SET");
+    }
+
+    static void validateHead(JsonElement value, String desc, Variant.Action action, InvokePoint invoke, String storeField) {
+        String preset = preset(value);
+        if (!requiresMethod(value)) return;
+        if (action != Variant.Action.RETURN_VALUE || invoke != null || desc == null || storeField != null) {
+            throw new IllegalArgumentException(preset + " requires RETURN_VALUE at HEAD with match.desc and no storeField");
+        }
+        JsonObject spec = value.getAsJsonObject();
+        checkFields(spec, 2);
+        MethodTypeDesc method = MethodTypeDesc.ofDescriptor(desc);
+        if (preset.equals("ARGUMENT")) {
+            if (!(spec.get("index") instanceof JsonPrimitive arg) || !arg.isNumber()
+                    || !arg.getAsString().matches("[0-9]{1,3}")) {
+                throw new IllegalArgumentException("ARGUMENT requires an integer index in 0..254");
+            }
+            int index = arg.getAsInt();
+            if (index > 254 || index >= method.parameterCount()
+                    || !method.parameterType(index).equals(method.returnType())) {
+                throw new IllegalArgumentException("ARGUMENT requires an index in 0..254 with the exact return type");
+            }
+        } else if (!"Ljava/util/EnumSet;".equals(method.returnType().descriptorString())
+                || !(spec.get("enumType") instanceof JsonPrimitive name) || !name.isString()
+                || !name.getAsString().matches("[\\w$]+(?:/[\\w$]+)*")) {
+            throw new IllegalArgumentException("EMPTY_ENUM_SET requires an EnumSet return and an internal enumType name");
+        }
+    }
+
+    static int emit(InsnList out, MethodNode method, JsonElement value) {
+        Type returnType = Type.getReturnType(method.desc);
         if (returnType.getSort() == Type.VOID) {
             throw new IllegalArgumentException("RETURN_VALUE requires a non-void return type");
         }
-        int slots = push(out, returnType, value, 0);
+        // A new cache or state update must not silently disappear behind a HEAD return.
+        if (requiresMethod(value)) {
+            for (var insn : method.instructions) {
+                if (insn.getOpcode() == PUTFIELD || insn.getOpcode() == PUTSTATIC) {
+                    throw new IllegalArgumentException("Cannot bypass field writes with " + preset(value));
+                }
+            }
+        }
+        // Method-dependent presets are unavailable to nested values, storeField and setFields.
+        int slots = switch (preset(value)) {
+            case "ARGUMENT" -> {
+                int index = value.getAsJsonObject().get("index").getAsInt();
+                Type[] args = Type.getArgumentTypes(method.desc);
+                int slot = (method.access & ACC_STATIC) == 0 ? 1 : 0;
+                for (int i = 0; i < index; i++) slot += args[i].getSize();
+                if (slot + returnType.getSize() > method.maxLocals) {
+                    throw new IllegalArgumentException("ARGUMENT exceeds maxLocals");
+                }
+                out.add(new VarInsnNode(returnType.getOpcode(ILOAD), slot));
+                yield returnType.getSize();
+            }
+            case "EMPTY_ENUM_SET" -> emptyEnumSet(out, method, value.getAsJsonObject().get("enumType").getAsString());
+            default -> push(out, returnType, value, 0);
+        };
         out.add(new InsnNode(returnType.getOpcode(IRETURN)));
         return slots;
+    }
+
+    private static int emptyEnumSet(InsnList out, MethodNode method, String enumType) {
+        Type type = Type.getObjectType(enumType);
+        // Require the original fallback without loading the target mod's classes during transformation.
+        for (var insn : method.instructions) {
+            if (!(insn instanceof LdcInsnNode ldc) || !type.equals(ldc.cst)) continue;
+            var next = insn.getNext();
+            while (next != null && next.getOpcode() < 0) next = next.getNext();
+            if (next instanceof MethodInsnNode call && call.getOpcode() == INVOKESTATIC && !call.itf
+                    && ENUM_SET.equals(call.owner) && "noneOf".equals(call.name) && NONE_OF.equals(call.desc)) {
+                out.add(new LdcInsnNode(type));
+                out.add(new MethodInsnNode(INVOKESTATIC, ENUM_SET, "noneOf", NONE_OF, false));
+                return 1;
+            }
+        }
+        throw new IllegalArgumentException("Missing EnumSet.noneOf fallback for " + enumType);
     }
 
     static void requireStorable(Type type) {
@@ -115,6 +196,8 @@ final class ReturnValue {
                         "(Ljava/lang/Object;)L" + FUTURE + ";", false));
                 yield slots;
             }
+            case "ARGUMENT", "EMPTY_ENUM_SET" -> throw new IllegalArgumentException(
+                    preset + " requires a top-level RETURN_VALUE at HEAD");
             default -> throw new IllegalArgumentException("Unknown return value preset: " + preset);
         };
     }

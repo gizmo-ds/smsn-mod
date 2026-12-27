@@ -57,8 +57,11 @@ final class PatchEngine {
                 }
                 selected.accept(patch, match);
                 if (match == null) continue;
-                plan = match.variant().action() == Variant.Action.SKIP_INVOKE
-                        ? skipInvoke(target, patch.id(), match) : earlyReturn(target, patch.id(), match);
+                plan = switch (match.variant().action()) {
+                    case SKIP_INVOKE -> skipInvoke(target, patch.id(), match);
+                    case SKIP_STATIC_REFRESH -> skipStaticRefresh(target, patch.id(), match);
+                    case RETURN_VOID, RETURN_VALUE -> earlyReturn(target, patch.id(), match);
+                };
             } catch (IllegalArgumentException e) {
                 rejected.accept(patch, e);
                 continue;
@@ -85,6 +88,24 @@ final class PatchEngine {
         if (!log.isDebugEnabled()) return;
         log.debug("No target method for {} in candidate {}: expected {}", patch.id(), target,
                 patch.variants().stream().map(Variant::method).distinct().toList());
+    }
+
+    private static Plan skipStaticRefresh(ClassNode target, String id, Patch.Match match) {
+        MethodNode method = match.method();
+        Variant variant = match.variant();
+        var refresh = StaticRefresh.inspect(target, method);
+        if (!variant.classMatch().matchesDestination(refresh.field().name, refresh.field().desc)) {
+            throw new IllegalArgumentException("Unexpected static refresh destination: " + refresh.field().name);
+        }
+        var calls = refresh.calls().stream().map(call -> new InvokePoint(call.owner, call.name, call.desc, null)).toList();
+        if (!calls.equals(variant.contains())) throw new IllegalArgumentException("Unexpected static refresh call sequence");
+        var guard = new InsnList();
+        int stack = variant.condition().emit(guard, method);
+        guard.add(new JumpInsnNode(variant.condition().expected() ? IFNE : IFEQ, refresh.join()));
+        return new Plan(id, () -> {
+            method.instructions.insertBefore(refresh.start(), guard);
+            method.maxStack = Math.max(method.maxStack, stack);
+        });
     }
 
     private static Plan earlyReturn(ClassNode target, String id, Patch.Match match) {
@@ -124,7 +145,7 @@ final class PatchEngine {
             stack = Math.max(stack,
                     ReturnValue.emitStored(out, target, type, variant.value(), variant.storeField()));
         } else {
-            stack = Math.max(stack, ReturnValue.emit(out, type, variant.value()));
+            stack = Math.max(stack, ReturnValue.emit(out, method, variant.value()));
         }
         if (head) {
             out.add(branch);

@@ -33,6 +33,14 @@ record ClassMatch(List<Member> fields, List<Member> methods) {
         return members;
     }
 
+    boolean hasStaticDestination() {
+        return fields.size() == 1 && Boolean.TRUE.equals(fields.get(0).isStatic()) && fields.get(0).desc() != null;
+    }
+
+    boolean matchesDestination(String name, String desc) {
+        return hasStaticDestination() && fields.get(0).matches(name, desc, Opcodes.ACC_STATIC);
+    }
+
     boolean matches(ClassNode target) {
         fields: for (Member required : fields) {
             for (var field : target.fields) {

@@ -64,6 +64,9 @@
 
 - **`SKIP_INVOKE`** — 对接收者和参数求值后跳过 `void` 调用。支持静态、接口和受限的 `INVOKEVIRTUAL` 调用（所属类须为目标类本身，或目标类直接继承 `java.lang.Object` 且所属类非 `java.lang.Object`，因为不解析外部类无法校验 `protected` 权限）。
 - **构造方法** — `match.method: "<init>"` 必须指定完整的 `(...)V` 描述符，且仅允许 `SKIP_INVOKE` 跳过普通调用。不能跳过父类或其他构造方法调用，也不能从构造方法提前返回。
+- **`SKIP_STATIC_REFRESH`** — 仅适用于静态 `<clinit>()V`，要求先调用工厂方法创建默认值，在单个 `try` 中无分支地更新该值，捕获异常后打印堆栈，最后写入唯一的静态字段。`classMatch.fields` 须指定一个字段的 `name`、`desc` 和 `static: true`。此动作要求 `match.contains` 按顺序列出工厂方法和 `try` 中的所有普通调用（含构造方法）。拦截时直接跳到原有赋值处，保留 `final`。遇到额外写入、调用或不符合该结构的控制流时跳过补丁。
+- **`ARGUMENT`** — `value: { preset: ARGUMENT, index: 0 }` 原样返回第一个参数。索引从 0 开始，不计 `this`，`long` 或 `double` 各算一个参数。参数描述符须与返回值描述符完全一致。
+- **`EMPTY_ENUM_SET`** — `value: { preset: EMPTY_ENUM_SET, enumType: example/Outer$Flag }` 返回新的空 `EnumSet`，要求原方法已使用对应的类字面量调用 `EnumSet.noneOf`。此预设和 `ARGUMENT` 均仅用于 `HEAD` 处的顶层 `RETURN_VALUE`，须指定完整 `match.desc`，不可与 `storeField` 同用。两者都会拒绝含 `PUTFIELD` 或 `PUTSTATIC` 的方法，以免跳过状态更新。
 - **`EMPTY_READER`** — 在 `RETURN_VALUE` 中使用 `value: { preset: EMPTY_READER }`，返回已到末尾的空 `BufferedReader`，而非 `null`。
 - **`RESOURCE_READER`** — 在 `RETURN_VALUE` 中使用 `value: { preset: RESOURCE_READER, pathArgument: 1 }`，以从 0 开始的第 N 个 `String` 参数为路径打开内置资源。须指定返回 `BufferedReader` 的完整 `match.desc`，且仅用于带 `catch: java/lang/Exception` 的 `INVOKE`，不可嵌套或与 `storeField` 同用（参见 [Alex’s Caves](../src/main/rules/alexscaves.yaml)）。
 - **`setFields`** — 在 `HEAD` 使用 `action: { type: RETURN_VOID, setFields: [{ name: initialized, value: true }] }`，按顺序写入目标类声明的字段（每个字段最多一次）后返回（参见 [Steam ’n’ Rails](../src/main/rules/railways.yaml)）。值支持字面量、预设值，或 `{ field: <字段名> }` 复制同描述符字段（参见 [Enigmatic Legacy](../src/main/rules/enigmaticlegacy.yaml)）。
