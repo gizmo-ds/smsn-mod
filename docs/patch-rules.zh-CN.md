@@ -71,4 +71,16 @@
 - **`RESOURCE_READER`** — 在 `RETURN_VALUE` 中使用 `value: { preset: RESOURCE_READER, pathArgument: 1 }`，以从 0 开始的第 N 个 `String` 参数为路径打开内置资源。须指定返回 `BufferedReader` 的完整 `match.desc`，且仅用于带 `catch: java/lang/Exception` 的 `INVOKE`，不可嵌套或与 `storeField` 同用（参见 [Alex’s Caves](../src/main/rules/alexscaves.yaml)）。
 - **`setFields`** — 在 `HEAD` 使用 `action: { type: RETURN_VOID, setFields: [{ name: initialized, value: true }] }`，按顺序写入目标类声明的字段（每个字段最多一次）后返回（参见 [Steam ’n’ Rails](../src/main/rules/railways.yaml)）。值支持字面量、预设值，或 `{ field: <字段名> }` 复制同描述符字段（参见 [Enigmatic Legacy](../src/main/rules/enigmaticlegacy.yaml)）。
 - **`ifNull`** — 在 `setFields` 同级指定 `ifNull: <字段名>`，仅当该引用为 `null` 时执行整组写入（方法照常返回）。参见 [TenshiLib](../src/main/rules/tenshilib.yaml)。
+- **`ifEmpty`** — 与 `ifNull` 互斥，只控制整组 `setFields` 写入，不影响提前返回。仅当字段非 `null` 且为空时写入。支持声明类型为 `java.util` 下的 `Map`、`Collection`、`List`、`Set`、`HashMap`、`ArrayList` 或 `HashSet`。
+- **`SINGLETON_MAP`** — 仅作为 `setFields` 的直接写入值，为声明类型是 `java.util.Map` 的字段创建只含一个条目的不可变映射。键和值均可用字符串（含空串）或目标类声明的引用类型字段，字段与方法的静态性须一致。由于泛型会被擦除，建议用 `classMatch.fields` 限定源字段描述符。
+
+```yaml
+action:
+  type: RETURN_VOID
+  ifEmpty: ALL_COSMETICS
+  setFields:
+    - name: ALL_COSMETICS
+      value: { preset: SINGLETON_MAP, key: "", value: { field: NONE } }
+```
+
 - **`storeField`** — 在实例方法 `HEAD` 的 `RETURN_VALUE` 中设置，将返回值存入目标类声明的非 `static`、非 `final` 且描述符完全匹配的字段并返回（参见 [Exposure](../src/main/rules/exposure.yaml)）。

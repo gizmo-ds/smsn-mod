@@ -239,6 +239,15 @@
       }
     },
     "fieldName": { "type": "string", "pattern": "^[a-zA-Z_$][\\w$]*$" },
+    "fieldReference": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["field"],
+      "properties": { "field": { "$ref": "#/definitions/fieldName" } }
+    },
+    "mapOperand": {
+      "oneOf": [{ "type": "string" }, { "$ref": "#/definitions/fieldReference" }]
+    },
     "fieldWrite": {
       "type": "object",
       "additionalProperties": false,
@@ -248,11 +257,16 @@
         "value": {
           "oneOf": [
             { "$ref": "#/definitions/value" },
+            { "$ref": "#/definitions/fieldReference" },
             {
               "type": "object",
               "additionalProperties": false,
-              "required": ["field"],
-              "properties": { "field": { "$ref": "#/definitions/fieldName" } }
+              "required": ["preset", "key", "value"],
+              "properties": {
+                "preset": { "const": "SINGLETON_MAP" },
+                "key": { "$ref": "#/definitions/mapOperand" },
+                "value": { "$ref": "#/definitions/mapOperand" }
+              }
             }
           ]
         }
@@ -282,9 +296,11 @@
           "type": "object",
           "additionalProperties": false,
           "required": ["type", "setFields"],
+          "not": { "required": ["ifNull", "ifEmpty"] },
           "properties": {
             "type": { "const": "RETURN_VOID" },
             "ifNull": { "$ref": "#/definitions/fieldName" },
+            "ifEmpty": { "$ref": "#/definitions/fieldName" },
             "setFields": {
               "type": "array",
               "minItems": 1,

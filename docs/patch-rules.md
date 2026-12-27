@@ -71,4 +71,16 @@ Input JARs are read as data only and never added to any classpath.
 - **`RESOURCE_READER`** — With `RETURN_VALUE`, `value: { preset: RESOURCE_READER, pathArgument: 1 }` opens a bundled resource using the 0-based `String` argument as path. Requires an exact `match.desc` returning `BufferedReader`, at `INVOKE` with `catch: java/lang/Exception`; cannot be nested or combined with `storeField` (see [Alex’s Caves](../src/main/rules/alexscaves.yaml)).
 - **`setFields`** — At `HEAD`, `action: { type: RETURN_VOID, setFields: [{ name: initialized, value: true }] }` writes declared fields in order (each at most once) before returning (see [Steam ’n’ Rails](../src/main/rules/railways.yaml)). Values can be literals, presets, or `{ field: <name> }` copying a field with the same descriptor (see [Enigmatic Legacy](../src/main/rules/enigmaticlegacy.yaml)).
 - **`ifNull`** — Pair `ifNull: <field>` with `setFields` to run the writes only when that reference is `null` (the method still returns). See [TenshiLib](../src/main/rules/tenshilib.yaml).
+- **`ifEmpty`** — Like `ifNull`, guards the whole `setFields` group, not the return. Writes only when the field is non-null and empty. Use one guard, not both. Supported declared types: `java.util.Map`, `Collection`, `List`, `Set`, `HashMap`, `ArrayList` and `HashSet`.
+- **`SINGLETON_MAP`** — Only as a direct `setFields` value for a field declared as `java.util.Map`. Creates an immutable one-entry map. Each operand is a string (including `""`) or a reference field declared on the target class with the same static modifier as the method. Use `classMatch.fields` to pin source descriptors: generic map types are erased.
+
+```yaml
+action:
+  type: RETURN_VOID
+  ifEmpty: ALL_COSMETICS
+  setFields:
+    - name: ALL_COSMETICS
+      value: { preset: SINGLETON_MAP, key: "", value: { field: NONE } }
+```
+
 - **`storeField`** — With `RETURN_VALUE` at `HEAD` of an instance method, stores the return value in a declared non-static, non-final field with matching descriptor and returns it (see [Exposure](../src/main/rules/exposure.yaml)).

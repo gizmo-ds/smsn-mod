@@ -29,9 +29,11 @@ record Variant(String method, String desc, String returns, Boolean isStatic,
                 || !desc.endsWith(")V") || Boolean.TRUE.equals(isStatic))) {
             throw new IllegalArgumentException("Constructors require an exact void descriptor and SKIP_INVOKE");
         }
-        if (writes != null && (action != Action.RETURN_VOID || invoke != null)) {
-            throw new IllegalArgumentException("setFields requires RETURN_VOID at HEAD");
+        if (writes != null && (action != Action.RETURN_VOID || invoke != null
+                || (desc != null && !desc.endsWith(")V")) || (returns != null && !returns.equals("V")))) {
+            throw new IllegalArgumentException("setFields requires RETURN_VOID at HEAD of a void method");
         }
+        FieldWrites.rejectNestedMap(value);
         if (ResourceReader.matches(value)) {
             ResourceReader.validate(value.getAsJsonObject(), desc, invoke);
         }
@@ -65,7 +67,7 @@ record Variant(String method, String desc, String returns, Boolean isStatic,
         if (invoke != null && condition.argument() != null) {
             throw new IllegalArgumentException("testArgument requires HEAD");
         }
-        FieldWrites writes = options != null && (options.has("setFields") || options.has("ifNull"))
+        FieldWrites writes = options != null && (options.has("setFields") || options.has("ifNull") || options.has("ifEmpty"))
                 ? FieldWrites.parse(options) : null;
         return new Variant(match.get("method").getAsString(),
                 match.has("desc") ? match.get("desc").getAsString() : null,

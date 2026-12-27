@@ -462,10 +462,12 @@ private fun validateAction(action: JsonNode) {
     when (type) {
         "SKIP_INVOKE", "SKIP_STATIC_REFRESH" -> if (action.isObject) action.keys(setOf("type"))
         "RETURN_VOID" -> if (action.isObject) {
-            action.keys(setOf("type", "setFields", "ifNull"))
-            if (action.has("ifNull")) {
-                require(action.has("setFields")) { "ifNull requires setFields" }
-                require(action.text("ifNull").matches(fieldName)) { "Invalid ifNull field name" }
+            action.keys(setOf("type", "setFields", "ifNull", "ifEmpty"))
+            require(!action.has("ifNull") || !action.has("ifEmpty")) { "ifNull and ifEmpty are mutually exclusive" }
+            for (guard in listOf("ifNull", "ifEmpty")) {
+                if (!action.has(guard)) continue
+                require(action.has("setFields")) { "$guard requires setFields" }
+                require(action.text(guard).matches(fieldName)) { "Invalid $guard field name" }
             }
             if (action.has("setFields")) validateWrites(action.array("setFields"))
         }
@@ -505,14 +507,25 @@ private fun validateWrites(writes: JsonNode) {
             require(name.matches(fieldName)) { "Invalid destination field name" }
             require(names.add(name)) { "Duplicate write to $name" }
             val value = write.path("value")
-            if (value.has("field")) {
-                value.keys(setOf("field"))
-                require(value.text("field").matches(fieldName)) { "Invalid source field name" }
-            } else {
-                validateValue(value)
+            when {
+                value.has("field") -> validateFieldReference(value)
+                value.path("preset").asString("") == "SINGLETON_MAP" -> {
+                    value.keys(setOf("preset", "key", "value"))
+                    for (part in listOf("key", "value")) {
+                        val item = value.path(part)
+                        if (item.isString) continue // Empty strings are valid map keys and values.
+                        atPath("SINGLETON_MAP.$part") { validateFieldReference(item) }
+                    }
+                }
+                else -> validateValue(value)
             }
         }
     }
+}
+
+private fun validateFieldReference(value: JsonNode) {
+    value.keys(setOf("field"))
+    require(value.text("field").matches(fieldName)) { "Invalid source field name" }
 }
 
 private fun validateValue(value: JsonNode) {
