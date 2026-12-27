@@ -95,6 +95,11 @@ public class SMSNConfig extends ModConfig {
     }
 
     @Override
+    boolean shouldSyncOnLoad() {
+        return !mixinMigrationRequired;
+    }
+
+    @Override
     void onSaved() {
         mixinMigrationRequired = false;
     }

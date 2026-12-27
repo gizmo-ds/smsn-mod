@@ -11,6 +11,10 @@
 
 - 新增阻止史诗战斗（Epic Fight）自动登录和在线饰品请求的选项，默认允许（[#23](https://github.com/gizmo-ds/smsn-mod/issues/23)）。
 
+### 变更
+
+- 启动时若旧版 `smsn.json` 缺少新增配置项，会自动备份为 `smsn.json.bak` 并写入新增项的默认值。
+
 ## [2.0.1] - 2026-12-27
 
 ### 修复

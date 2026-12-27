@@ -114,7 +114,64 @@ class SMSNConfigTest {
         Files.writeString(old, "{\"vazkiiModsSpamLogs\":true}");
         var config = SMSNConfig.load(directory, false);
         assertTrue(config.zetaSpamLogs);
-        assertOnlyFile(directory.resolve("smsn.json"));
+        var current = directory.resolve("smsn.json");
+        var backup = directory.resolve("smsn.json.bak");
+        assertTrue(Files.isRegularFile(current));
+        assertTrue(Files.isRegularFile(backup));
+        assertEquals("{\"vazkiiModsSpamLogs\":true}", Files.readString(backup));
+        assertTrue(Files.readString(current).contains("\"zetaSpamLogs\": true"));
+        assertFiles(current, backup);
+    }
+
+    @Test
+    void backsUpAndWritesMissingDefaultsOnceOnLoad() throws IOException {
+        var file = directory.resolve("smsn.json");
+        var backup = directory.resolve("smsn.json.bak");
+        var original = "{\"irisUpdateCheck\":true}";
+        Files.writeString(file, original);
+
+        var config = SMSNConfig.load(directory, false);
+        assertTrue(config.irisUpdateCheck);
+        assertTrue(config.epicFightCosmetics);
+        assertEquals(original, Files.readString(backup));
+        var synced = Files.readString(file);
+        assertTrue(synced.contains("\"epicFightCosmetics\": true"));
+        assertTrue(synced.contains("\"irisUpdateCheck\": true"));
+
+        Files.writeString(backup, "keep-backup");
+        var reloaded = SMSNConfig.load(directory, false);
+        assertTrue(reloaded.irisUpdateCheck);
+        assertEquals("keep-backup", Files.readString(backup));
+        assertEquals(synced, Files.readString(file));
+    }
+
+    @Test
+    void preservesFileWhenOnlyExtraKeysExist() throws IOException {
+        var file = directory.resolve("smsn.json");
+        SMSNConfig.load(directory, false);
+        var withFutureKey = Files.readString(file).replaceFirst("\\{\\s*", "{\n  \"futureOption\": true,\n");
+        Files.writeString(file, withFutureKey);
+
+        SMSNConfig.load(directory, false);
+        assertOnlyFile(file);
+        assertEquals(withFutureKey, Files.readString(file));
+    }
+
+    @Test
+    void skipsAutoSyncWhenBackupCannotBeWritten() throws IOException {
+        var file = directory.resolve("smsn.json");
+        var backup = directory.resolve("smsn.json.bak");
+        var original = "{\"irisUpdateCheck\":true}";
+        Files.writeString(file, original);
+        Files.createDirectory(backup);
+        Files.writeString(backup.resolve("keep"), "original");
+
+        var config = SMSNConfig.load(directory, false);
+        assertTrue(config.irisUpdateCheck);
+        assertTrue(config.epicFightCosmetics);
+        assertEquals(original, Files.readString(file));
+        assertEquals("original", Files.readString(backup.resolve("keep")));
+        assertFiles(file, backup);
     }
 
     @Test
@@ -167,8 +224,10 @@ class SMSNConfigTest {
     void forge1192InvertsOnlyLegacyBooleansAndPrefersCurrentKey() throws IOException {
         var file = directory.resolve("smsn.json");
         for (var value : new boolean[]{true, false}) {
-            Files.writeString(file, "{\"additionalStructuresSupporterCheck\":" + value + "}");
+            var legacy = "{\"additionalStructuresSupporterCheck\":" + value + "}";
+            Files.writeString(file, legacy);
             assertEquals(!value, SMSNConfig.load(directory, true).XxRexRaptorxXModsSupporterCheck);
+            Files.writeString(file, legacy);
             assertFalse(SMSNConfig.load(directory, false).XxRexRaptorxXModsSupporterCheck);
         }
         Files.writeString(file, """
@@ -208,8 +267,12 @@ class SMSNConfigTest {
     }
 
     private void assertOnlyFile(Path expected) throws IOException {
+        assertFiles(expected);
+    }
+
+    private void assertFiles(Path... expected) throws IOException {
         try (var files = Files.list(directory)) {
-            assertEquals(java.util.List.of(expected), files.toList());
+            assertEquals(Set.of(expected), Set.copyOf(files.toList()));
         }
     }
 }

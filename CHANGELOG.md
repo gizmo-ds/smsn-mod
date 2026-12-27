@@ -11,6 +11,10 @@ Combines 1.20.1 (Fabric/Forge) and 1.21.1 (Fabric/NeoForge) releases from 1.2.7 
 
 - Added an option to block Epic Fight online cosmetics and automatic login requests, allowed by default ([#23](https://github.com/gizmo-ds/smsn-mod/issues/23)).
 
+### Changed
+
+- Existing `smsn.json` files missing newly added options are automatically backed up to `smsn.json.bak` and updated with default values on startup.
+
 ## [2.0.1] - 2026-12-27
 
 ### Fixed
