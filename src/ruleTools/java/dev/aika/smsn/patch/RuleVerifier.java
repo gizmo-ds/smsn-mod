@@ -1,8 +1,13 @@
 package dev.aika.smsn.patch;
 
+import com.google.gson.JsonObject;
+import com.google.gson.JsonPrimitive;
 import org.objectweb.asm.ClassReader;
 import org.objectweb.asm.ClassWriter;
+import org.objectweb.asm.Opcodes;
+import org.objectweb.asm.Type;
 import org.objectweb.asm.tree.ClassNode;
+import org.objectweb.asm.tree.MethodNode;
 import org.objectweb.asm.tree.analysis.Analyzer;
 import org.objectweb.asm.tree.analysis.AnalyzerException;
 import org.objectweb.asm.tree.analysis.BasicVerifier;
@@ -47,8 +52,8 @@ final class RuleVerifier {
                         }
                         matches.add(patch);
                         System.out.println("Matched " + patch.id() + ": " + name + "." + match.method().name
-                                + match.method().desc + " at " + point(match.variant())
-                                + " -> " + match.variant().action());
+                                + match.method().desc + " " + point(match.variant())
+                                + " -> " + action(match.variant()));
                     });
                     if (matches.isEmpty()) continue;
                     verifyBytes(target);
@@ -74,13 +79,69 @@ final class RuleVerifier {
     }
 
     private static String describe(ClassNode target, Patch patch) {
-        return target.name + " " + patch.variants().stream()
-                .map(v -> v.method() + (v.desc() == null ? "(*)" : v.desc()) + " at " + point(v)).toList();
+        return target.name + " " + patch.variants().stream().map(v -> describe(target, v)).distinct().toList();
+    }
+
+    private static String describe(ClassNode target, Variant variant) {
+        List<String> found = new ArrayList<>();
+        List<String> reasons = new ArrayList<>();
+        for (var method : target.methods) {
+            if (!variant.method().equals(method.name)) continue;
+            boolean isStatic = (method.access & Opcodes.ACC_STATIC) != 0;
+            String actual = (isStatic ? "static " : "instance ") + method.name + method.desc;
+            if ((variant.desc() != null && !variant.desc().equals(method.desc))
+                    || (variant.returns() != null
+                        && !variant.returns().equals(Type.getReturnType(method.desc).getDescriptor()))
+                    || (variant.isStatic() != null && variant.isStatic() != isStatic)) {
+                found.add(actual);
+            } else {
+                reasons.add(actual + ": " + reason(target, variant, method));
+            }
+        }
+        if (!reasons.isEmpty()) return String.join("; ", reasons);
+        String desc = variant.desc() != null ? variant.desc() : "(*)" + (variant.returns() == null ? "" : variant.returns());
+        String modifier = variant.isStatic() == null ? "" : variant.isStatic() ? "static " : "instance ";
+        return "expected " + modifier + variant.method() + desc + " " + point(variant)
+                + (found.isEmpty() ? ": method not found" : ", found " + found);
+    }
+
+    private static String reason(ClassNode target, Variant variant, MethodNode method) {
+        if (variant.classMatch() != null && !variant.classMatch().matches(target)) return "classMatch failed";
+        if ((method.access & Opcodes.ACC_ABSTRACT) != 0) return "abstract method";
+        if ((method.access & Opcodes.ACC_NATIVE) != 0) return "native method";
+        for (var call : variant.contains()) {
+            if (!call.presentIn(method)) return "missing required call " + signature(call);
+        }
+        for (var call : variant.absent()) {
+            if (call.presentIn(method)) return "unexpected call " + signature(call);
+        }
+        if (variant.invoke() != null && !variant.invoke().presentIn(method)) {
+            return "missing INVOKE " + signature(variant.invoke());
+        }
+        return "method constraints failed";
     }
 
     private static String point(Variant variant) {
-        InvokePoint call = variant.invoke();
-        return call == null ? "HEAD" : "INVOKE " + call.owner() + "." + call.name() + call.desc();
+        if (variant.action() == Variant.Action.SKIP_STATIC_REFRESH) {
+            return "before refresh try block (after fallback initialization)";
+        }
+        return variant.invoke() == null ? "at HEAD" : "at INVOKE " + signature(variant.invoke());
+    }
+
+    private static String signature(InvokePoint call) {
+        return call.owner() + "." + call.name() + call.desc();
+    }
+
+    private static String action(Variant variant) {
+        String action = variant.action().name();
+        if (!(variant.value() instanceof JsonObject value)
+                || !(value.get("preset") instanceof JsonPrimitive name) || !name.isString()) return action;
+        String preset = name.getAsString();
+        return action + " " + preset + switch (preset) {
+            case "ARGUMENT" -> " index=" + value.get("index").getAsInt();
+            case "EMPTY_ENUM_SET" -> " enumType=" + value.get("enumType").getAsString();
+            default -> "";
+        };
     }
 
     private static void verifyBytes(ClassNode target) {

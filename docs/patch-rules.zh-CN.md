@@ -32,8 +32,8 @@
 ./gradlew generateModDocs validateModDocs
 ```
 
-- **`inspectMod`** 将网络调用、URL 字面量和线程启动标为线索，版本已知时自动记录版本、文件名和 SHA-256。草稿默认在 `HEAD` 无条件返回，每个重载方法生成独立补丁。复制到 `src/main/rules/` 前请人工审核，按需添加 `variants`。
-- **`verifyRules`** 默认使用当前激活的 Stonecutter 目标和 `-Pside=CLIENT`。它会按 SHA-256 核对 `sources`（输出 `MATCH` 或 `UNKNOWN`；加 `-PstrictSource=true` 会在 `UNKNOWN` 时失败）。不检查外部类链接，也不会启动 Minecraft。
+- **`inspectMod`** 将网络调用（含 `HttpRequest.get`/`head` 封装）、URL 字面量和线程启动标为线索，版本已知时自动记录版本、文件名和 SHA-256。草稿不带条件，每个重载单独生成。工具可依据直接返回的回退值推断 `ARGUMENT` 或 `EMPTY_ENUM_SET`，也可识别 `<clinit>` 中符合 `SKIP_STATIC_REFRESH` 的可选刷新。无法确定回退方式的候选请查看 `report.txt`。复制到 `src/main/rules/` 前请审核适用端、条件和跳过的代码。
+- **`verifyRules`** 默认使用当前激活的 Stonecutter 目标和 `-Pside=CLIENT`。它会按 SHA-256 核对 `sources`（输出 `MATCH` 或 `UNKNOWN`；加 `-PstrictSource=true` 会在 `UNKNOWN` 时失败），并输出注入位置和返回预设，或未匹配的签名、类约束和调用点。不检查外部类链接，也不会启动 Minecraft。
 - 调试草稿时可用 `-PrulesDir=<目录>` 指向外部目录；JAR 声明多个模组时用 `-PmodId=<id>` 指定目标模组。
 
 ## 来源 JAR

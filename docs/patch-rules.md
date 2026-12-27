@@ -32,8 +32,8 @@ Input JARs are read as data only and never added to any classpath.
 ./gradlew generateModDocs validateModDocs
 ```
 
-- **`inspectMod`** flags network calls, URL literals, and thread starts as hints, records version/filename/SHA-256 when the version is known, and drafts unconditional `HEAD` returns. Each overload gets a separate patch. Review the draft and add any `variants` manually before copying it to `src/main/rules/`.
-- **`verifyRules`** defaults to the active Stonecutter target and `-Pside=CLIENT`. It checks the input JAR's SHA-256 against `sources` (`MATCH` / `UNKNOWN`; pass `-PstrictSource=true` to fail on `UNKNOWN`). It does not check external class linkage or launch Minecraft.
+- **`inspectMod`** flags network calls (including `HttpRequest.get`/`head` wrappers), URL literals and thread starts as hints. It records version/filename/SHA-256 when the version is known. Drafts are unconditional, one per overload. It can infer `ARGUMENT` or `EMPTY_ENUM_SET` from a directly returned fallback, and `SKIP_STATIC_REFRESH` from a guarded refresh in `<clinit>`. Check `report.txt` for candidates without a safe inferred fallback. Review side, conditions and skipped code before copying a draft to `src/main/rules/`.
+- **`verifyRules`** defaults to the active Stonecutter target and `-Pside=CLIENT`. It checks the input JAR's SHA-256 against `sources` (`MATCH` / `UNKNOWN`; pass `-PstrictSource=true` to fail on `UNKNOWN`). It reports the injection point and return preset, or the mismatched signature, class constraint or call site. It does not check external class linkage or launch Minecraft.
 - Use `-PrulesDir=<dir>` to test drafts without changing `src/main/rules/`, and `-PmodId=<id>` when a JAR declares multiple mods.
 
 ## Source JARs

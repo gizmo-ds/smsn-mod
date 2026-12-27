@@ -28,7 +28,7 @@ tasks.register("inspectMod") {
             logger.lifecycle("Rule draft (review before use): $draft")
         } else {
             logger.lifecycle(
-                "No candidate methods. Use -PtargetClass=<class> or -Pmethod=<name> to narrow the search."
+                "No rule draft written. Check report.txt for skipped candidates or filter with -PtargetClass or -Pmethod."
             )
         }
     }

@@ -122,10 +122,17 @@ private val returnType = Regex("V|$FIELD")
 private val descriptor = Regex("\\((?:$FIELD)*\\)(?:V|$FIELD)")
 
 internal fun validRuleMethod(target: String, method: String, desc: String): Boolean =
-    className.matches(target) && methodName.matches(method) && descriptor.matches(desc)
+    className.matches(target) && descriptor.matches(desc) &&
+        (methodName.matches(method) || (method == "<clinit>" && desc == "()V"))
+
+internal fun validRuleField(name: String, desc: String): Boolean =
+    fieldName.matches(name) && fieldDescriptor.matches(desc)
 
 private fun validCallName(name: String, desc: String, allowConstructor: Boolean): Boolean =
     methodName.matches(name) || (allowConstructor && name == "<init>" && desc.endsWith(")V"))
+
+internal fun validRuleCall(owner: String, name: String, desc: String, allowConstructor: Boolean): Boolean =
+    internalName.matches(owner) && descriptor.matches(desc) && validCallName(name, desc, allowConstructor)
 
 private class RuleCompiler(private val warn: (String) -> Unit) {
     private val ids = mutableSetOf<String>()

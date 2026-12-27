@@ -1,10 +1,8 @@
+import dev.aika.smsn.patch.StaticRefresh
 import org.objectweb.asm.ClassReader
 import org.objectweb.asm.Opcodes
-import org.objectweb.asm.tree.ClassNode
-import org.objectweb.asm.tree.InvokeDynamicInsnNode
-import org.objectweb.asm.tree.LdcInsnNode
-import org.objectweb.asm.tree.MethodInsnNode
-import org.objectweb.asm.tree.MethodNode
+import org.objectweb.asm.Type
+import org.objectweb.asm.tree.*
 import org.snakeyaml.engine.v2.api.Dump
 import org.snakeyaml.engine.v2.api.DumpSettings
 import org.snakeyaml.engine.v2.common.FlowStyle
@@ -50,10 +48,10 @@ internal fun inspectMod(
             )
         }
         out.appendLine(
-            "Drafts return at HEAD without a condition. Review scope, side, conditions and return values before use."
+            "Drafts are unconditional. Review the skipped code, side, conditions and return values before use."
         )
         out.appendLine(
-            "Unknown reference types and completed futures use null. Only the first $MAX_ORIGINS URL origins per method are shown."
+            "Uncertain fallbacks are report-only. Only the first $MAX_ORIGINS URL origins per method are shown."
         )
         out.appendLine()
         out.appendLine("JAR: $name (${version ?: "unknown version"})")
@@ -127,15 +125,28 @@ private fun scanJar(
                 out.appendLine("  Not drafted: unsupported method or selector")
                 continue
             }
-            val id = draftId(target, method.name, ids)
-            val patch = patches.addObject().put("id", id).put("target", target)
+            val patch = patches.objectNode().put("target", target)
             val match = patch.putObject("match").put("method", method.name).put("desc", method.desc).put("static", isStatic)
-            if (signal != null && validRuleMethod(signal.owner.replace('/', '.'), signal.name, signal.desc)) {
-                match.putArray("contains").addObject().put("type", "INVOKE")
-                    .put("owner", signal.owner).put("name", signal.name).put("desc", signal.desc)
+            if (method.name == "<clinit>") {
+                if (!patch.addRefresh(node, method, match)) {
+                    out.appendLine("  Not drafted: SKIP_STATIC_REFRESH needs a single optional network refresh and a preserved fallback")
+                    continue
+                }
+            } else {
+                if (signal != null && validRuleCall(signal.owner, signal.name, signal.desc, false)) {
+                    match.putArray("contains").addCall(signal)
+                }
+                val reason = patch.addReturnAction(method)
+                if (reason != null) {
+                    out.appendLine("  Not drafted: $reason")
+                    continue
+                }
             }
-            patch.addReturnAction(method.desc.substringAfter(')'))
-            out.appendLine("  Draft: $id")
+            val id = draftId(target, method.name, ids)
+            patches.addObject().put("id", id).setAll(patch)
+            val action = patch.path("action")
+            val label = if (action.isString) action.asString() else action.path("value").path("preset").asString("RETURN_VALUE")
+            out.appendLine("  Draft: $id ($label)")
         }
     }
     out.appendLine("Scanned $classes classes, $methods methods; listed $listed methods.")
@@ -170,6 +181,8 @@ private fun MethodNode.reportInvocations(out: Appendable, signal: MethodInsnNode
 
 private fun MethodInsnNode.isNetworkHint(): Boolean =
     (owner == "java/lang/Thread" && name == "start" && desc == "()V") ||
+        (opcode == Opcodes.INVOKESTATIC && owner.endsWith("/HttpRequest") && (name == "get" || name == "head") &&
+            desc == "(Ljava/lang/CharSequence;)L$owner;") ||
         owner.startsWith("java/net/") || owner.startsWith("javax/net/") || owner.startsWith("okhttp3/") ||
         owner.startsWith("org/apache/http/") || owner.startsWith("org/apache/hc/") ||
         (owner == "org/jsoup/Jsoup" && name == "connect")
@@ -207,13 +220,95 @@ private fun draftId(target: String, method: String, ids: MutableSet<String>): St
     return id
 }
 
-private fun ObjectNode.addReturnAction(type: String) {
+private fun ArrayNode.addCall(call: MethodInsnNode) {
+    addObject().put("type", "INVOKE").put("owner", call.owner).put("name", call.name).put("desc", call.desc)
+}
+
+private fun ObjectNode.addRefresh(owner: ClassNode, method: MethodNode, match: ObjectNode): Boolean {
+    val refresh = try {
+        StaticRefresh.inspect(owner, method)
+    } catch (_: IllegalArgumentException) {
+        return false
+    }
+    val field = refresh.field()
+    if (!validRuleField(field.name, field.desc) || owner.fields.none {
+            it.name == field.name && it.desc == field.desc && it.access and Opcodes.ACC_STATIC != 0
+        }) return false
+    val calls = refresh.calls()
+    // A draft must not turn a registration or cleanup call into part of the skipped expression.
+    if (calls.size > MAX_CALLS || calls.first().isNetworkHint() || calls.none { it.isNetworkHint() } ||
+        calls.any { !validRuleCall(it.owner, it.name, it.desc, true) || (it.name != "<init>" && it.desc.endsWith(")V")) }) {
+        return false
+    }
+    putObject("classMatch").putArray("fields").addObject()
+        .put("name", field.name).put("desc", field.desc).put("static", true)
+    val contains = match.putArray("contains")
+    calls.forEach(contains::addCall)
+    put("action", "SKIP_STATIC_REFRESH")
+    return true
+}
+
+private fun AbstractInsnNode.previousCode(): AbstractInsnNode? {
+    var insn = previous
+    while (insn != null && insn.opcode < 0) insn = insn.previous
+    return insn
+}
+
+private fun MethodNode.enumFallback(): String? {
+    val calls = instructions.filterIsInstance<MethodInsnNode>().filter {
+        it.opcode == Opcodes.INVOKESTATIC && !it.itf && it.owner == "java/util/EnumSet" &&
+            it.name == "noneOf" && it.desc == "(Ljava/lang/Class;)Ljava/util/EnumSet;"
+    }
+    val call = calls.singleOrNull() ?: return null
+    if (instructions.none { it.opcode == Opcodes.ARETURN && it.previousCode() === call }) return null
+    val type = (call.previousCode() as? LdcInsnNode)?.cst as? Type ?: return null
+    return type.takeIf { it.sort == Type.OBJECT && validRuleField("enumType", it.descriptor) }?.internalName
+}
+
+// A matching descriptor alone does not prove the argument is an existing fallback.
+private fun MethodNode.returnsArgument(args: Array<Type>, index: Int): Boolean {
+    var slot = if (access and Opcodes.ACC_STATIC != 0) 0 else 1
+    for (i in 0 until index) slot += args[i].size
+    if (slot >= maxLocals || index > 254) return false
+    var returned = false
+    for (insn in instructions) {
+        if (insn is VarInsnNode && insn.opcode in Opcodes.ISTORE..Opcodes.ASTORE) {
+            if (insn.`var` == slot || (insn.`var` + 1 == slot &&
+                    (insn.opcode == Opcodes.LSTORE || insn.opcode == Opcodes.DSTORE))) return false
+        }
+        if (insn.opcode == Opcodes.ARETURN) {
+            val load = insn.previousCode() as? VarInsnNode ?: continue
+            if (load.opcode == Opcodes.ALOAD && load.`var` == slot) returned = true
+        }
+    }
+    return returned
+}
+
+private fun ObjectNode.addReturnAction(method: MethodNode): String? {
+    val type = method.desc.substringAfter(')')
     if (type == "V") {
         put("action", "RETURN_VOID")
-        return
+        return null
     }
     val action = putObject("action").put("type", "RETURN_VALUE")
     fun preset(name: String) = action.putObject("value").put("preset", name)
+    val args = Type.getArgumentTypes(method.desc)
+    val sameType = args.indices.filter { args[it].descriptor == type && (type.startsWith('L') || type.startsWith('[')) }
+    if (type == "Ljava/util/EnumSet;" || sameType.isNotEmpty()) {
+        if (method.instructions.any { it.opcode == Opcodes.PUTFIELD || it.opcode == Opcodes.PUTSTATIC }) {
+            return "HEAD would bypass field writes; review the network call site"
+        }
+        if (type == "Ljava/util/EnumSet;") {
+            val enumType = method.enumFallback()
+                ?: return "EMPTY_ENUM_SET needs one unambiguous EnumSet.noneOf class literal returned directly"
+            preset("EMPTY_ENUM_SET").put("enumType", enumType)
+        } else {
+            val index = sameType.singleOrNull()?.takeIf { method.returnsArgument(args, it) }
+                ?: return "ARGUMENT needs a unique, unmodified input returned directly"
+            preset("ARGUMENT").put("index", index)
+        }
+        return null
+    }
     when (type) {
         "Z", "Ljava/lang/Boolean;" -> action.put("value", false)
         "B", "C", "D", "F", "I", "J", "S", "Ljava/lang/Byte;", "Ljava/lang/Character;", "Ljava/lang/Double;",
@@ -230,6 +325,7 @@ private fun ObjectNode.addReturnAction(type: String) {
         "Ljava/io/Reader;", "Ljava/io/BufferedReader;" -> preset("EMPTY_READER")
         "Ljava/util/concurrent/CompletableFuture;", "Ljava/util/concurrent/Future;",
         "Ljava/util/concurrent/CompletionStage;" -> preset("COMPLETED_FUTURE").putNull("value")
-        else -> if (type.startsWith('[')) preset("EMPTY_ARRAY") else action.putNull("value")
+        else -> if (type.startsWith('[')) preset("EMPTY_ARRAY") else return "unknown reference fallback; review the caller"
     }
+    return null
 }
