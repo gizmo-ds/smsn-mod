@@ -2,7 +2,8 @@
 
 **English** | [简体中文](CHANGELOG.zh-CN.md)
 
-Format based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) (version numbers do not guarantee [SemVer](https://semver.org/spec/v2.0.0.html)).  
+The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Starting with 2.0.0, this project follows [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
+
 Combines 1.20.1 (Fabric/Forge) and 1.21.1 (Fabric/NeoForge) releases from 1.2.7 onward. Dual-branch version links point to 1.20.1 (see also [1.21.1 commits](https://github.com/gizmo-ds/smsn-mod/commits/1.21.1/)).
 
 ## [Unreleased]

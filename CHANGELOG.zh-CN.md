@@ -2,7 +2,8 @@
 
 [English](CHANGELOG.md) | **简体中文**
 
-格式参考 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/)，版本号不保证遵循[语义化版本](https://semver.org/spec/v2.0.0.html)。  
+格式参考 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/)，自 2.0.0 起遵循[语义化版本](https://semver.org/lang/zh-CN/)。
+
 自 1.2.7 起合并记录 1.20.1（Fabric/Forge）与 1.21.1（Fabric/NeoForge）发布；双分支版本链接指向 1.20.1，另见 [1.21.1 提交历史](https://github.com/gizmo-ds/smsn-mod/commits/1.21.1/)。
 
 ## [未发布][Unreleased]
