@@ -8,6 +8,8 @@
 
 ## [未发布][Unreleased]
 
+## [2.1.0] - 2026-12-28
+
 ### 新增
 
 - 新增阻止史诗战斗（Epic Fight）自动登录和在线饰品请求的选项，默认允许（[#23](https://github.com/gizmo-ds/smsn-mod/issues/23)）。
@@ -227,7 +229,8 @@
 - 重构配置 API（Fabric/Forge/NeoForge）。
 - 1.21.1（Fabric/NeoForge）：更新未安装 Cloth Config 提示界面。
 
-[Unreleased]: https://github.com/gizmo-ds/smsn-mod/compare/v2.0.1...HEAD
+[Unreleased]: https://github.com/gizmo-ds/smsn-mod/compare/v2.1.0...HEAD
+[2.1.0]: https://github.com/gizmo-ds/smsn-mod/compare/v2.0.1...v2.1.0
 [2.0.1]: https://github.com/gizmo-ds/smsn-mod/compare/v2.0.0...v2.0.1
 [2.0.0]: https://github.com/gizmo-ds/smsn-mod/compare/918aaeed3b6038d2b753e6de3dc77675100c5952...v2.0.0
 [1.4.5]: https://github.com/gizmo-ds/smsn-mod/compare/dd22b3c0bd08f4fa08a8c85d99e22e4e9a5dcb5f...e831547f0c330bb1ee00fff87e5baacb968bae2b
