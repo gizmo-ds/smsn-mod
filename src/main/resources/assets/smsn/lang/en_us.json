@@ -108,7 +108,7 @@
   "config.smsn.general.adAstraStation": "Ad Astra Stations",
   "config.smsn.general.exposureGoldenCameraSkin": "Exposure golden camera skin request",
   "config.smsn.general.epicFightCosmetics": "Epic Fight online cosmetics",
-  "config.smsn.general.hammerLibOnlineChecks": "HammerLib remote link & repost checks",
+  "config.smsn.general.hammerLibOnlineChecks": "HammerLib URL list updates & repost checks",
   "config.smsn.general.hammerLibEmissiveSkins": "HammerLib emissive skins",
   "config.smsn.general.mortaarSupporterCheck": "Mortaar (Chalk) supporter check",
   "config.smsn.general.titaniumReward": "Titanium reward request",

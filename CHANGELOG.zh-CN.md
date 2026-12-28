@@ -10,7 +10,7 @@
 ### 新增
 
 - 新增阻止史诗战斗（Epic Fight）自动登录和在线饰品请求的选项，默认允许（[#23](https://github.com/gizmo-ds/smsn-mod/issues/23)）。
-- 默认阻止锤子核心（HammerLib）启动时的盗版源检查、远程链接库拉取和在线发光皮肤查询（[#24](https://github.com/gizmo-ds/smsn-mod/issues/24)）。
+- 默认阻止锤子核心（HammerLib）启动时的盗版源检查、远程网址配置更新和在线发光皮肤查询（[#24](https://github.com/gizmo-ds/smsn-mod/issues/24)）。
 
 ### 变更
 

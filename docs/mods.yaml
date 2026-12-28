@@ -114,8 +114,8 @@ hammerlib:
     CurseForge: https://www.curseforge.com/minecraft/mc-mods/hammer-lib
     Modrinth: https://modrinth.com/mod/hammer-lib
   description:
-    en_us: Skips startup Stop Mod Reposts checks, remote link repository fetches, and online emissive skin lookups.
-    zh_cn: 跳过启动时的 Stop Mod Reposts 检查、远程链接库拉取和在线发光皮肤查询。
+    en_us: Skips startup Stop Mod Reposts checks, online updates to the built-in URL list, and online emissive skin lookups.
+    zh_cn: 跳过启动时的 Stop Mod Reposts 检查、远程网址配置更新和在线发光皮肤查询。
 
 hexerei:
   links:

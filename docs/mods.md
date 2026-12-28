@@ -21,7 +21,7 @@ This list covers all builds. Available patches depend on Minecraft, the loader a
 | Epic Fight | [CurseForge](<https://www.curseforge.com/minecraft/mc-mods/epic-fight-mod>) · [Modrinth](<https://modrinth.com/mod/epic-fight>) | Skips automatic login and online cosmetic lookups while keeping local cape physics working. | 1 |
 | Exposure | [CurseForge](<https://www.curseforge.com/minecraft/mc-mods/exposure>) | Skips supporter checks for the golden camera skin. | 2 |
 | FancyToasts | [CurseForge](<https://www.curseforge.com/minecraft/mc-mods/fancy-toasts>) | Shows built-in credits instead of downloading them. | 1 |
-| HammerLib | [CurseForge](<https://www.curseforge.com/minecraft/mc-mods/hammer-lib>) · [Modrinth](<https://modrinth.com/mod/hammer-lib>) | Skips startup Stop Mod Reposts checks, remote link repository fetches, and online emissive skin lookups. | 4 |
+| HammerLib | [CurseForge](<https://www.curseforge.com/minecraft/mc-mods/hammer-lib>) · [Modrinth](<https://modrinth.com/mod/hammer-lib>) | Skips startup Stop Mod Reposts checks, online updates to the built-in URL list, and online emissive skin lookups. | 4 |
 | Hexerei | [CurseForge](<https://www.curseforge.com/minecraft/mc-mods/hexerei>) | Disables online checks for supporter benefits. | 2 |
 | Illager Revolution | [CurseForge](<https://www.curseforge.com/minecraft/mc-mods/illager-revolution>) | Skips Patreon checks for special skins. | 1 |
 | Immersive Caves | [CurseForge](<https://www.curseforge.com/minecraft/mc-mods/immersive-caves>) | Hides the Discord invitation when joining a world. | 1 |
